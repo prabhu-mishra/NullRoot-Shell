@@ -30,6 +30,43 @@ Page {
     }
 
     SettingGroup {
+        title: "Focus border"
+        ChoiceRow {
+            key: "borderStyle"
+            icon: "border_outer"
+            title: "Style"
+            sub: {
+                switch (Config.o.borderStyle) {
+                case "flow": return "Your wallpaper colours slowly turn around the focused window."
+                case "comet": return "A bright streak travels around the focused window. The easiest to spot."
+                case "still": return "A still gradient in your wallpaper colours."
+                }
+                return "One plain colour."
+            }
+            options: [
+                { label: "Flow", value: "flow", icon: "autorenew" },
+                { label: "Comet", value: "comet", icon: "motion_blur" },
+                { label: "Still", value: "still", icon: "gradient" },
+                { label: "Solid", value: "solid", icon: "square" }
+            ]
+        }
+        SliderRow {
+            visible: Config.o.borderStyle === "flow" || Config.o.borderStyle === "comet"
+            key: "borderSpeed"
+            icon: "speed"
+            title: "One turn takes"
+            from: 2; to: 20; stepSize: 1
+            format: v => Math.round(v) + " s"
+        }
+        SwitchRow {
+            key: "focusGlow"
+            icon: "flare"
+            title: "Glow around the focused window"
+            sub: "A soft shadow in your wallpaper colour; other windows get a plain one."
+        }
+    }
+
+    SettingGroup {
         title: "Look"
         HyprSlider { option: "general:border_size"; icon: "border_style";   title: "Border width"; unit: "px" }
         HyprSlider { option: "decoration:rounding"; icon: "rounded_corner"; title: "Corner rounding"; unit: "px" }

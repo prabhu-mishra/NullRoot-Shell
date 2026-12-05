@@ -69,11 +69,16 @@ Singleton {
             set: (key, value) => root.set(id, key, value),
             notify: (summary, body) => Quickshell.execDetached(["notify-send", "-a", root.find(id)?.name ?? id,
                                                                "-i", "application-x-addon", summary, body ?? ""]),
-            exec: cmd => Quickshell.execDetached(cmd)
+            exec: cmd => Quickshell.execDetached(cmd),
+            openSettings: () => root.openSettings(id)
         }
         _apis[id] = a
         return a
     }
+    // Open NullRoot Settings → Plugins with this plugin's settings unfolded
+    property string focusId: ""
+    function openSettings(id) { focusId = id; Ui.close(); Ui.openSettings("plugins") }
+
     function markFailed(id, why) {
         console.warn("Plugin", id, "failed to load:", why)
         const f = Object.assign({}, failed); f[id] = true; failed = f

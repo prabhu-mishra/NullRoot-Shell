@@ -8,7 +8,6 @@ Island {
     padding: 7
     onClicked: Ui.toggle("session")
     MaterialIcon {
-        anchors.verticalCenter: parent.verticalCenter
         text: "power_settings_new"
         fill: 1
         size: 17

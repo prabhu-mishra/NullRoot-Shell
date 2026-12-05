@@ -19,7 +19,6 @@ Island {
 
     ClippingRectangle {
         id: art
-        anchors.verticalCenter: parent.verticalCenter
         width: 22; height: 22
         radius: 11
         color: Theme.tertiaryContainer
@@ -39,7 +38,7 @@ Island {
         }
     }
     StyledText {
-        anchors.verticalCenter: parent.verticalCenter
+        visible: !Theme.barVertical
         width: Math.min(implicitWidth, 200)
         elide: Text.ElideRight
         font.pixelSize: 12
@@ -49,7 +48,6 @@ Island {
         }
     }
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
         width: 22; height: 22
         radius: playMouse.pressed ? 7 : 11
         color: Theme.primary

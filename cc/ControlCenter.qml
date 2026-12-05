@@ -67,9 +67,9 @@ PanelWindow {
         id: card
         width: Math.min(parent.width - 24, 432 + (win.showNotifs ? 352 : 0))
         height: Math.min(parent.height - y - 12, mainCol.implicitHeight + 32)
-        x: parent.width - width - 12
-        y: Theme.barHeight + 6
-        transformOrigin: Item.TopRight
+        x: Theme.barPosition === "left" ? Theme.edgeInset("left") : parent.width - width - Theme.edgeInset("right")
+        y: Theme.barPosition === "bottom" ? parent.height - height - Theme.edgeInset("bottom") : Theme.edgeInset("top")
+        transformOrigin: Theme.barPosition === "bottom" ? Item.BottomRight : Theme.barPosition === "left" ? Item.TopLeft : Item.TopRight
         scale: 0.88 + 0.12 * spring.value
         opacity: Math.min(1, spring.value * 1.4)
         radius: Theme.radiusXL

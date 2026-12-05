@@ -26,7 +26,11 @@ Island {
                 if (m.button === Qt.LeftButton && !modelData.onlyMenu) modelData.activate()
                 else if (m.button === Qt.MiddleButton) modelData.secondaryActivate()
                 else if (modelData.hasMenu) {
-                    const p = item.mapToItem(null, 0, item.height + 6)
+                    const pos = Theme.barPosition
+                    const p = pos === "bottom" ? item.mapToItem(null, 0, -6)
+                            : pos === "left" ? item.mapToItem(null, item.width + 6, 0)
+                            : pos === "right" ? item.mapToItem(null, -6, 0)
+                            : item.mapToItem(null, 0, item.height + 6)
                     modelData.display(root.barWindow, p.x, p.y)
                 }
             }

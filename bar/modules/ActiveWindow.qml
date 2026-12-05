@@ -11,7 +11,6 @@ Island {
     visible: title.length > 0
 
     StyledText {
-        anchors.verticalCenter: parent.verticalCenter
         text: root.title
         width: Math.min(implicitWidth, 260)
         elide: Text.ElideRight

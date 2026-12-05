@@ -22,6 +22,7 @@ Every part declares `property var plugin` and NullRoot fills it in:
 - `plugin.get(key, fallback)` / `plugin.set(key, value)`: saved settings, shared by all parts
 - `plugin.daemon`: the running Daemon.qml, to share state between parts
 - `plugin.notify(title, body)`, `plugin.exec(["cmd", "arg"])`
+- `plugin.openSettings()`: opens this plugin's panel in NullRoot Settings
 - `plugin.id`, `plugin.name`, `plugin.icon`, `plugin.dir` (this folder)
 
 ## Using NullRoot's look

@@ -12,6 +12,6 @@ Island {
     interactive: true
     onClicked: plugin.set("count", count + 1)
 
-    MaterialIcon { text: root.plugin?.icon ?? "extension"; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
-    StyledText { text: (root.plugin?.name ?? "") + " " + root.count; anchors.verticalCenter: parent.verticalCenter }
+    MaterialIcon { text: root.plugin?.icon ?? "extension"; color: Theme.primary }
+    StyledText { text: (root.plugin?.name ?? "") + " " + root.count }
 }

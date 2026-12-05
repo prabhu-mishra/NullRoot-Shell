@@ -1,0 +1,3 @@
+#!/bin/sh
+# Open your default app: nr-open terminal|browser|files|editor|ai|video|music|images|pdf|mail [args]
+exec python3 "$(dirname "$(readlink -f "$0")")/defaults.py" open "$@"

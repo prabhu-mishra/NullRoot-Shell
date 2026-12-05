@@ -14,23 +14,25 @@ Island {
     SystemClock { id: clock; precision: Config.o.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
 
     StyledText {
-        anchors.verticalCenter: parent.verticalCenter
-        visible: Config.o.clockDate
+        visible: Config.o.clockDate && !Theme.barVertical
         leftPadding: 6
         text: Qt.formatDate(clock.date, "ddd d MMM")
         font.pixelSize: 12
         color: Theme.colOnSurfaceVariant
     }
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
-        height: 24
-        width: time.implicitWidth + 20
+        height: Theme.barVertical ? time.implicitHeight + 10 : 24
+        width: Theme.barVertical ? 28 : time.implicitWidth + 20
         radius: Theme.r(12)
         color: Theme.primaryContainer
         StyledText {
             id: time
             anchors.centerIn: parent
-            text: Qt.formatTime(clock.date, (Config.o.clock24h ? "hh:mm" : "h:mm")
+            horizontalAlignment: Text.AlignHCenter
+            lineHeight: 0.9
+            text: Theme.barVertical
+                ? Qt.formatTime(clock.date, Config.o.clock24h ? "hh\nmm" : "h\nmm") + (Config.o.clockSeconds ? "\n" + Qt.formatTime(clock.date, "ss") : "")
+                : Qt.formatTime(clock.date, (Config.o.clock24h ? "hh:mm" : "h:mm")
                                 + (Config.o.clockSeconds ? ":ss" : "") + (Config.o.clock24h ? "" : " AP"))
             font.pixelSize: 13
             font.weight: Font.Bold

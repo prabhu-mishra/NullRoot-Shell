@@ -9,7 +9,8 @@ Singleton {
     id: root
 
     readonly property bool launcherOpen: Ui.panel === "launcher"
-    readonly property string terminal: "kitty"
+    // your default terminal (NullRoot Settings → Default apps)
+    readonly property string nrOpen: Quickshell.shellDir + "/scripts/nr-open"
 
     readonly property var all: DesktopEntries.applications.values
         .filter(e => !e.noDisplay)
@@ -49,7 +50,7 @@ Singleton {
         c[e.id] = (c[e.id] ?? 0) + 1
         usage.counts = c
         usageFile.writeAdapter()
-        if (e.runInTerminal) Quickshell.execDetached([terminal, "-e", ...e.command])
+        if (e.runInTerminal) Quickshell.execDetached([nrOpen, "terminal", "-e", ...e.command])
         else e.execute()
         Ui.close()
     }

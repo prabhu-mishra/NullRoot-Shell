@@ -192,7 +192,7 @@ def main():
     write_starship(colors)
     write_shell_colors(colors)
     write_sequences(colors, base16)
-    apply_hyprland(colors)
+    # Hyprland borders are applied by the shell (services/HyprOpts.qml, focus border settings)
     print(colors["primary"])
 
 

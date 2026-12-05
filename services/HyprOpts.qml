@@ -131,6 +131,37 @@ Singleton {
         }
     }
 
+    // ── Focus border: wallpaper colours, optionally turning around the window ──
+    function rgba(c, a) {
+        const h = v => ("0" + Math.round(v * 255).toString(16)).slice(-2)
+        return `"rgba(${h(c.r)}${h(c.g)}${h(c.b)}${a})"`
+    }
+    readonly property string borderSig: [Theme.primary, Theme.secondary, Theme.tertiary, Theme.outlineVariant,
+        Config.o.borderStyle, Config.o.borderSpeed, Config.o.focusGlow].join("|")
+    onBorderSigChanged: borderTimer.restart()
+    Timer { id: borderTimer; interval: 150; onTriggered: root.applyBorder() }
+    function applyBorder() {
+        const p = Theme.primary, s = Theme.secondary, t = Theme.tertiary
+        const style = Config.o.borderStyle
+        const colors = {
+            flow:  [rgba(p, "ff"), rgba(t, "ff"), rgba(s, "ff"), rgba(p, "ff")],
+            comet: [rgba(p, "ff"), rgba(t, "ff"), rgba(p, "22"), rgba(p, "11")],
+            still: [rgba(p, "ff"), rgba(t, "ff")],
+            solid: [rgba(p, "ff")]
+        }[style] ?? [rgba(p, "ff"), rgba(t, "ff")]
+        const moving = style === "flow" || style === "comet"
+        // Hyprland animation speed is in 100 ms steps; one full turn per borderSpeed seconds
+        const speed = Math.max(10, Math.round(Config.o.borderSpeed * 10))
+        const glow = Config.o.focusGlow
+        const exprs = [
+            `hl.config({ general = { col = { active_border = { colors = {${colors.join(", ")}}, angle = 45 }, inactive_border = ${rgba(Theme.outlineVariant, "55")} } } })`,
+            `hl.animation({ leaf = "borderangle", enabled = ${moving}, speed = ${speed}, bezier = "linear", style = "loop" })`,
+            glow ? `hl.config({ decoration = { shadow = { enabled = true, range = 16, render_power = 2, color = ${rgba(p, "66")}, color_inactive = "rgba(00000044)" } } })`
+                 : `hl.config({ decoration = { shadow = { range = 4, render_power = 3, color = "rgba(1a1a1aee)", color_inactive = "rgba(1a1a1aee)" } } })`
+        ]
+        Quickshell.execDetached(["hyprctl", "eval", exprs.join("\n")])
+    }
+
     function applyAll() {
         const o = overrides
         const exprs = Object.keys(o).filter(k => options[k]).map(k => lua(k, o[k]))
@@ -169,7 +200,7 @@ Singleton {
         target: Hyprland
         function onRawEvent(event) {
             if (event.name === "configreloaded") {
-                root.applyAll(); reloadTimer.restart()
+                root.applyAll(); root.applyBorder(); reloadTimer.restart()
                 if (Config.o.displayScale > 0) root.applyScale(Config.o.displayScale)
                 else monitorTimer.restart()
             }

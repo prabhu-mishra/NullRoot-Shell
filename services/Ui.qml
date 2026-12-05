@@ -5,7 +5,7 @@ import Quickshell
 // Which overlay panel is open. Only one at a time: opening one closes the rest.
 // The Settings window and widget edit mode live alongside the panels.
 Singleton {
-    // "", "launcher", "wallpaper", "cc", "session"
+    // "", "launcher", "wallpaper", "cc", "notifs", "session"
     property string panel: ""
     function toggle(name) { panel = panel === name ? "" : name }
     function open(name) { panel = name }

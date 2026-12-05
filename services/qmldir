@@ -14,3 +14,4 @@ singleton Widgets 1.0 Widgets.qml
 singleton Battery 1.0 Battery.qml
 singleton Terminal 1.0 Terminal.qml
 singleton Plugins 1.0 Plugins.qml
+singleton DefaultApps 1.0 DefaultApps.qml

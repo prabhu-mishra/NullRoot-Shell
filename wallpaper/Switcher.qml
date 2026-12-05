@@ -86,7 +86,7 @@ PanelWindow {
                         win.realCount > 1 ? 1400 : win.cardWide + 20)
         height: 190
         anchors.horizontalCenter: parent.horizontalCenter
-        y: parent.height - (height + 10) * win.progress
+        y: parent.height - (height + 10 + (Theme.barPosition === "bottom" ? Theme.barHeight : 0)) * win.progress
         opacity: Math.min(1, win.progress * 1.5)
         scale: 0.94 + 0.06 * win.progress
         transformOrigin: Item.Bottom

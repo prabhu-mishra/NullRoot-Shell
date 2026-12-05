@@ -27,9 +27,10 @@ Island {
             readonly property int wsId: index + 1
             readonly property bool active: wsId === root.activeId
             readonly property bool occupied: root.existing.includes(wsId)
-            width: active ? 24 : 15
-            height: 24
+            width: Theme.barVertical ? 24 : (active ? 24 : 15)
+            height: Theme.barVertical ? (active ? 24 : 15) : 24
             Behavior on width { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
+            Behavior on height { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
 
             ExpressiveShape {
                 anchors.centerIn: parent

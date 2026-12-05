@@ -3,25 +3,34 @@ import "../config"
 import "../services"
 
 // A bar island: a floating pill in "islands" style, flat in "strip" style.
-// Children go into a centred Row.
+// Children go into a centred row, or a column when the bar is on the left or
+// right (Theme.barVertical). Don't anchor children; the island centres them.
 Rectangle {
     id: root
-    default property alias content: row.data
-    property alias spacing: row.spacing
+    default property alias content: box.data
+    property alias spacing: box.spacing
     property int padding: 10
     property bool interactive: false
     property alias hovered: mouse.containsMouse
+    readonly property bool vertical: Theme.barVertical
     signal clicked(var mouse)
     signal wheel(var wheel)
 
-    implicitHeight: Theme.islandHeight
-    implicitWidth: row.implicitWidth + padding * 2
-    radius: height / 2
+    implicitHeight: vertical ? box.implicitHeight + padding * 2 : Theme.islandHeight
+    implicitWidth: vertical ? Math.max(Theme.islandHeight, box.implicitWidth + 8) : box.implicitWidth + padding * 2
+    radius: Math.min(width, height) / 2
     color: Settings.islands ? Theme.withAlpha(Theme.surfaceContainer, Theme.panelOpacity) : "transparent"
-    border.width: Settings.islands ? 1 : 0
+    border.width: Settings.islands && !Config.o.barBorder ? 1 : 0
     border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)
 
-    Behavior on implicitWidth { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+    Behavior on implicitWidth { enabled: !root.vertical; NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+    Behavior on implicitHeight { enabled: root.vertical; NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 1.3 } }
+
+    // animated border, same style as the focused window's
+    GlowBorder {
+        active: Settings.islands && Config.o.barBorder
+        radius: root.radius
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -42,9 +51,15 @@ Rectangle {
         onWheel: w => root.wheel(w)
     }
 
-    Row {
-        id: row
+    Grid {
+        id: box
         anchors.centerIn: parent
+        rows: root.vertical ? Math.max(1, box.shown) : 1
+        columns: root.vertical ? 1 : Math.max(1, box.shown)
+        // parts showing right now (a Grid leaves room for every row it's told about)
+        readonly property int shown: [...children].filter(c => c.visible && !String(c).startsWith("QQuickRepeater")).length
         spacing: 8
+        horizontalItemAlignment: Grid.AlignHCenter
+        verticalItemAlignment: Grid.AlignVCenter
     }
 }

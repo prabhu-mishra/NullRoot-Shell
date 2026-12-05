@@ -8,7 +8,29 @@ import "../parts"
 
 Page {
     title: "Bar"
-    sub: "The look of the top bar and what it shows."
+    sub: "Where the bar sits, how it looks and what it shows."
+
+    SettingGroup {
+        title: "Position"
+        ChoiceRow {
+            key: "barPosition"
+            icon: "dock_to_bottom"
+            title: "Screen edge"
+            sub: Theme.barVertical ? "On the side, the bar becomes a column: the clock stacks, the song title and window title hide." : "Windows make room for it automatically."
+            options: [
+                { label: "Top", value: "top", icon: "vertical_align_top" },
+                { label: "Bottom", value: "bottom", icon: "vertical_align_bottom" },
+                { label: "Left", value: "left", icon: "align_horizontal_left" },
+                { label: "Right", value: "right", icon: "align_horizontal_right" }
+            ]
+        }
+        SwitchRow {
+            key: "barBorder"
+            icon: "border_outer"
+            title: "Animated border"
+            sub: "Same style and speed as your focused window's border (Settings → Windows → Focus border)."
+        }
+    }
 
     SettingGroup {
         title: "Style"

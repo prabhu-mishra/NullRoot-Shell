@@ -53,7 +53,7 @@ Singleton {
         Quickshell.execDetached(["kitty", "--title", "NullRoot terminal setup", "sh", "-c",
             "'" + repo + "/setup.sh'; echo; read -p 'Press Enter to close' _"])
     }
-    function openTerminal() { Quickshell.execDetached(["kitty"]) }
+    function openTerminal() { Quickshell.execDetached([Quickshell.shellDir + "/scripts/nr-open", "terminal"]) }
 
     Component.onCompleted: { writeTimer.restart(); refresh() }
 }

@@ -25,6 +25,7 @@ ShellRoot {
     Switcher {}
     Launcher {}
     ControlCenter {}
+    NotifCenter {}
     Popups {}
     Osd {}
     Session {}
@@ -95,6 +96,8 @@ ShellRoot {
     }
     IpcHandler {
         target: "notifications"
+        // qs -p ~/NullRoot-Shell ipc call notifications toggle   (the notification panel)
+        function toggle(): void { Ui.toggle("notifs") }
         function dnd(): void { Notifs.setDnd(!Notifs.dnd) }
         function clear(): void { Notifs.clearAll() }
     }

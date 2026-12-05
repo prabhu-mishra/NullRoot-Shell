@@ -11,7 +11,11 @@ Page {
     title: "Plugins"
     sub: "Your own add-ons for the bar, desktop, control centre and launcher. Nothing is preinstalled; only plugins you add and switch on are loaded."
 
-    Component.onCompleted: Plugins.scan()
+    Component.onCompleted: { Plugins.scan(); if (Plugins.focusId) { expanded = Plugins.focusId; Plugins.focusId = "" } }
+    Connections {
+        target: Plugins
+        function onFocusIdChanged() { if (Plugins.focusId) { page.expanded = Plugins.focusId; Plugins.focusId = "" } }
+    }
 
     readonly property var partNames: ({
         bar: ["Bar", "toolbar"], desktop: ["Desktop", "widgets"], controlCenter: ["Control centre", "tune"],

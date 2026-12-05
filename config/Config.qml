@@ -44,6 +44,10 @@ Singleton {
         chargeLimit: 0,
         // terminal: prompt "pills" | "minimal" | "own", greeting, transient prompt
         termPrompt: "pills", termGreeting: true, termTransient: true,
+        // focus border: "flow" | "comet" | "still" | "solid"; seconds per turn; glow around focused window
+        borderStyle: "comet", borderSpeed: 6, focusGlow: true,
+        // bar: which screen edge, and the animated border around its islands
+        barPosition: "top", barBorder: true,
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
         hypr: ({})
     })
@@ -94,6 +98,11 @@ Singleton {
             property string termPrompt: "pills"
             property bool termGreeting: true
             property bool termTransient: true
+            property string borderStyle: "comet"
+            property real borderSpeed: 6
+            property bool focusGlow: true
+            property string barPosition: "top"
+            property bool barBorder: true
             property var hypr: ({})
         }
     }

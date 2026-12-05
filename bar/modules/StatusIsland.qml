@@ -33,35 +33,32 @@ Island {
     PwObjectTracker { objects: [root.sink, root.source] }
 
     MaterialIcon {
-        anchors.verticalCenter: parent.verticalCenter
         text: Net.icon
         fill: 1; size: 17
         color: Net.kind === "none" ? Theme.outline : Theme.colOnSurface
     }
     MaterialIcon {
-        anchors.verticalCenter: parent.verticalCenter
         visible: root.bt?.enabled ?? false
         text: root.btConnected ? "bluetooth_connected" : "bluetooth"
         fill: 1; size: 17
         color: root.btConnected ? Theme.primary : Theme.colOnSurface
     }
-    Row {
-        anchors.verticalCenter: parent.verticalCenter
+    Grid {
+        rows: 1
         spacing: 2
+        verticalItemAlignment: Grid.AlignVCenter
         MaterialIcon {
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.muted || root.volume === 0 ? "volume_off" : root.volume < 0.5 ? "volume_down" : "volume_up"
+                text: root.muted || root.volume === 0 ? "volume_off" : root.volume < 0.5 ? "volume_down" : "volume_up"
             fill: 1; size: 17
             color: root.muted ? Theme.errorColor : Theme.colOnSurface
         }
         StyledText {
-            anchors.verticalCenter: parent.verticalCenter
+                visible: !Theme.barVertical
             text: Math.round(root.volume * 100)
             font.pixelSize: 12
         }
     }
     MaterialIcon {
-        anchors.verticalCenter: parent.verticalCenter
         visible: root.source?.audio?.muted ?? false
         text: "mic_off"
         fill: 1; size: 17
@@ -69,28 +66,28 @@ Island {
     }
     // Battery number badge
     Rectangle {
-        anchors.verticalCenter: parent.verticalCenter
         visible: root.dev.isLaptopBattery && root.dev.ready
         height: 18
         width: batRow.implicitWidth + 12
         radius: Theme.r(6)
-        color: root.pct <= 15 && !root.charging ? Theme.errorColor : Theme.primary
-        Row {
+        // on a side bar the bolt doesn't fit: charging shows as the tertiary colour instead
+        color: root.pct <= 15 && !root.charging ? Theme.errorColor : (root.charging && Theme.barVertical ? Theme.tertiary : Theme.primary)
+        Grid {
             id: batRow
+            rows: 1
+            verticalItemAlignment: Grid.AlignVCenter
             anchors.centerIn: parent
             spacing: 1
             MaterialIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: root.charging
+                        visible: root.charging && !Theme.barVertical
                 text: "bolt"; fill: 1; size: 12
                 color: Theme.colOnPrimary
             }
             StyledText {
-                anchors.verticalCenter: parent.verticalCenter
-                text: root.pct
+                        text: root.pct
                 font.pixelSize: 11
                 font.weight: Font.Bold
-                color: root.pct <= 15 && !root.charging ? Theme.colOnError : Theme.colOnPrimary
+                color: root.pct <= 15 && !root.charging ? Theme.colOnError : (root.charging && Theme.barVertical ? Theme.colOnTertiary : Theme.colOnPrimary)
             }
         }
     }
