@@ -11,6 +11,7 @@ Singleton {
     function open(name) { panel = name }
     function close() { panel = "" }
     property string ccPage: "main"        // control centre page: main | wifi | bluetooth | sound | speedtest
+    property bool ccEdit: false           // control centre quick-toggle edit mode
 
     // NullRoot Settings window
     property bool settingsOpen: false

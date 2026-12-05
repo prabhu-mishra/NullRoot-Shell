@@ -24,3 +24,4 @@ singleton Updates 1.0 Updates.qml
 singleton Extras 1.0 Extras.qml
 singleton Clipboard 1.0 Clipboard.qml
 singleton Capture 1.0 Capture.qml
+singleton QuickToggles 1.0 QuickToggles.qml

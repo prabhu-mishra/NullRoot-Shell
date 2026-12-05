@@ -56,6 +56,8 @@ Singleton {
         weatherPlace: "", weatherLat: 0, weatherLon: 0, weatherUnit: "c",
         // updates badge, clipboard history, screen capture
         // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
+        // control centre quick toggles, in order (null = the default set)
+        ccToggles: null,
         pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
@@ -128,6 +130,7 @@ Singleton {
             property real weatherLon: 0
             property string weatherUnit: "c"
             property bool updatesCheck: true
+            property var ccToggles: null
             property string pipMode: "follow"
             property string pipSize: "small"
             property string pipCorner: "br"

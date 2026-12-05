@@ -43,7 +43,7 @@ PanelWindow {
         open: Ui.panel === "cc"
         onOpenChanged: {
             if (open) { Brightness.refresh(); Net.refresh(); card.forceActiveFocus() }
-            else Ui.ccPage = "main"
+            else { Ui.ccPage = "main"; Ui.ccEdit = false }
         }
     }
 
@@ -122,6 +122,7 @@ PanelWindow {
                     Row {
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         spacing: 4
+                        IconButton { icon: Ui.ccEdit ? "check" : "edit"; style: Ui.ccEdit ? "filled" : "tonal"; onClicked: Ui.ccEdit = !Ui.ccEdit }
                         IconButton { icon: "settings"; style: "tonal"; onClicked: Ui.openSettings("") }
                         IconButton { icon: "lock"; style: "tonal"; onClicked: LockState.lock() }
                         IconButton { icon: "power_settings_new"; style: "filled"; onClicked: Ui.open("session") }
@@ -153,69 +154,86 @@ PanelWindow {
                     }
                 }
 
-                // Round quick toggles, five per row
+                // Round quick toggles, five per row. Pencil: edit mode (drag to
+                // reorder, × to remove, + chips to add back).
                 Grid {
+                    id: toggleGrid
                     width: parent.width
                     columns: 5
                     rowSpacing: 10
                     columnSpacing: (width - 5 * 68) / 4
-                    RoundToggle {
-                        icon: Notifs.dnd ? "do_not_disturb_on" : "notifications"
-                        label: "Silent"
-                        active: Notifs.dnd
-                        onClicked: Notifs.setDnd(!Notifs.dnd)
+                    move: Transition { NumberAnimation { properties: "x,y"; duration: Theme.dur(260); easing.type: Easing.OutCubic } }
+                    Repeater {
+                        model: QuickToggles.order
+                        Item {
+                            id: slot
+                            required property string modelData
+                            required property int index
+                            width: 68; height: 78
+                            z: dragArea.drag.active ? 10 : 1
+                            RoundToggle {
+                                id: tog
+                                icon: QuickToggles.icon(slot.modelData)
+                                label: QuickToggles.label(slot.modelData)
+                                active: QuickToggles.active(slot.modelData)
+                                onClicked: QuickToggles.run(slot.modelData)
+                                SequentialAnimation on rotation {
+                                    running: Ui.ccEdit && !dragArea.drag.active
+                                    loops: Animation.Infinite
+                                    alwaysRunToEnd: true
+                                    NumberAnimation { to: 2; duration: 140 }
+                                    NumberAnimation { to: -2; duration: 280 }
+                                    NumberAnimation { to: 0; duration: 140 }
+                                }
+                            }
+                            MouseArea {
+                                id: dragArea
+                                anchors.fill: parent
+                                visible: Ui.ccEdit
+                                cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                                drag.target: tog
+                                drag.threshold: 2
+                                onReleased: {
+                                    const stepX = 68 + toggleGrid.columnSpacing, stepY = 78 + toggleGrid.rowSpacing
+                                    const col = Math.max(0, Math.min(4, Math.round((slot.x + tog.x) / stepX)))
+                                    const row = Math.max(0, Math.round((slot.y + tog.y) / stepY))
+                                    tog.x = 0; tog.y = 0
+                                    const to = Math.min(QuickToggles.order.length - 1, row * 5 + col)
+                                    if (to !== slot.index) QuickToggles.move(slot.modelData, to)
+                                }
+                            }
+                            Rectangle {
+                                visible: Ui.ccEdit && !dragArea.drag.active
+                                x: tog.x + 46; y: tog.y - 4
+                                width: 22; height: 22; radius: 11
+                                color: Theme.errorColor
+                                MaterialIcon { anchors.centerIn: parent; text: "close"; size: 14; color: Theme.colOnError }
+                                MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: QuickToggles.remove(slot.modelData) }
+                            }
+                        }
                     }
-                    RoundToggle {
-                        readonly property bool muted: win.source?.audio?.muted ?? false
-                        icon: muted ? "mic_off" : "mic"
-                        label: "Mic"
-                        active: !muted
-                        onClicked: if (win.source?.audio) win.source.audio.muted = !win.source.audio.muted
+                }
+                // edit mode: the toggles you can add back
+                Column {
+                    visible: Ui.ccEdit
+                    width: parent.width
+                    spacing: 8
+                    StyledText {
+                        text: QuickToggles.hidden.length ? "Tap to add" : "Every toggle is already shown"
+                        font.pixelSize: 12; color: Theme.colOnSurfaceVariant
                     }
-                    RoundToggle {
-                        icon: Config.o.darkMode ? "dark_mode" : "light_mode"
-                        label: Config.o.darkMode ? "Dark" : "Light"
-                        active: Config.o.darkMode
-                        onClicked: Config.set("darkMode", !Config.o.darkMode)
+                    Flow {
+                        width: parent.width
+                        spacing: 6
+                        Repeater {
+                            model: QuickToggles.hidden
+                            Chip { required property var modelData; size: 32; icon: modelData.icon; text: modelData.name; onClicked: QuickToggles.add(modelData.id) }
+                        }
                     }
-                    RoundToggle {
-                        icon: "nightlight"
-                        label: "Night light"
-                        active: NightLight.active
-                        onClicked: NightLight.toggle()
-                    }
-                    RoundToggle {
-                        icon: "coffee"
-                        label: "Caffeine"
-                        active: Idle.caffeine
-                        onClicked: Idle.toggleCaffeine()
-                    }
-                    RoundToggle {
-                        icon: "screenshot_region"
-                        label: "Screenshot"
-                        onClicked: Ui.open("capture")
-                    }
-                    RoundToggle {
-                        icon: Capture.recording ? "stop_circle" : "screen_record"
-                        label: Capture.recording ? Capture.clock(Capture.elapsed) : "Record"
-                        active: Capture.recording
-                        onClicked: Capture.recording ? Capture.stop() : Capture.record("screen")
-                    }
-                    RoundToggle {
-                        icon: "content_paste"
-                        label: "Clipboard"
-                        onClicked: Ui.open("clipboard")
-                    }
-                    RoundToggle {
-                        icon: "view_cozy"
-                        label: "Overview"
-                        onClicked: Ui.open("overview")
-                    }
-                    RoundToggle {
-                        icon: "widgets"
-                        label: "Widgets"
-                        active: Ui.widgetEdit
-                        onClicked: { Ui.close(); Ui.widgetEdit = true }
+                    Row {
+                        spacing: 6
+                        Chip { size: 32; icon: "restart_alt"; text: "Reset"; onClicked: QuickToggles.reset() }
+                        Chip { size: 32; icon: "check"; text: "Done"; filled: true; onClicked: Ui.ccEdit = false }
                     }
                 }
 
