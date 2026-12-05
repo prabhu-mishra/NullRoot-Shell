@@ -22,6 +22,7 @@ bouncy animations.
 | **OSD** | Volume / brightness popup |
 | **Lock screen** | Blurred wallpaper, two-tone clock, now playing, PAM password check |
 | **Momo, your companion** | Peeks from a screen corner and comes out on `SUPER + M` or a click. Talk to her in Hinglish or English: reminders ("5 baje mummy ko call yaad dilana"), timers and Pomodoro, tasks, a journal, volume/brightness, night light, themes, screenshots, apps, weather, system status, music, maths. She speaks up only when it helps: task due, timer done, low battery, PC hot, time for a break. Hides in fullscreen. Optional AI (any OpenAI-compatible API, Ollama, or Anthropic) for free chat; Settings → Companion |
+| **Phones (KDE Connect)** | Your phone and tablet in Control centre → Phones: battery (also in the bar), ring to find it, send files or the clipboard, browse its storage, SMS. Phone notifications, clipboard and media sync on their own. Screenshots get a *Phone* button. Momo knows too: "phone kahan hai". Set up: install the KDE Connect app on the device, same Wi-Fi, tap it to pair |
 | **Session screen** | Lock, sleep, log out, restart, shut down on M3 Expressive shaped buttons |
 
 ## Install (Arch Linux)
@@ -79,6 +80,7 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 | `SUPER + A` | Control centre |
 | `SUPER + I` | NullRoot Settings |
 | `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
+| `SUPER + SHIFT + N` | Notification panel |
 | `SUPER + L` | Lock |
 | `SUPER + Esc` | Session screen |
 | Brightness keys | Brightness (with OSD) |

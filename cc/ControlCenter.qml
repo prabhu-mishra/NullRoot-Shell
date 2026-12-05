@@ -31,9 +31,8 @@ PanelWindow {
     readonly property var btConnected: Bluetooth.devices.values.filter(d => d.connected)
     readonly property var battery: UPower.displayDevice
     readonly property string user: Quickshell.env("USER") ?? "user"
-    readonly property bool showNotifs: Config.o.ccNotifications
 
-    // "main" | "wifi" | "bluetooth"  (Ui.ccPage so IPC can open a page)
+    // "main" | "wifi" | "bluetooth" | "phones" | "sound" | "speedtest"  (Ui.ccPage so IPC can open a page)
     readonly property string page: Ui.ccPage
 
     PwObjectTracker { objects: [win.sink, win.source] }
@@ -65,7 +64,7 @@ PanelWindow {
 
     Rectangle {
         id: card
-        width: Math.min(parent.width - 24, 432 + (win.showNotifs ? 352 : 0))
+        width: Math.min(parent.width - 24, 432)
         height: Math.min(parent.height - y - 12, mainCol.implicitHeight + 32)
         x: Theme.barPosition === "left" ? Theme.edgeInset("left") : parent.width - width - Theme.edgeInset("right")
         y: Theme.barPosition === "bottom" ? parent.height - height - Theme.edgeInset("bottom") : Theme.edgeInset("top")
@@ -88,15 +87,26 @@ PanelWindow {
             width: 400
             clip: true
 
-            Column {
-                id: mainCol
+            // the main page scrolls when the screen is too short for it
+            Flickable {
+                id: mainFlick
                 width: parent.width
-                spacing: 12
+                height: parent.height
+                contentHeight: mainCol.implicitHeight
+                clip: true
+                interactive: !Ui.ccEdit && contentHeight > height
+                boundsBehavior: Flickable.StopAtBounds
                 x: win.page === "main" ? 0 : -width * 0.3
                 opacity: win.page === "main" ? 1 : 0
                 visible: opacity > 0
                 Behavior on x { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutCubic } }
                 Behavior on opacity { NumberAnimation { duration: Theme.dur(220) } }
+                onVisibleChanged: if (visible) contentY = 0
+
+            Column {
+                id: mainCol
+                width: parent.width
+                spacing: 12
 
                 // Account row
                 Item {
@@ -346,6 +356,32 @@ PanelWindow {
                         }
                     }
                 }
+
+                // Notifications live in their own panel (bell in the bar, Super+Shift+N)
+                Rectangle {
+                    width: parent.width
+                    height: 56
+                    radius: Theme.r(20)
+                    color: notifMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                    MaterialIcon {
+                        id: notifIc
+                        anchors { left: parent.left; leftMargin: 18; verticalCenter: parent.verticalCenter }
+                        text: Notifs.dnd ? "notifications_off" : Notifs.count > 0 ? "notifications_unread" : "notifications"
+                        fill: 1
+                        color: Notifs.count > 0 ? Theme.primary : Theme.colOnSurfaceVariant
+                    }
+                    Column {
+                        anchors { left: notifIc.right; leftMargin: 14; verticalCenter: parent.verticalCenter }
+                        StyledText { text: "Notifications"; font.pixelSize: 14; font.weight: Font.DemiBold }
+                        StyledText {
+                            text: (Notifs.count === 0 ? "You're all caught up" : Notifs.count + " waiting") + (Notifs.dnd ? " · silent" : "")
+                            font.pixelSize: 12; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant
+                        }
+                    }
+                    MaterialIcon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: "chevron_right"; color: Theme.colOnSurfaceVariant }
+                    MouseArea { id: notifMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Ui.open("notifs") }
+                }
+            }
             }
 
             // Sub pages slide in from the right
@@ -373,6 +409,14 @@ PanelWindow {
                 Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
                 onBack: Ui.ccPage = "main"
             }
+            PhonePage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "phones" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "main"
+            }
             BluetoothPage {
                 width: parent.width
                 height: parent.height
@@ -380,66 +424,6 @@ PanelWindow {
                 visible: x < width
                 Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
                 onBack: Ui.ccPage = "main"
-            }
-        }
-
-        // ─────────────── Right column: notifications ───────────────
-        Rectangle {
-            id: right
-            visible: win.showNotifs
-            anchors { left: leftPane.right; leftMargin: 12; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 16 }
-            radius: Theme.r(24)
-            color: Theme.surfaceContainerLow
-
-            Item {
-                id: notifHeader
-                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
-                height: 36
-                StyledText {
-                    anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
-                    text: "Notifications"
-                    font.pixelSize: 16
-                    font.weight: Font.DemiBold
-                }
-                Chip {
-                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    visible: Notifs.count > 0
-                    size: 32
-                    text: "Clear all"
-                    onClicked: Notifs.clearAll()
-                }
-            }
-
-            ListView {
-                anchors { left: parent.left; right: parent.right; top: notifHeader.bottom; bottom: parent.bottom; margins: 8; topMargin: 4 }
-                clip: true
-                spacing: 6
-                model: Notifs.list.slice().reverse()
-                boundsBehavior: Flickable.StopAtBounds
-                delegate: NotifCard {
-                    required property var modelData
-                    notif: modelData
-                    width: ListView.view.width
-                }
-                add: Transition { NumberAnimation { property: "x"; from: 60; duration: Theme.dur(400); easing.type: Easing.OutBack } }
-                removeDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.dur(250); easing.type: Easing.OutCubic } }
-            }
-
-            Column {
-                anchors.centerIn: parent
-                visible: Notifs.count === 0
-                spacing: 8
-                MaterialIcon {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: Notifs.dnd ? "notifications_off" : "notifications_none"
-                    size: 40
-                    color: Theme.outline
-                }
-                StyledText {
-                    text: Notifs.dnd ? "Silent mode is on" : "You're all caught up"
-                    color: Theme.colOnSurfaceVariant
-                    font.weight: Font.Normal
-                }
             }
         }
     }

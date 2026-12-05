@@ -27,6 +27,7 @@ Page {
         SliderRow { key: "momoBreakMin"; icon: "timelapse"; title: "Nudge after"; from: 30; to: 180; stepSize: 15; format: v => Math.round(v) + " min" }
         SwitchRow { key: "momoBattery"; icon: "battery_alert"; title: "Low battery"; sub: "At 15% and 5%, when not charging." }
         SwitchRow { key: "momoHeat"; icon: "device_thermostat"; title: "PC running hot"; sub: "At 90 °C or more, at most every 30 minutes." }
+        SwitchRow { key: "momoPhone"; icon: "smartphone"; title: "Phone battery low"; sub: "Your phone or tablet (KDE Connect) at 15%." }
         SwitchRow { key: "momoUpdates"; icon: "system_update"; title: "Updates"; sub: "Once a day, when updates are waiting." }
         SwitchRow { key: "momoChatter"; icon: "chat_bubble"; title: "Small talk"; sub: "A line now and then, for company." }
     }

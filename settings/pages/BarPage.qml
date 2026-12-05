@@ -118,6 +118,7 @@ Page {
         SwitchRow { key: "barTray";         icon: "more_horiz";       title: "Tray icons" }
         SwitchRow { key: "barNotifs";       icon: "notifications";    title: "Notification bell" }
         SwitchRow { key: "updatesCheck";    icon: "system_update_alt"; title: "Updates";          sub: "Shows when Arch or AUR updates are waiting (checked every 2 hours, no password)" }
+        SwitchRow { key: "barPhone";        icon: "smartphone";       title: "Phone battery"; sub: "When a phone or tablet is connected through KDE Connect." }
         SwitchRow { key: "barPower";        icon: "power_settings_new"; title: "Power button" }
     }
 

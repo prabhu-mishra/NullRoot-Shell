@@ -33,3 +33,5 @@ singleton Momo 1.0 Momo.qml
 singleton MomoTools 1.0 MomoTools.qml
 singleton MomoBrain 1.0 MomoBrain.qml
 singleton MomoAi 1.0 MomoAi.qml
+singleton Phones 1.0 Phones.qml
+singleton MomoSettings 1.0 MomoSettings.qml

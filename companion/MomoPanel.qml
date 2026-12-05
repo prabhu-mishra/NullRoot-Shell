@@ -29,6 +29,10 @@ PanelWindow {
         open: Ui.panel === "momo"
         onOpenChanged: if (open) { Momo.hush(); focusTimer.restart() }
     }
+    Connections {
+        target: Momo
+        function onDraft(text) { chatInput.text = text; chatInput.cursorPosition = text.length; chatInput.forceActiveFocus() }
+    }
     Timer { id: focusTimer; interval: 60; onTriggered: win.focusInput() }
     function focusInput() {
         if (tab === "chat") chatInput.forceActiveFocus()
@@ -178,6 +182,47 @@ PanelWindow {
                         Chip { required property string modelData; size: 30; text: modelData; onClicked: MomoBrain.ask(modelData) }
                     }
                 }
+                // slash-command list, above the input
+                Rectangle {
+                    id: cmdPop
+                    visible: chatInput.text.startsWith("/") && cmdList.count > 0
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: chatBox.top; anchors.bottomMargin: 6
+                    height: Math.min(cmdList.count, 6) * 44 + 12
+                    z: 10
+                    radius: Theme.r(20)
+                    color: Theme.surfaceContainerHighest
+                    border.width: 1; border.color: Theme.withAlpha(Theme.outlineVariant, 0.6)
+                    ListView {
+                        id: cmdList
+                        anchors.fill: parent; anchors.margins: 6
+                        clip: true
+                        model: MomoBrain.suggest(chatInput.text)
+                        highlightMoveDuration: 0
+                        onCurrentIndexChanged: positionViewAtIndex(currentIndex, ListView.Contain)
+                        delegate: Rectangle {
+                            id: crow
+                            required property var modelData
+                            required property int index
+                            width: cmdList.width; height: 44
+                            radius: Theme.r(14)
+                            color: index === cmdList.currentIndex ? Theme.secondaryContainer : cm.containsMouse ? Theme.withAlpha(Theme.colOnSurface, 0.06) : "transparent"
+                            MaterialIcon { id: cicon; x: 10; anchors.verticalCenter: parent.verticalCenter; text: crow.modelData.icon; size: 20; color: Theme.primary }
+                            Column {
+                                anchors.left: cicon.right; anchors.leftMargin: 10; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+                                Row {
+                                    spacing: 6
+                                    StyledText { text: crow.modelData.label; font.pixelSize: 13; font.weight: Font.DemiBold }
+                                    StyledText { text: crow.modelData.arg; font.pixelSize: 12; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant }
+                                }
+                                StyledText { width: parent.width; text: crow.modelData.desc; elide: Text.ElideRight; font.pixelSize: 11; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant }
+                            }
+                            MouseArea {
+                                id: cm; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                onClicked: { cmdList.currentIndex = crow.index; chatInput.complete(); chatInput.forceActiveFocus(); if (crow.modelData.ready) { MomoBrain.ask(chatInput.text.trim()); chatInput.text = "" } }
+                            }
+                        }
+                    }
+                }
                 Rectangle {
                     id: chatBox
                     anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
@@ -188,9 +233,29 @@ PanelWindow {
                         anchors.left: parent.left; anchors.leftMargin: 18; anchors.right: send.left; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
                         color: Theme.colOnSurface; font.family: Theme.fontFamily; font.pixelSize: 14
                         clip: true
-                        onAccepted: { MomoBrain.ask(text); text = "" }
-                        Keys.onEscapePressed: Ui.close()
-                        Text { visible: !chatInput.text; text: "Momo se kuch bol…"; color: Theme.colOnSurfaceVariant; font: chatInput.font }
+                        // "/" opens the command list: ↑↓ to pick, Tab completes, Enter runs
+                        readonly property bool picking: cmdPop.visible
+                        function complete() {
+                            const c = cmdList.model[cmdList.currentIndex]
+                            if (c) { text = c.fill; cursorPosition = text.length }
+                            return c
+                        }
+                        onTextChanged: cmdList.currentIndex = 0
+                        onAccepted: {
+                            if (picking) {
+                                const c = complete()
+                                if (c && !c.ready) return        // needs something after it: let them type
+                            }
+                            MomoBrain.ask(text.trim()); text = ""
+                        }
+                        Keys.onPressed: e => {
+                            if (!picking) return
+                            if (e.key === Qt.Key_Down) { cmdList.currentIndex = Math.min(cmdList.count - 1, cmdList.currentIndex + 1); e.accepted = true }
+                            else if (e.key === Qt.Key_Up) { cmdList.currentIndex = Math.max(0, cmdList.currentIndex - 1); e.accepted = true }
+                            else if (e.key === Qt.Key_Tab) { complete(); e.accepted = true }
+                        }
+                        Keys.onEscapePressed: { if (picking) text = ""; else Ui.close() }
+                        Text { visible: !chatInput.text; text: "Momo se kuch bol… ( / for commands)"; color: Theme.colOnSurfaceVariant; font: chatInput.font }
                     }
                     IconButton { id: send; anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter; size: 36; style: "filled"; icon: "arrow_upward"
                                  onClicked: { MomoBrain.ask(chatInput.text); chatInput.text = "" } }

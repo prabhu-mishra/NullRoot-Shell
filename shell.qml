@@ -98,6 +98,7 @@ ShellRoot {
         function toggle(): void { Ui.toggle("momo") }
         function ask(text: string): void { MomoBrain.ask(text) }
         function say(text: string): void { Momo.say(text, "happy", 0, 1) }
+        function type(text: string): void { Momo.type(text) }
         function last(): string { const c = MomoBrain.chat; return c.length ? c[c.length - 1].text : "" }
     }
     IpcHandler {

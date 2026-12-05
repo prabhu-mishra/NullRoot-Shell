@@ -101,6 +101,7 @@ PanelWindow {
             RecordIsland {}
             MomoTimerIsland {}
             UpdatesIsland {}
+            PhoneIsland {}
             NotifIsland { visible: Config.o.barNotifs }
             StatusIsland {}
             PowerIsland { visible: Config.o.barPower }

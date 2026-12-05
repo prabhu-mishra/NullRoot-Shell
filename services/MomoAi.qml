@@ -41,6 +41,7 @@ Singleton {
             upcoming: MomoTasks.upcoming.slice(0, 5).map(t => t.title + " @" + t.due),
             timer: MomoTimer.mode ? MomoTimer.label + " " + MomoTimer.text : "none",
             battery: b < 100 || Momo.battery?.isLaptopBattery ? b + "%" : "n/a",
+            devices: Phones.connected.map(d => d.name + " (" + d.type + (d.battery >= 0 ? ", " + d.battery + "%" : "") + ")"),
             playing: MomoTools.player ? (MomoTools.player.trackTitle || "") : ""
         }
     }

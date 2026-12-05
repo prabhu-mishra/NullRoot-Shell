@@ -13,7 +13,6 @@ Page {
     SettingGroup {
         SwitchRow { key: "ccMedia";         icon: "music_note";    title: "Music and tall sliders"; sub: "Off: plain volume and brightness sliders" }
         SwitchRow { key: "ccGauges";        icon: "monitoring";    title: "System gauges";          sub: "CPU, memory, disk and battery" }
-        SwitchRow { key: "ccNotifications"; icon: "notifications"; title: "Notification history";   sub: "The column on the right" }
     }
     SettingGroup {
         title: "Quick toggles"

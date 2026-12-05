@@ -109,6 +109,10 @@ Singleton {
     signal alert(string icon, string title, string sub)
     property string panelTab: "chat"
     function openPanel(tab) { panelTab = tab ?? "chat"; Ui.open("momo") }
+    // open her chat with text already typed (e.g. "/" for the command list)
+    signal draft(string text)
+    function type(text) { openPanel("chat"); draftLater.text = text; draftLater.restart() }
+    Timer { id: draftLater; property string text: ""; interval: 120; onTriggered: root.draft(text) }
     function notify(title, body, urgent) {
         Quickshell.execDetached(["notify-send", "-a", "Momo", "-i", Qt.resolvedUrl("../companion/assets/expressions/happy.png").toString().replace("file://", ""),
                                  "-u", urgent ? "critical" : "normal", title, body ?? ""])
@@ -150,6 +154,30 @@ Singleton {
         else if (batteryPct <= 15 && batteryWarned > 15) { batteryWarned = 15; tell("Battery " + batteryPct + "% bachi hai. Charger dhoondh le? 🔌", "curious", "battery_low", "Battery " + batteryPct + "%", "Plug in soon") }
     }
     onChargingChanged: if (charging) batteryWarned = 100
+
+    // phone / tablet (KDE Connect) coming and going
+    Connections {
+        target: Phones
+        function onArrived(d) { root.say(d.name + " aa gaya! 👋" + (d.battery >= 0 ? " Battery " + d.battery + "%." : ""), "happy", 4000, 0) }
+        function onLeft(d) { root.say(d.name + " disconnect ho gaya.", "idle", 3000, 0) }
+    }
+    // phone / tablet battery (KDE Connect)
+    property var phoneWarned: ({})
+    Connections {
+        target: Phones
+        enabled: Config.o.momoPhone
+        function onDevicesChanged() {
+            const w = Object.assign({}, root.phoneWarned)
+            for (const d of Phones.connected) {
+                if (d.charging || d.battery > 15) { delete w[d.id]; continue }
+                if (d.battery >= 0 && !w[d.id]) {
+                    w[d.id] = true
+                    root.tell(d.name + " ki battery " + d.battery + "% hai, charge pe laga de! 🔌", "curious", Phones.icon(d), d.name + " " + d.battery + "%", "Plug it in")
+                }
+            }
+            root.phoneWarned = w
+        }
+    }
 
     // heat
     property real lastHeat: 0

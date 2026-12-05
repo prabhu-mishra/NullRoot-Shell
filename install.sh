@@ -3,7 +3,7 @@
 set -e
 sudo pacman -S --needed \
     quickshell qt6-svg qt6-imageformats \
-    ttf-material-symbols-variable ttf-roboto noto-fonts-emoji \
+    ttf-material-symbols-variable ttf-roboto noto-fonts-emoji kdeconnect sshfs \
     networkmanager pipewire wireplumber upower \
     matugen brightnessctl bluez bluez-utils libnotify python \
     grim slurp

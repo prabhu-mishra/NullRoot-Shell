@@ -5,6 +5,7 @@ local nr = "qs -p " .. os.getenv("HOME") .. "/NullRoot-Shell"
 -- start the shell with Hyprland
 hl.on("hyprland.start", function ()
   hl.exec_cmd(nr)
+  hl.exec_cmd("command -v kdeconnectd >/dev/null && kdeconnectd")   -- phones (KDE Connect)
 end)
 
 -- lets a restarted shell take the lock screen back over if it ever crashes
@@ -14,6 +15,7 @@ local mainMod = "SUPER"
 hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(nr .. " ipc call launcher toggle"))
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(nr .. " ipc call clipboard toggle"))   -- clipboard history
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd(nr .. " ipc call momo toggle"))        -- Momo, your companion
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(nr .. " ipc call notifications toggle"))  -- notification panel
 hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(nr .. " ipc call overview toggle"))    -- workspace overview
 hl.bind("Print",                hl.dsp.exec_cmd(nr .. " ipc call capture toggle"))     -- capture bar
 hl.bind("SHIFT + Print",        hl.dsp.exec_cmd(nr .. " ipc call capture region"))     -- region screenshot now

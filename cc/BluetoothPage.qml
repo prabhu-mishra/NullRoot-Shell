@@ -17,6 +17,7 @@ Item {
     function scan(want) {
         if (!adapter || want === scanning) return
         scanning = want
+        if (want) adapter.pairable = true          // bluez starts with pairing off
         adapter.discovering = want
     }
     onVisibleChanged: scan(visible && on)

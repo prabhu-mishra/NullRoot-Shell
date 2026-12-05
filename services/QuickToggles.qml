@@ -24,9 +24,10 @@ Singleton {
         { id: "speedtest",  name: "Speed test",  icon: "speed" },
         { id: "wallpaper",  name: "Wallpaper",   icon: "wallpaper" },
         { id: "lock",       name: "Lock",        icon: "lock" },
-        { id: "momo",       name: "Momo",        icon: "pets" }
+        { id: "momo",       name: "Momo",        icon: "pets" },
+        { id: "phones",     name: "Phones",      icon: "phonelink_ring" }
     ]
-    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets", "momo"]
+    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets", "momo", "phones"]
     readonly property var order: (Config.o.ccToggles ?? defaults).filter(id => all.some(t => t.id === id))
     readonly property var hidden: all.filter(t => !order.includes(t.id))
     function info(id) { return all.find(t => t.id === id) ?? { id: id, name: id, icon: "help" } }
@@ -58,6 +59,7 @@ Singleton {
         switch (id) {
         case "dark": return Config.o.darkMode ? "Dark" : "Light"
         case "record": return Capture.recording ? Capture.clock(Capture.elapsed) : "Record"
+        case "phones": return Phones.main && Phones.main.battery >= 0 ? Phones.main.battery + "%" : "Phones"
         }
         return info(id).name
     }
@@ -71,6 +73,7 @@ Singleton {
         case "record": return Capture.recording
         case "widgets": return Ui.widgetEdit
         case "momo": return Config.o.momoEnabled
+        case "phones": return Phones.connected.length > 0
         }
         return false
     }
@@ -88,6 +91,7 @@ Singleton {
         case "widgets": Ui.close(); Ui.widgetEdit = true; break
         case "mixer": Ui.ccPage = "sound"; break
         case "speedtest": Ui.ccPage = "speedtest"; break
+        case "phones": Ui.ccPage = "phones"; break
         case "wallpaper": Ui.open("wallpaper"); break
         case "lock": Ui.close(); LockState.lock(); break
         case "momo": Config.set("momoEnabled", !Config.o.momoEnabled); break

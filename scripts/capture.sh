@@ -49,10 +49,13 @@ shot)
     (
         acts="-A open=Open"
         command -v satty >/dev/null && acts="-A edit=Edit $acts"
+        phone=$(kdeconnect-cli -a --id-only 2>/dev/null | head -1)
+        [ -n "$phone" ] && acts="$acts -A phone=Phone"
         a=$(notify-send -a "Screenshot" -i "$f" $acts --wait "Screenshot saved" "Copied to clipboard · ${f##*/}")
         case "$a" in
             edit) satty --filename "$f" --output-filename "$f" --copy-command wl-copy --early-exit ;;
             open) xdg-open "$f" ;;
+            phone) kdeconnect-cli -d "$phone" --share "$f" ;;
         esac
     ) >/dev/null 2>&1 &
     ;;

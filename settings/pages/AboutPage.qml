@@ -22,7 +22,8 @@ Page {
             'echo "mem=$(awk \'/MemTotal/ {printf "%.1f GiB", $2/1048576}\' /proc/meminfo)"',
             'echo "gpu=$(lspci 2>/dev/null | grep -E "VGA|3D" | head -1 | sed "s/.*: //")"',
             'echo "hypr=$(hyprctl version 2>/dev/null | head -1 | cut -d" " -f2)"',
-            'echo "qs=$(qs --version 2>/dev/null | head -1 | cut -d" " -f2)"'
+            'echo "qs=$(qs --version 2>/dev/null | head -1 | cut -d" " -f2)"',
+            'echo "nr=$(cat "' + decodeURIComponent(Qt.resolvedUrl("../../VERSION").toString().replace(/^file:\/\//, "")) + '" 2>/dev/null)"'
         ].join("; ")]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -54,7 +55,7 @@ Page {
         Column {
             anchors { left: logo.right; leftMargin: 24; verticalCenter: parent.verticalCenter }
             spacing: 2
-            StyledText { text: "NullRoot-Shell"; font.pixelSize: 28; font.weight: Font.Bold; color: Theme.colOnPrimaryContainer }
+            StyledText { text: "NullRoot-Shell" + (page.info.nr ? "  v" + page.info.nr : ""); font.pixelSize: 28; font.weight: Font.Bold; color: Theme.colOnPrimaryContainer }
             StyledText { text: "Material 3 Expressive desktop for Hyprland"; font.pixelSize: 14; font.weight: Font.Normal; color: Theme.colOnPrimaryContainer }
             StyledText {
                 text: (Quickshell.env("USER") ?? "") + "@" + (page.info.host ?? "")

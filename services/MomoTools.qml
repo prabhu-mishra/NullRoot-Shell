@@ -149,6 +149,31 @@ Singleton {
               if (a.action === "install") { Updates.update(); return done("Terminal mein update chalu kar diya.") }
               done(Updates.count ? Updates.count + " updates pending hain" + (Updates.shellUpdate ? " (Quickshell bhi)" : "") + ". Bolo toh install karun?" : "Sab up to date hai. ✨")
           } },
+        { name: "phone", desc: "The user's phone/tablet via KDE Connect: ring it (find it), its battery, send the clipboard, send a file, or browse its files.",
+          params: { action: "ring | battery | send_clipboard | send_text | send_file | files | open_url | rename | list", device: "optional: phone | tablet | part of its name",
+                    text: "for send_text: the text; for open_url: the link; for rename: the new name" },
+          run: (a, done) => {
+              if (!Phones.available) return done("Pehle KDE Connect install kar: Control centre → Phones. 📱")
+              const list = Phones.connected
+              if (!list.length) return done("Koi phone/tablet connected nahi hai. Same Wi-Fi pe hai na, aur KDE Connect app khuli hai? 🤔")
+              const d = (a.device ? Phones.find(a.device) : null) ?? Phones.main
+              const act = a.action ?? "battery"
+              if (act === "battery") return done(list.map(x => x.name + ": " + (x.battery >= 0 ? x.battery + "%" + (x.charging ? " (charging)" : "") : "?")).join("\n"))
+              if (act === "ring") { Phones.ring(d.id); return done(d.name + " baj raha hai! Sun ke dhoondh. 🔔") }
+              if (act === "send_clipboard") { Phones.sendClipboard(d.id); return done("Clipboard " + d.name + " pe bhej diya. 📲") }
+              if (act === "send_file") { Phones.pickAndSend(d.id); return done("File chun, " + d.name + " pe bhej dungi.") }
+              if (act === "files") { Phones.browse(d.id); return done(d.name + " ki files khol rahi hoon. 📂") }
+              if (act === "send_text") { if (!a.text) return done("Kya bhejun?"); Phones.sendText(d.id, a.text); return done(d.name + " pe bhej diya: “" + a.text + "” 📲") }
+              if (act === "open_url") { if (!a.text) return done("Kaunsa link?"); Phones.openUrl(d.id, a.text); return done(d.name + " pe khol diya: " + a.text + " 🌐") }
+              if (act === "rename") { if (!a.text) return done("Naya naam kya rakhun?"); const old = d.name; Phones.rename(d.id, a.text); return done(old + " ab se “" + a.text + "” hai. ✨") }
+              if (act === "list") return done(list.map(x => "• " + x.name + " (" + x.type + ")").join("\n"))
+              done("Ye phone pe nahi kar sakti.")
+          } },
+        { name: "change_setting", desc: "Change a desktop setting (look, bar, clock, window gaps/borders/blur/shadows/opacity, animations, notifications, idle, night light, picture-in-picture, Momo). Use setting ids like gaps-in, bar-position, blur, window-rounding, clock-seconds; value like on/off, a number, or an option.",
+          params: { setting: "setting id or name", value: "new value; empty = tell the current value" },
+          run: (a, done) => done(MomoSettings.set(a.setting, a.value).text) },
+        { name: "open_settings", desc: "Open NullRoot Settings, optionally on a page.", params: { page: "appearance | wallpaper | bar | controlcenter | widgets | notifications | display | battery | defaultapps | terminal | companion | plugins | windows | input | about" },
+          run: (a, done) => { const p = MomoBrain.settingsPages.find(x => x.startsWith(String(a.page ?? "").toLowerCase()) && a.page) ?? "appearance"; Ui.openSettings(p); done("Settings khol di (" + p + ").") } },
         { name: "lock", desc: "Lock the screen.", params: {}, run: (a, done) => { done("Lock kar rahi hoon. Jaldi aana! 👋"); lockLater.start() } },
         { name: "power", desc: "Sleep, restart or power off the computer.", params: { action: "suspend | reboot | poweroff" }, confirm: a => true,
           run: (a, done) => {

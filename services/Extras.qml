@@ -38,7 +38,7 @@ Singleton {
         if (t.startsWith("=")) { const v = calc(t.slice(1)); return v === null ? [] : [answer(t.slice(1), v)] }
         const c = convert(t)
         if (c) return c
-        if (/[0-9)]/.test(t) && /[-+*/^%(]/.test(t.replace(/^-/, "")) && /^[0-9a-z+\-*/^%().,\s]+$/i.test(t)) {
+        if (/[0-9)]/.test(t) && (/[-+*/^%(]/.test(t.replace(/^-/, "")) || /\bpercent\b/i.test(t)) && /^[0-9a-z+\-*/^%().,\s]+$/i.test(t)) {
             const v = calc(t)
             if (v !== null) return [answer(t, v)]
         }
@@ -56,7 +56,12 @@ Singleton {
 
     // ── maths: a small parser (no eval) ──
     function calc(src) {
-        const s = src.toLowerCase().replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/")
+        let s = src.toLowerCase().replace(/,/g, "").replace(/×/g, "*").replace(/÷/g, "/")
+        // percentages: "15% of 2400", "15 percent of 2400", "2400 ka 15%", "2400 + 18%" (add/remove a percent)
+        s = s.replace(/(\d*\.?\d+)\s*(?:%|percent|pct)\s*(?:of|ka|ki|ke)\s*/g, "($1/100)*")
+             .replace(/(\d*\.?\d+)\s*(?:ka|ki|ke|of)\s*(\d*\.?\d+)\s*(?:%|percent)/g, "$1*($2/100)")
+             .replace(/^(.+?)\s*([-+])\s*(\d*\.?\d+)\s*%\s*$/, "($1)*(1$2$3/100)")
+             .replace(/(\d*\.?\d+)\s*percent/g, "$1%")
         const toks = s.match(/\d*\.?\d+(e[-+]?\d+)?|[a-z]+|\*\*|[-+*/^%()]/g)
         if (!toks || toks.join("") !== s.replace(/\s+/g, "")) return null
         let i = 0

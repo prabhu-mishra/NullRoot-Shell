@@ -30,7 +30,7 @@ Singleton {
         // bar
         barStyle: "islands", workspaceCount: 5,
         barStart: true, barMedia: true, barActiveWindow: true, barTray: true,
-        barNotifs: true, barPower: true,
+        barNotifs: true, barPower: true, barPhone: true,
         clock24h: true, clockSeconds: false, clockDate: true,
         // control centre
         ccMedia: true, ccGauges: true, ccNotifications: true,
@@ -61,7 +61,9 @@ Singleton {
         // Momo, the companion: on, corner br|bl|tr|tl, size, sounds
         momoEnabled: true, momoCorner: "br", momoSize: 1.0, momoSounds: true, momoVolume: 0.45,
         // when Momo speaks up on her own
-        momoRemind: true, momoBreaks: true, momoBreakMin: 90, momoBattery: true, momoHeat: true, momoUpdates: true, momoChatter: false,
+        momoRemind: true, momoBreaks: true, momoBreakMin: 90, momoBattery: true, momoHeat: true, momoUpdates: true, momoChatter: false, momoPhone: true,
+        // nicknames for KDE Connect devices: { deviceId: "Xiaomi Pad 6" }
+        phoneNames: ({}),
         // optional AI: off | openai (any OpenAI-compatible API) | anthropic; key kept in ~/.config/nullroot/momo-keys.json
         momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
@@ -102,6 +104,9 @@ Singleton {
             property bool barTray: true
             property bool barNotifs: true
             property bool barPower: true
+            property bool barPhone: true
+            property bool momoPhone: true
+            property var phoneNames: ({})
             property bool clock24h: true
             property bool clockSeconds: false
             property bool clockDate: true
