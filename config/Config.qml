@@ -58,6 +58,8 @@ Singleton {
         // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
         // control centre quick toggles, in order (null = the default set)
         ccToggles: null,
+        // theme preset id ("" = colours from your wallpaper) and what it replaced
+        theme: "", themeBackup: null,
         pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
@@ -131,6 +133,8 @@ Singleton {
             property string weatherUnit: "c"
             property bool updatesCheck: true
             property var ccToggles: null
+            property string theme: ""
+            property var themeBackup: null
             property string pipMode: "follow"
             property string pipSize: "small"
             property string pipCorner: "br"

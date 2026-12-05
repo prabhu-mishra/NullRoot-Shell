@@ -9,7 +9,7 @@ Builds a Material 3 palette from the wallpaper with matugen, then applies it:
   * zsh / bash / fzf -> ~/.config/nullroot/shell-colors.sh
   * every terminal   -> OSC colour codes (~/.local/state/nullroot/sequences.txt + open ptys)
 
-usage: theme.py <wallpaper> <colors.json> [dark|light] [scheme-type]
+usage: theme.py <wallpaper | #rrggbb> <colors.json> [dark|light] [scheme-type]
 """
 import json
 import os
@@ -39,7 +39,8 @@ SCHEMES = {"scheme-content", "scheme-expressive", "scheme-fidelity",
 
 def matugen(wallpaper, mode, scheme):
     out = subprocess.run(
-        ["matugen", "image", wallpaper, "--json", "hex", "--dry-run",
+        ["matugen", *(("color", "hex", wallpaper) if wallpaper.startswith("#") else ("image", wallpaper)),
+         "--json", "hex", "--dry-run",
          "--prefer", "saturation", "-m", mode, "-t", scheme],
         capture_output=True, text=True, check=True).stdout
     data = json.loads(out)

@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import "../../config"
 import "../../components"
 import "../../services"
@@ -8,7 +9,89 @@ import "../parts"
 
 Page {
     title: "Appearance"
-    sub: "Colours come from your wallpaper. Pick light or dark, a colour style, the font and how round and lively everything is."
+    sub: "Pick a theme, or let the colours come from your wallpaper. Pick light or dark, a colour style, the font and how round and lively everything is."
+
+    // ── Theme presets ──
+    Column {
+        width: parent.width
+        spacing: 8
+        Component.onCompleted: Themes.ensure()
+        StyledText { leftPadding: 8; text: "Themes"; font.pixelSize: 13; font.weight: Font.DemiBold; color: Theme.primary }
+        Flow {
+            id: themeFlow
+            width: parent.width
+            spacing: 10
+            readonly property real cardW: (width - 2 * spacing) / 3
+            Repeater {
+                model: [{ id: "", name: "Your wallpaper", icon: "wallpaper", desc: "Colours from your own wallpaper" }].concat(Themes.list)
+                Rectangle {
+                    id: card
+                    required property var modelData
+                    readonly property bool own: modelData.id === ""
+                    readonly property bool current: Config.o.theme === modelData.id
+                    width: themeFlow.cardW
+                    height: width * 9 / 16 + 58
+                    radius: Theme.r(20)
+                    color: Theme.surfaceContainerLow
+                    border.width: current ? 3 : 1
+                    border.color: current ? Theme.primary : Theme.withAlpha(Theme.outlineVariant, 0.6)
+                    scale: cardMouse.pressed ? 0.97 : 1
+                    Behavior on scale { NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutBack } }
+                    ClippingRectangle {
+                        x: 6; y: 6
+                        width: parent.width - 12; height: width * 9 / 16
+                        radius: Theme.r(15)
+                        color: card.own ? Theme.surfaceContainerHigh : (card.modelData.seed ?? Theme.primary)
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize.width: 480
+                            source: card.own ? "file://" + (Config.o.themeBackup?.wallpaper ?? Wallpapers.current)
+                                  : Themes.ready ? "file://" + Themes.wall(card.modelData.id) : ""
+                        }
+                        Rectangle {
+                            visible: card.current
+                            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 8
+                            width: 28; height: 28; radius: 14
+                            color: Theme.primary
+                            MaterialIcon { anchors.centerIn: parent; text: "check"; size: 18; color: Theme.colOnPrimary }
+                        }
+                    }
+                    Row {
+                        x: 12
+                        anchors.bottom: parent.bottom; anchors.bottomMargin: 10
+                        spacing: 10
+                        Rectangle {
+                            width: 30; height: 30; radius: 15
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: card.own ? Theme.secondaryContainer : card.modelData.seed
+                            MaterialIcon { anchors.centerIn: parent; text: card.modelData.icon; size: 18; color: card.own ? Theme.colOnSecondaryContainer : "#1b1b1b" }
+                        }
+                        Column {
+                            anchors.verticalCenter: parent.verticalCenter
+                            StyledText { text: card.modelData.name; font.pixelSize: 14; font.weight: Font.DemiBold }
+                            StyledText { text: card.modelData.desc; font.pixelSize: 11; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant; width: card.width - 64; elide: Text.ElideRight }
+                        }
+                    }
+                    MouseArea {
+                        id: cardMouse
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: card.own ? Themes.reset() : Themes.apply(card.modelData.id)
+                    }
+                }
+            }
+        }
+        StyledText {
+            leftPadding: 8
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: Themes.pending ? "Drawing the theme wallpapers…"
+                : "A theme sets the wallpaper, colours, font, corners and focus border. Change anything afterwards as you like; “Your wallpaper” puts your own look back."
+            font.pixelSize: 12; color: Theme.colOnSurfaceVariant
+        }
+    }
 
     SettingGroup {
         title: "Colours"

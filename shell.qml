@@ -93,6 +93,14 @@ ShellRoot {
         function reload(): void { ColorGen.generate() }
     }
     IpcHandler {
+        target: "theme"
+        // qs -p ~/NullRoot-Shell ipc call theme apply cyber   ·   theme reset   ·   theme list
+        function apply(id: string): void { Themes.apply(id) }
+        function reset(): void { Themes.reset() }
+        function list(): string { return Themes.list.map(t => t.id).join(" ") }
+        function current(): string { return Themes.active?.id ?? "" }
+    }
+    IpcHandler {
         target: "capture"
         // Print: the capture bar · Shift+Print: region now · record / stop
         function toggle(): void { Ui.toggle("capture") }

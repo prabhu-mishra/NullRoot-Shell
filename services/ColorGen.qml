@@ -16,7 +16,7 @@ Singleton {
     function init() {}   // referenced from shell.qml so the singleton is created
     function generate() {
         if (proc.running) { queued = true; return }
-        proc.command = ["python3", "-I", script, Wallpapers.current, Quickshell.statePath("colors.json"),
+        proc.command = ["python3", "-I", script, Themes.source(), Quickshell.statePath("colors.json"),
                         Config.o.darkMode ? "dark" : "light", Config.o.scheme]
         proc.running = true
     }
@@ -30,6 +30,7 @@ Singleton {
         target: Config.o
         function onDarkModeChanged() { root.generate() }
         function onSchemeChanged() { root.generate() }
+        function onThemeChanged() { root.generate() }
     }
     // `hyprctl reload` resets borders to the config's colours: re-apply ours.
     Connections {
