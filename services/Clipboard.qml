@@ -52,11 +52,13 @@ Singleton {
     // keep recording what you copy
     Process {
         running: root.watching
-        command: ["wl-paste", "--type", "text", "--watch", "cliphist", "-max-items", String(Config.o.clipMax), "store"]
+        // stop a watcher left behind by an earlier shell first, so nothing is saved twice
+        command: ["sh", "-c", 'pkill -u "$(id -u)" -f "^(/usr/bin/)?wl-paste --type text --watch cliphist"; exec wl-paste --type text --watch cliphist -max-items "$1" store', "sh", String(Config.o.clipMax)]
     }
     Process {
         running: root.watching
-        command: ["wl-paste", "--type", "image", "--watch", "cliphist", "-max-items", String(Config.o.clipMax), "store"]
+        // stop a watcher left behind by an earlier shell first, so nothing is saved twice
+        command: ["sh", "-c", 'pkill -u "$(id -u)" -f "^(/usr/bin/)?wl-paste --type image --watch cliphist"; exec wl-paste --type image --watch cliphist -max-items "$1" store', "sh", String(Config.o.clipMax)]
     }
     Process {
         id: lister

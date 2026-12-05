@@ -55,6 +55,8 @@ Singleton {
         // weather + clock panel; place found by name, stored as coordinates
         weatherPlace: "", weatherLat: 0, weatherLon: 0, weatherUnit: "c",
         // updates badge, clipboard history, screen capture
+        // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
+        pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
         hypr: ({})
@@ -126,6 +128,9 @@ Singleton {
             property real weatherLon: 0
             property string weatherUnit: "c"
             property bool updatesCheck: true
+            property string pipMode: "follow"
+            property string pipSize: "small"
+            property string pipCorner: "br"
             property bool clipHistory: true
             property int clipMax: 200
             property bool recordAudio: false

@@ -209,8 +209,42 @@ Singleton {
     Component.onCompleted: { applyAll(); refresh() }
 
     // Float and centre the Settings window
+    // Picture-in-picture videos (Settings → Windows): floating, in a corner,
+    // either following you to every workspace or staying where they opened.
+    readonly property var pipSizes: ({ small: [480, 270], medium: [640, 360], large: [854, 480] })
+    readonly property string pipRule: {
+        const sz = pipSizes[Config.o.pipSize] ?? pipSizes.small, m = 16, top = Theme.barHeight + 8
+        const c = Config.o.pipCorner
+        const x = c.endsWith("l") ? String(m) : "(monitor_w-" + (sz[0] + m) + ")"
+        const y = c.startsWith("t") ? String(top) : "(monitor_h-" + (sz[1] + m) + ")"
+        return 'hl.window_rule({ name = "nullroot-pip", match = { title = "^(Picture.in.[Pp]icture)$" }, float = true, '
+             + 'pin = ' + (Config.o.pipMode === "follow") + ', keep_aspect_ratio = true, size = "' + sz[0] + ' ' + sz[1] + '", '
+             + 'move = "' + x + ' ' + y + '", no_initial_focus = true })'
+    }
     readonly property string windowRule:
-        'hl.window_rule({ name = "nullroot-settings", match = { title = "^NullRoot Settings$" }, float = true, center = true })'
+        'hl.window_rule({ name = "nullroot-settings", match = { title = "^NullRoot Settings$" }, float = true, center = true })\n' + pipRule
+    // a setting changed: new rule, and fix any PiP that's already open
+    onPipRuleChanged: pipTimer.restart()
+    Timer {
+        id: pipTimer
+        interval: 300
+        onTriggered: {
+            Quickshell.execDetached(["hyprctl", "eval", root.pipRule])
+            pipFix.running = true
+        }
+    }
+    Process {
+        id: pipFix
+        command: ["sh", "-c", 'hyprctl clients -j | python3 -c "import json,sys; [print(c[\"address\"], int(c[\"pinned\"])) for c in json.load(sys.stdin) if c[\"title\"].lower().replace(\"-\", \" \") == \"picture in picture\"]"']
+        stdout: SplitParser {
+            onRead: line => {
+                const [addr, pinned] = line.split(" ")
+                const want = Config.o.pipMode === "follow"
+                if ((pinned === "1") !== want)
+                    Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.window.pin({ window = "address:' + addr + '" })'])
+            }
+        }
+    }
     Process {
         running: true
         command: ["hyprctl", "eval", root.windowRule]

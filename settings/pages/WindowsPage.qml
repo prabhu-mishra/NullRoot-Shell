@@ -30,6 +30,42 @@ Page {
     }
 
     SettingGroup {
+        title: "Picture in picture"
+        ChoiceRow {
+            key: "pipMode"
+            icon: "picture_in_picture"
+            title: "When you switch workspace"
+            sub: Config.o.pipMode === "follow" ? "The video comes with you to every workspace."
+                                               : "The video stays on the workspace where you opened it."
+            options: [
+                { label: "Follow me", value: "follow" },
+                { label: "Stay", value: "stay" }
+            ]
+        }
+        ChoiceRow {
+            key: "pipSize"
+            icon: "aspect_ratio"
+            title: "Size"
+            options: [
+                { label: "Small", value: "small" },
+                { label: "Medium", value: "medium" },
+                { label: "Large", value: "large" }
+            ]
+        }
+        ChoiceRow {
+            key: "pipCorner"
+            icon: "picture_in_picture_alt"
+            title: "Corner"
+            options: [
+                { label: "Bottom right", value: "br" },
+                { label: "Bottom left", value: "bl" },
+                { label: "Top right", value: "tr" },
+                { label: "Top left", value: "tl" }
+            ]
+        }
+    }
+
+    SettingGroup {
         title: "Focus border"
         ChoiceRow {
             key: "borderStyle"
