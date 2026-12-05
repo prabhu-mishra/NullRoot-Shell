@@ -24,6 +24,28 @@ Page {
                 { label: "Right", value: "right", icon: "align_horizontal_right" }
             ]
         }
+        SliderRow {
+            id: roundRow
+            key: "barRadius"
+            icon: "rounded_corner"
+            title: "Corner rounding"
+            from: 0; to: 16; stepSize: 1
+            format: v => v >= 16 ? "Pill" : v <= 0 ? "Square" : Math.round(v) + " px"
+        }
+        Flow {
+            width: parent.width
+            leftPadding: 56
+            spacing: 6
+            Chip { size: 32; text: "Square"; selected: Config.o.barRadius === 0; onClicked: Config.set("barRadius", 0) }
+            Chip { size: 32; text: "Soft"; selected: Config.o.barRadius === 8; onClicked: Config.set("barRadius", 8) }
+            Chip { size: 32; text: "Pill"; selected: Config.o.barRadius === 16; onClicked: Config.set("barRadius", 16) }
+            Chip {
+                size: 32
+                icon: "select_window"
+                text: "Match windows (" + Math.round(HyprOpts.values["decoration:rounding"] ?? 0) + " px)"
+                onClicked: Config.set("barRadius", Math.min(16, Math.round(HyprOpts.values["decoration:rounding"] ?? 0)))
+            }
+        }
         SwitchRow {
             key: "barBorder"
             icon: "border_outer"
@@ -94,6 +116,7 @@ Page {
         SwitchRow { key: "barActiveWindow"; icon: "web_asset";        title: "Window title";       sub: "Shown when nothing is playing" }
         SwitchRow { key: "barTray";         icon: "more_horiz";       title: "Tray icons" }
         SwitchRow { key: "barNotifs";       icon: "notifications";    title: "Notification bell" }
+        SwitchRow { key: "updatesCheck";    icon: "system_update_alt"; title: "Updates";          sub: "Shows when Arch or AUR updates are waiting (checked every 2 hours, no password)" }
         SwitchRow { key: "barPower";        icon: "power_settings_new"; title: "Power button" }
     }
 

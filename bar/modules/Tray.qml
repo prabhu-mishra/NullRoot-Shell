@@ -36,7 +36,7 @@ Island {
             }
             Rectangle {
                 anchors.fill: parent
-                radius: Theme.r(12)
+                radius: Theme.barR(12)
                 color: Theme.colOnSurface
                 opacity: item.containsMouse ? Theme.hoverOpacity : 0
             }

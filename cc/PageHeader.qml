@@ -8,6 +8,8 @@ Item {
     property string title: ""
     property bool checked: false
     property bool busy: false
+    property bool canRefresh: true
+    property bool hasSwitch: true
     signal back()
     signal toggled(bool on)
     signal refresh()
@@ -25,10 +27,10 @@ Item {
         IconButton {
             anchors.verticalCenter: parent.verticalCenter
             icon: "refresh"
-            visible: root.checked
+            visible: (root.checked || !root.hasSwitch) && root.canRefresh
             onClicked: root.refresh()
             RotationAnimation on rotation { running: root.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
         }
-        M3Switch { anchors.verticalCenter: parent.verticalCenter; checked: root.checked; onToggled: on => root.toggled(on) }
+        M3Switch { visible: root.hasSwitch; anchors.verticalCenter: parent.verticalCenter; checked: root.checked; onToggled: on => root.toggled(on) }
     }
 }

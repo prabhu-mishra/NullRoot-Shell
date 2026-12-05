@@ -53,4 +53,90 @@ Page {
         color: Theme.colOnSurfaceVariant
         font.pixelSize: 12
     }
+
+    SettingGroup {
+        title: "Night light"
+        SwitchRow {
+            icon: "nightlight"
+            title: "Night light"
+            sub: NightLight.active ? (Config.o.nightLight ? "On" : "On by schedule") : "Warmer colours, easier on the eyes at night."
+            checked: NightLight.active
+            onToggled: NightLight.toggle()
+        }
+        SliderRow {
+            key: "nightTemp"
+            icon: "thermostat"
+            title: "Warmth"
+            from: 2500; to: 6000; stepSize: 100
+            format: v => Math.round(v) + " K"
+        }
+        ChoiceRow {
+            key: "nightSchedule"
+            icon: "schedule"
+            title: "Turn on by itself"
+            sub: Config.o.nightSchedule === "sun" && !Weather.hasPlace ? "Sunset to sunrise needs your place: set it under Weather below." : ""
+            options: [
+                { label: "Never", value: "none", icon: "block" },
+                { label: "Set times", value: "custom", icon: "schedule" },
+                { label: "Sunset to sunrise", value: "sun", icon: "wb_twilight" }
+            ]
+        }
+        SettingRow {
+            visible: Config.o.nightSchedule === "custom"
+            icon: "more_time"
+            title: "From – to"
+            Row {
+                spacing: 8
+                TextBox { width: 90; text: Config.o.nightFrom; inputMask: "99:99"; onEditingFinished: Config.set("nightFrom", text) }
+                StyledText { anchors.verticalCenter: parent.verticalCenter; text: "to" }
+                TextBox { width: 90; text: Config.o.nightTo; inputMask: "99:99"; onEditingFinished: Config.set("nightTo", text) }
+            }
+        }
+    }
+
+    SettingGroup {
+        title: "Weather"
+        SettingRow {
+            icon: "location_on"
+            title: Weather.hasPlace ? Config.o.weatherPlace : "Your place"
+            sub: Weather.hasPlace ? (Weather.now ? Math.round(Weather.now.temp) + Weather.unit + " · " + Weather.words(Weather.now.code) : "Loading…")
+                                  : "Type a city for the clock's weather and sunset times. Only its location is sent to Open-Meteo (free, no account)."
+            wide: true
+            Column {
+                width: parent.width
+                spacing: 6
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    TextBox {
+                        id: city
+                        width: parent.width - (forgetPlace.visible ? forgetPlace.width + 8 : 0)
+                        placeholderText: "Search a city…"
+                        onTextEdited: searchTimer.restart()
+                        Timer { id: searchTimer; interval: 400; onTriggered: Weather.search(city.text) }
+                    }
+                    Chip { id: forgetPlace; visible: Weather.hasPlace; anchors.verticalCenter: parent.verticalCenter; icon: "close"; text: "Forget"; onClicked: Weather.forget() }
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 6
+                    Repeater {
+                        model: Weather.found
+                        Chip {
+                            required property var modelData
+                            icon: "location_on"
+                            text: modelData.name + (modelData.admin1 ? ", " + modelData.admin1 : "") + (modelData.country_code ? " · " + modelData.country_code : "")
+                            onClicked: { Weather.choose(modelData); city.text = "" }
+                        }
+                    }
+                }
+            }
+        }
+        ChoiceRow {
+            key: "weatherUnit"
+            icon: "device_thermostat"
+            title: "Temperature"
+            options: [{ label: "Celsius", value: "c" }, { label: "Fahrenheit", value: "f" }]
+        }
+    }
 }

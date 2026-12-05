@@ -142,4 +142,42 @@ Page {
         color: Theme.colOnSurfaceVariant
         text: "Tip: 80% is the sweet spot if your laptop stays plugged in most of the day. Pick 100% before a trip."
     }
+
+    SettingGroup {
+        title: "When you're away"
+        SliderRow {
+            key: "idleLock"
+            icon: "lock_clock"
+            title: "Lock after"
+            from: 0; to: 30; stepSize: 1
+            format: v => v <= 0 ? "Never" : Math.round(v) + " min"
+        }
+        SliderRow {
+            key: "idleScreenOff"
+            icon: "monitor"
+            title: "Screen off after"
+            from: 0; to: 60; stepSize: 1
+            format: v => v <= 0 ? "Never" : Math.round(v) + " min"
+        }
+        SliderRow {
+            key: "idleSuspend"
+            icon: "bedtime"
+            title: "Sleep after"
+            from: 0; to: 120; stepSize: 5
+            format: v => v <= 0 ? "Never" : Math.round(v) + " min"
+        }
+        SwitchRow {
+            key: "idleMedia"
+            icon: "play_circle"
+            title: "Stay awake while media plays"
+            sub: "Music or a video playing counts as being here."
+        }
+        SwitchRow {
+            icon: "coffee"
+            title: "Caffeine"
+            sub: "Keep the computer awake until you turn it off. Also in the control centre."
+            checked: Idle.caffeine
+            onToggled: Idle.toggleCaffeine()
+        }
+    }
 }

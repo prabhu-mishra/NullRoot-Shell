@@ -12,6 +12,11 @@ hl.config({ misc = { allow_session_lock_restore = true } })
 
 local mainMod = "SUPER"
 hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(nr .. " ipc call launcher toggle"))
+hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(nr .. " ipc call clipboard toggle"))   -- clipboard history
+hl.bind(mainMod .. " + TAB",    hl.dsp.exec_cmd(nr .. " ipc call overview toggle"))    -- workspace overview
+hl.bind("Print",                hl.dsp.exec_cmd(nr .. " ipc call capture toggle"))     -- capture bar
+hl.bind("SHIFT + Print",        hl.dsp.exec_cmd(nr .. " ipc call capture region"))     -- region screenshot now
+hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(nr .. " ipc call capture record"))  -- record an area / stop
 hl.bind(mainMod .. " + W",      hl.dsp.exec_cmd(nr .. " ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + A",      hl.dsp.exec_cmd(nr .. " ipc call controlcenter toggle"))
 hl.bind(mainMod .. " + I",      hl.dsp.exec_cmd(nr .. " ipc call settings toggle"))

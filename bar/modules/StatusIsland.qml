@@ -14,7 +14,11 @@ Island {
     interactive: true
     padding: 10
     spacing: 9
-    onClicked: Ui.toggle("cc")
+    // left click: control centre; right click: straight to the sound mixer
+    onClicked: m => {
+        if (m.button === Qt.RightButton) { Ui.ccPage = "sound"; Ui.open("cc") }
+        else Ui.toggle("cc")
+    }
     onWheel: w => {
         if (!sink?.audio) return
         sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05)))
@@ -69,7 +73,7 @@ Island {
         visible: root.dev.isLaptopBattery && root.dev.ready
         height: 18
         width: batRow.implicitWidth + 12
-        radius: Theme.r(6)
+        radius: Theme.barR(9)
         // on a side bar the bolt doesn't fit: charging shows as the tertiary colour instead
         color: root.pct <= 15 && !root.charging ? Theme.errorColor : (root.charging && Theme.barVertical ? Theme.tertiary : Theme.primary)
         Grid {

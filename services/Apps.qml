@@ -46,6 +46,7 @@ Singleton {
     function launch(e) {
         if (!e) return
         if (e._plugin) { Plugins.run(e); Ui.close(); return }
+        if (e._extra) { Ui.close(); e.run(); return }
         const c = Object.assign({}, usage.counts)
         c[e.id] = (c[e.id] ?? 0) + 1
         usage.counts = c

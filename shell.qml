@@ -5,6 +5,9 @@ import Quickshell
 import Quickshell.Io
 import "bar"
 import "wallpaper"
+import "overview"
+import "clipboard"
+import "capture"
 import "launcher"
 import "cc"
 import "notifications"
@@ -16,7 +19,7 @@ import "settings"
 import "services"
 
 ShellRoot {
-    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh() }
+    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh(); NightLight.check(); Idle.caffeine; Weather.refresh(); Updates.count; Clipboard.available }
 
     Variants { model: Quickshell.screens; WallpaperLayer {} }
     Variants { model: Quickshell.screens; Desktop {} }
@@ -24,6 +27,9 @@ ShellRoot {
 
     Switcher {}
     Launcher {}
+    Overview {}
+    ClipboardPanel {}
+    CaptureBar {}
     ControlCenter {}
     NotifCenter {}
     Popups {}
@@ -36,6 +42,11 @@ ShellRoot {
     IpcHandler {
         target: "launcher"
         function toggle(): void { Ui.toggle("launcher") }
+        // what the launcher would show for some text (first rows)
+        function query(text: string): string {
+            const r = Plugins.query(text) ?? Extras.query(text) ?? Apps.query(text)
+            return r.slice(0, 5).map(x => x.name + (x.comment ? "  |  " + x.comment : "")).join("\n")
+        }
     }
     IpcHandler {
         target: "wallpaper"
@@ -46,7 +57,7 @@ ShellRoot {
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { Ui.toggle("cc") }
-        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth)
+        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth | sound | speedtest)
         function page(name: string): void { Ui.ccPage = name; Ui.open("cc") }
     }
     IpcHandler {
@@ -80,9 +91,46 @@ ShellRoot {
         function reload(): void { ColorGen.generate() }
     }
     IpcHandler {
+        target: "capture"
+        // Print: the capture bar · Shift+Print: region now · record / stop
+        function toggle(): void { Ui.toggle("capture") }
+        function region(): void { Capture.shot("region", false) }
+        function window(): void { Capture.shot("window", false) }
+        function screen(): void { Capture.shot("screen", false) }
+        function record(): void { Capture.record("region") }
+        function stop(): void { Capture.stop() }
+    }
+    IpcHandler {
+        target: "clipboard"
+        // Super+V
+        function toggle(): void { Ui.toggle("clipboard") }
+    }
+    IpcHandler {
+        target: "overview"
+        // Super+Tab
+        function toggle(): void { Ui.toggle("overview") }
+    }
+    IpcHandler {
+        target: "nightlight"
+        // qs -p ~/NullRoot-Shell ipc call nightlight toggle | temp 3500
+        function toggle(): void { NightLight.toggle() }
+        function temp(kelvin: int): void { Config.set("nightTemp", kelvin) }
+    }
+    IpcHandler {
+        target: "caffeine"
+        function toggle(): void { Idle.toggleCaffeine() }
+    }
+    IpcHandler {
+        target: "speedtest"
+        // qs -p ~/NullRoot-Shell ipc call speedtest start | stop   (opens the page)
+        function start(): void { Ui.ccPage = "speedtest"; Ui.open("cc"); SpeedTest.start() }
+        function stop(): void { SpeedTest.stop() }
+    }
+    IpcHandler {
         target: "plugins"
         // qs -p ~/NullRoot-Shell ipc call plugins reload | list | enable <id> | disable <id>
         function reload(): void { Plugins.reload() }
+        function settings(id: string): void { Plugins.openSettings(id) }
         function list(): string { return Plugins.all.map(p => (Plugins.isEnabled(p.id) ? "on  " : "off ") + p.id).join("\n") }
         function enable(id: string): void { Plugins.setEnabled(id, true) }
         function disable(id: string): void { Plugins.setEnabled(id, false) }

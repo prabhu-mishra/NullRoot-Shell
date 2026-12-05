@@ -18,7 +18,7 @@ Rectangle {
 
     implicitHeight: vertical ? box.implicitHeight + padding * 2 : Theme.islandHeight
     implicitWidth: vertical ? Math.max(Theme.islandHeight, box.implicitWidth + 8) : box.implicitWidth + padding * 2
-    radius: Math.min(width, height) / 2
+    radius: Math.min(width, height) / 2 * Theme.barRound     // Settings → Bar → Corner rounding
     color: Settings.islands ? Theme.withAlpha(Theme.surfaceContainer, Theme.panelOpacity) : "transparent"
     border.width: Settings.islands && !Config.o.barBorder ? 1 : 0
     border.color: Theme.withAlpha(Theme.outlineVariant, 0.5)

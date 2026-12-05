@@ -8,7 +8,12 @@ Item {
     property real value: 0
     property string icon: ""
     property bool showValue: true
+    property bool iconClickable: false     // icon is a button (mute): emits iconClicked
+    property bool muted: false             // greys the fill
+    property color accent: Theme.primary
+    property color onAccent: Theme.colOnPrimary
     signal moved(real v)
+    signal iconClicked()
 
     implicitHeight: 48
     readonly property real fillWidth: Math.max(height, width * Math.min(1, value))
@@ -24,7 +29,8 @@ Item {
         width: root.fillWidth
         height: parent.height
         radius: Theme.r(16)
-        color: Theme.primary
+        color: root.muted ? Theme.outline : root.accent
+        Behavior on color { ColorAnimation { duration: Theme.durShort } }
         Behavior on width {
             enabled: !mouse.pressed
             NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutBack; easing.overshoot: 1.1 }
@@ -35,19 +41,20 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: root.icon
         fill: 1
-        color: Theme.colOnPrimary
+        color: root.muted ? Theme.surface : root.onAccent
     }
     StyledText {
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         visible: root.showValue
         text: Math.round(root.value * 100) + "%"
-        color: root.fillWidth > root.width - 56 ? Theme.colOnPrimary : Theme.colOnSurfaceVariant
+        color: root.fillWidth > root.width - 56 ? root.onAccent : Theme.colOnSurfaceVariant
     }
     MouseArea {
         id: mouse
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onPressed: m => root.emitAt(m.x)
+        onPressed: m => { if (!root.iconClickable || m.x > 46) root.emitAt(m.x) }
+        onClicked: m => { if (root.iconClickable && m.x <= 46) root.iconClicked() }
         onPositionChanged: m => { if (pressed) root.emitAt(m.x) }
         onWheel: w => root.moved(Math.max(0, Math.min(1, root.value + (w.angleDelta.y > 0 ? 0.05 : -0.05))))
     }

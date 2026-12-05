@@ -139,7 +139,10 @@ Singleton {
     readonly property int barMargin: 6
     readonly property int islandHeight: 32
     readonly property int pillHeight: 32
-    readonly property int screenCorner: 18    // strip style: curve into the screen corners
+    // bar corner rounding (Settings → Bar): 0 square … 1 full pill
+    readonly property real barRound: Math.max(0, Math.min(1, Config.o.barRadius / 16))
+    function barR(px) { return px * barRound }
+    readonly property int screenCorner: Math.round(18 * barRound)    // strip style: curve into the screen corners
     // which screen edge the bar sits on: top | bottom | left | right
     readonly property string barPosition: ["top", "bottom", "left", "right"].includes(Config.o.barPosition) ? Config.o.barPosition : "top"
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"

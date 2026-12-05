@@ -15,3 +15,12 @@ singleton Battery 1.0 Battery.qml
 singleton Terminal 1.0 Terminal.qml
 singleton Plugins 1.0 Plugins.qml
 singleton DefaultApps 1.0 DefaultApps.qml
+singleton Audio 1.0 Audio.qml
+singleton SpeedTest 1.0 SpeedTest.qml
+singleton Weather 1.0 Weather.qml
+singleton NightLight 1.0 NightLight.qml
+singleton Idle 1.0 Idle.qml
+singleton Updates 1.0 Updates.qml
+singleton Extras 1.0 Extras.qml
+singleton Clipboard 1.0 Clipboard.qml
+singleton Capture 1.0 Capture.qml

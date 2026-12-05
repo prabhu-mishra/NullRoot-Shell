@@ -98,6 +98,8 @@ PanelWindow {
                     onStatusChanged: if (status === Loader.Error) Plugins.markFailed(modelData.id, "bar")
                 }
             }
+            RecordIsland {}
+            UpdatesIsland {}
             NotifIsland { visible: Config.o.barNotifs }
             StatusIsland {}
             PowerIsland { visible: Config.o.barPower }

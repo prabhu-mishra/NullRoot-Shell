@@ -153,10 +153,12 @@ PanelWindow {
                     }
                 }
 
-                // Round quick toggles
-                Row {
+                // Round quick toggles, five per row
+                Grid {
                     width: parent.width
-                    spacing: (width - 5 * 68) / 4
+                    columns: 5
+                    rowSpacing: 10
+                    columnSpacing: (width - 5 * 68) / 4
                     RoundToggle {
                         icon: Notifs.dnd ? "do_not_disturb_on" : "notifications"
                         label: "Silent"
@@ -177,9 +179,37 @@ PanelWindow {
                         onClicked: Config.set("darkMode", !Config.o.darkMode)
                     }
                     RoundToggle {
+                        icon: "nightlight"
+                        label: "Night light"
+                        active: NightLight.active
+                        onClicked: NightLight.toggle()
+                    }
+                    RoundToggle {
+                        icon: "coffee"
+                        label: "Caffeine"
+                        active: Idle.caffeine
+                        onClicked: Idle.toggleCaffeine()
+                    }
+                    RoundToggle {
                         icon: "screenshot_region"
                         label: "Screenshot"
-                        onClicked: win.screenshot()
+                        onClicked: Ui.open("capture")
+                    }
+                    RoundToggle {
+                        icon: Capture.recording ? "stop_circle" : "screen_record"
+                        label: Capture.recording ? Capture.clock(Capture.elapsed) : "Record"
+                        active: Capture.recording
+                        onClicked: Capture.recording ? Capture.stop() : Capture.record("screen")
+                    }
+                    RoundToggle {
+                        icon: "content_paste"
+                        label: "Clipboard"
+                        onClicked: Ui.open("clipboard")
+                    }
+                    RoundToggle {
+                        icon: "view_cozy"
+                        label: "Overview"
+                        onClicked: Ui.open("overview")
                     }
                     RoundToggle {
                         icon: "widgets"
@@ -245,6 +275,37 @@ PanelWindow {
                     onMoved: v => Brightness.set(v)
                 }
 
+                // Sound: current output + apps playing → Sound page
+                Rectangle {
+                    id: soundRow
+                    width: parent.width
+                    height: 48
+                    radius: Theme.r(18)
+                    color: soundMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+                    Behavior on color { ColorAnimation { duration: Theme.durShort } }
+                    readonly property int apps: Audio.players.length
+                    MaterialIcon {
+                        id: soundIc
+                        anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
+                        text: Audio.deviceIcon(Audio.sink, false)
+                        color: Theme.primary
+                    }
+                    StyledText {
+                        anchors { left: soundIc.right; leftMargin: 12; right: soundMore.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: Audio.deviceName(Audio.sink) + (soundRow.apps ? "  ·  " + soundRow.apps + (soundRow.apps === 1 ? " app playing" : " apps playing") : "")
+                        elide: Text.ElideRight
+                        font.pixelSize: 13
+                    }
+                    Row {
+                        id: soundMore
+                        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                        spacing: 2
+                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Mixer"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
+                        MaterialIcon { text: "chevron_right"; color: Theme.colOnSurfaceVariant }
+                    }
+                    MouseArea { id: soundMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Ui.ccPage = "sound" }
+                }
+
                 // System gauges
                 Rectangle {
                     visible: Config.o.ccGauges
@@ -274,6 +335,22 @@ PanelWindow {
                 width: parent.width
                 height: parent.height
                 x: win.page === "wifi" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "main"
+            }
+            SpeedPage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "speedtest" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "wifi"
+            }
+            SoundPage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "sound" ? 0 : width
                 visible: x < width
                 Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
                 onBack: Ui.ccPage = "main"

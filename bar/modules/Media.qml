@@ -49,7 +49,7 @@ Island {
     }
     Rectangle {
         width: 22; height: 22
-        radius: playMouse.pressed ? 7 : 11
+        radius: Theme.barR(playMouse.pressed ? 7 : 11)
         color: Theme.primary
         Behavior on radius { NumberAnimation { duration: Theme.dur(250); easing.type: Easing.OutBack } }
         MaterialIcon {

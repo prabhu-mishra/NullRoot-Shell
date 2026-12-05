@@ -26,7 +26,16 @@ PanelWindow {
 
     // A plugin trigger at the start ("!", "=", …) hands the search to that plugin
     readonly property var pluginResults: Plugins.query(search.text)
-    property var results: pluginResults ?? Apps.query(search.text)
+    // maths, units, currency, :emoji, ?web — else apps (+ a web search row)
+    property int extrasTick: 0
+    readonly property var extraResults: { extrasTick; return Extras.query(search.text) }
+    property var results: pluginResults ?? extraResults
+                          ?? (search.text.trim() ? Apps.query(search.text).concat([Extras.web(search.text.trim())]) : Apps.query(search.text))
+    Connections {
+        target: Extras
+        function onRatesArrived() { win.extrasTick++ }
+        function onEmojisArrived() { win.extrasTick++ }
+    }
     readonly property int rowHeight: 56
     readonly property int maxRows: 7
 
@@ -114,7 +123,7 @@ PanelWindow {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !search.text
-                        text: "Search apps"
+                        text: "Search apps   ·   = maths   ·   :emoji   ·   ?web   ·   10 km to mi"
                         color: Theme.colOnSurfaceVariant
                         font: search.font
                     }
@@ -180,16 +189,17 @@ PanelWindow {
                     onClicked: Apps.launch(modelData)
 
                     Rectangle {
-                        visible: !!row.modelData._plugin
+                        visible: !!(row.modelData._plugin || row.modelData._extra)
                         anchors.fill: icon
                         radius: Theme.radiusMedium
-                        color: Theme.primaryContainer
-                        MaterialIcon { anchors.centerIn: parent; text: row.modelData.icon ?? "extension"; color: Theme.colOnPrimaryContainer }
+                        color: row.modelData.glyph ? "transparent" : Theme.primaryContainer
+                        MaterialIcon { visible: !row.modelData.glyph; anchors.centerIn: parent; text: row.modelData.icon || "extension"; color: Theme.colOnPrimaryContainer }
+                        Text { visible: !!row.modelData.glyph; anchors.centerIn: parent; text: row.modelData.glyph ?? ""; font.pixelSize: 28 }
                     }
                     AppIcon {
                         id: icon
-                        opacity: row.modelData._plugin ? 0 : 1
-                        entry: row.modelData._plugin ? null : row.modelData
+                        opacity: row.modelData._plugin || row.modelData._extra ? 0 : 1
+                        entry: row.modelData._plugin || row.modelData._extra ? null : row.modelData
                         size: 36
                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                     }
@@ -223,7 +233,7 @@ PanelWindow {
                 width: parent.width
                 height: 48
                 horizontalAlignment: Text.AlignHCenter
-                text: win.pluginResults ? "Nothing here" : "No apps match “" + search.text + "”"
+                text: win.pluginResults || win.extraResults ? (Extras.emojiLoading ? "Loading emoji…" : "Nothing here") : "No apps match “" + search.text + "”"
                 color: Theme.colOnSurfaceVariant
                 font.weight: Font.Normal
             }

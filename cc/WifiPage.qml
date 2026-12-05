@@ -38,6 +38,17 @@ Item {
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: Net.wifiEnabled ? Net.networks : []
+        header: ListRow {
+            width: ListView.view.width
+            icon: "speed"
+            title: "Speed test"
+            sub: SpeedTest.running ? "Testing…" : SpeedTest.last
+                 ? "Last: ↓ " + Math.round(SpeedTest.last.download) + "  ↑ " + Math.round(SpeedTest.last.upload) + " Mbps · " + Math.round(SpeedTest.last.ping) + " ms"
+                 : "Check your download and upload speed"
+            trailing: "chevron_right"
+            onClicked: Ui.ccPage = "speedtest"
+            onTrailingClicked: Ui.ccPage = "speedtest"
+        }
         delegate: ListRow {
             id: row
             required property var modelData

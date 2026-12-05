@@ -47,7 +47,15 @@ Singleton {
         // focus border: "flow" | "comet" | "still" | "solid"; seconds per turn; glow around focused window
         borderStyle: "comet", borderSpeed: 6, focusGlow: true,
         // bar: which screen edge, and the animated border around its islands
-        barPosition: "top", barBorder: true,
+        barPosition: "top", barBorder: true, barRadius: 16,
+        // night light: manual on, colour temperature (K), schedule none | custom | sun
+        nightLight: false, nightTemp: 4000, nightSchedule: "none", nightFrom: "21:00", nightTo: "07:00",
+        // idle: minutes until lock / screen off / sleep (0 = never); stay awake while media plays
+        idleLock: 5, idleScreenOff: 10, idleSuspend: 0, idleMedia: true,
+        // weather + clock panel; place found by name, stored as coordinates
+        weatherPlace: "", weatherLat: 0, weatherLon: 0, weatherUnit: "c",
+        // updates badge, clipboard history, screen capture
+        updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
         hypr: ({})
     })
@@ -103,6 +111,25 @@ Singleton {
             property bool focusGlow: true
             property string barPosition: "top"
             property bool barBorder: true
+            property real barRadius: 16          // island corner radius in px; 16 = full pill
+            property bool nightLight: false
+            property int nightTemp: 4000
+            property string nightSchedule: "none"
+            property string nightFrom: "21:00"
+            property string nightTo: "07:00"
+            property int idleLock: 5
+            property int idleScreenOff: 10
+            property int idleSuspend: 0
+            property bool idleMedia: true
+            property string weatherPlace: ""
+            property real weatherLat: 0
+            property real weatherLon: 0
+            property string weatherUnit: "c"
+            property bool updatesCheck: true
+            property bool clipHistory: true
+            property int clipMax: 200
+            property bool recordAudio: false
+            property string captureDir: ""
             property var hypr: ({})
         }
     }
