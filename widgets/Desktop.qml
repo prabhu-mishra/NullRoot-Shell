@@ -84,7 +84,7 @@ PanelWindow {
                     case "battery": return batteryC
                     case "note": return noteC
                     }
-                    return null
+                    return holder.w.type.startsWith("plugin:") && Plugins.isEnabled(holder.pluginId) ? pluginC : null
                 }
             }
             Component { id: clockC;    ClockFace { style: holder.w.style } }
@@ -94,6 +94,14 @@ PanelWindow {
             Component { id: progressC; ProgressFace {} }
             Component { id: batteryC;  BatteryFace {} }
             Component { id: noteC;     NoteFace { widget: holder.w; style: holder.w.style } }
+            readonly property string pluginId: w.type.startsWith("plugin:") ? w.type.slice(7) : ""
+            Component {
+                id: pluginC
+                Loader {
+                    Component.onCompleted: setSource(Plugins.file(Plugins.find(holder.pluginId), "desktop"), { plugin: Plugins.api(holder.pluginId) })
+                    onStatusChanged: if (status === Loader.Error) Plugins.markFailed(holder.pluginId, "desktop")
+                }
+            }
 
             // ── edit mode: outline, drag, look, remove ──
             Rectangle {

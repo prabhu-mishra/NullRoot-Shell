@@ -3,6 +3,7 @@ import QtQuick.Shapes
 import Quickshell.Services.UPower
 import "../../config"
 import "../../components"
+import "../../services"
 
 // Big battery ring with charge, state and time left.
 Card {
@@ -61,6 +62,13 @@ Card {
                 visible: text !== ""
                 text: !root.present ? "" : root.charging ? (root.hm(root.dev.timeToFull) ? root.hm(root.dev.timeToFull) + " to full" : "")
                     : (root.hm(root.dev.timeToEmpty) ? root.hm(root.dev.timeToEmpty) + " left" : "")
+                color: Theme.colOnSurfaceVariant
+            }
+            StyledText {
+                visible: Battery.present && Battery.energyDesign > 0
+                text: "Health " + Math.round(Battery.health * 100) + "%"
+                      + (Battery.limitSupported && Battery.limit < 100 ? " · limit " + Battery.limit + "%" : "")
+                font.pixelSize: 12
                 color: Theme.colOnSurfaceVariant
             }
         }

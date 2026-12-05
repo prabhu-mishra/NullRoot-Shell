@@ -1,0 +1,29 @@
+# NullRoot-Shell bash. Sourced from ~/.bashrc; put your own things there.
+[[ $- != *i* ]] && return
+NR_TERM="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
+. "$NR_TERM/common.sh"
+
+HISTSIZE=50000
+HISTFILESIZE=50000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend checkwinsize autocd globstar 2>/dev/null
+bind 'set completion-ignore-case on' 2>/dev/null
+bind 'set show-all-if-ambiguous on' 2>/dev/null
+bind 'set colored-stats on' 2>/dev/null
+bind 'set colored-completion-prefix on' 2>/dev/null
+bind 'set menu-complete-display-prefix on' 2>/dev/null
+bind '"\e[A": history-search-backward' 2>/dev/null   # ↑ searches history for what you typed
+bind '"\e[B": history-search-forward' 2>/dev/null
+
+# git shortcuts as aliases (bash has no abbreviations)
+for a in "${NR_GIT_ABBRS[@]}"; do alias "${a%%=*}=${a#*=}"; done; unset a
+
+command -v fzf >/dev/null && eval "$(fzf --bash)"
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+if command -v starship >/dev/null; then
+    eval "$(starship init bash)"
+else
+    PS1='\[\e[1;34m\]\w\[\e[0m\] \[\e[1;35m\]❯\[\e[0m\] '
+fi
+
+[[ $NR_GREETING == 1 && -z $NR_GREETED ]] && { export NR_GREETED=1; nr_greeting; }

@@ -11,3 +11,6 @@ singleton LockState 1.0 LockState.qml
 singleton Settings 1.0 Settings.qml
 singleton HyprOpts 1.0 HyprOpts.qml
 singleton Widgets 1.0 Widgets.qml
+singleton Battery 1.0 Battery.qml
+singleton Terminal 1.0 Terminal.qml
+singleton Plugins 1.0 Plugins.qml

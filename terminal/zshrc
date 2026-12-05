@@ -1,0 +1,109 @@
+# NullRoot-Shell zsh. Sourced from ~/.zshrc; put your own things there.
+[[ -o interactive ]] || return
+NR_TERM="${${(%):-%x}:A:h}"
+source "$NR_TERM/common.sh"
+
+# ── history ──
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=50000
+setopt share_history hist_ignore_all_dups hist_reduce_blanks hist_ignore_space extended_history
+setopt autocd interactive_comments no_beep
+
+# ── completion: a coloured menu you move through with the arrows ──
+fpath=(/usr/share/zsh/site-functions $fpath)
+autoload -Uz compinit && compinit -d ~/.cache/zcompdump
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}" "ma=48;2;${NR_PRIMARY_RGB:-208;188;255};38;2;${NR_ON_PRIMARY_RGB:-56;30;114}"
+zstyle ':completion:*' group-name ''
+zstyle ':completion:*:descriptions' format "%F{${NR_TERTIARY:-magenta}}%B── %d ──%b%f"
+zstyle ':completion:*:warnings' format "%F{${NR_ERROR:-red}}no matches%f"
+zstyle ':completion:*' squeeze-slashes true
+
+# ── keys ──
+bindkey -e
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search      # ↑ searches history for what you typed
+bindkey '^[[B' down-line-or-beginning-search
+bindkey '^[[1;5C' forward-word                  # ctrl →
+bindkey '^[[1;5D' backward-word                 # ctrl ←
+bindkey '^[[H' beginning-of-line
+bindkey '^[[F' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^H' backward-kill-word                 # ctrl backspace
+bindkey -M menuselect '^[[Z' reverse-menu-complete
+
+# ── abbreviations, fish style: type "gs", press space → "git status " ──
+typeset -gA NR_ABBR
+for a in "${NR_GIT_ABBRS[@]}"; do NR_ABBR[${a%%=*}]="${a#*=}"; done
+nr-abbr-expand() {
+    local word=${LBUFFER##*[[:space:]]} before=${LBUFFER%${LBUFFER##*[[:space:]]}}
+    # only in command position: start of line, or after | && || ;
+    if [[ -n $word && -n ${NR_ABBR[$word]} && $before =~ '^[[:space:]]*$|(\||&&|;)[[:space:]]*$' ]]; then
+        LBUFFER="${before}${NR_ABBR[$word]}"
+    fi
+}
+nr-abbr-space() { nr-abbr-expand; zle self-insert }
+nr-abbr-enter() { nr-abbr-expand; zle accept-line }
+zle -N nr-abbr-space
+zle -N nr-abbr-enter
+bindkey ' ' nr-abbr-space
+bindkey '^M' nr-abbr-enter
+bindkey '^ ' magic-space                         # ctrl space: a space without expanding
+bindkey -M isearch ' ' self-insert
+
+# ── tools ──
+command -v fzf >/dev/null && source <(fzf --zsh)              # ctrl-r history, ctrl-t files
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"      # z <part of a folder name>
+
+# ── plugins (pacman: zsh-autosuggestions zsh-syntax-highlighting) ──
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=${NR_OUTLINE:-8}"
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+[[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+if [[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+    typeset -A ZSH_HIGHLIGHT_STYLES
+    ZSH_HIGHLIGHT_STYLES[command]="fg=${NR_PRIMARY:-blue},bold"
+    ZSH_HIGHLIGHT_STYLES[builtin]="fg=${NR_PRIMARY:-blue}"
+    ZSH_HIGHLIGHT_STYLES[alias]="fg=${NR_TERTIARY:-magenta},bold"
+    ZSH_HIGHLIGHT_STYLES[function]="fg=${NR_TERTIARY:-magenta}"
+    ZSH_HIGHLIGHT_STYLES[precommand]="fg=${NR_SECONDARY:-cyan},italic"
+    ZSH_HIGHLIGHT_STYLES[unknown-token]="fg=${NR_ERROR:-red}"
+    ZSH_HIGHLIGHT_STYLES[path]="fg=${NR_ON_SURFACE:-white},underline"
+    ZSH_HIGHLIGHT_STYLES[single-quoted-argument]="fg=${NR_SECONDARY:-green}"
+    ZSH_HIGHLIGHT_STYLES[double-quoted-argument]="fg=${NR_SECONDARY:-green}"
+    ZSH_HIGHLIGHT_STYLES[single-hyphen-option]="fg=${NR_ON_SURFACE_VARIANT:-white}"
+    ZSH_HIGHLIGHT_STYLES[double-hyphen-option]="fg=${NR_ON_SURFACE_VARIANT:-white}"
+    ZSH_HIGHLIGHT_STYLES[comment]="fg=${NR_OUTLINE:-8},italic"
+fi
+
+command -v starship >/dev/null && eval "$(starship init zsh)"
+
+# ── transient prompt: once you press Enter, the big prompt shrinks to ❯ ──
+# keeps the scrollback clean; only the line you're typing on has the pills.
+if [[ $NR_TRANSIENT == 1 ]]; then
+    nr-transient-line-init() {
+        emulate -L zsh
+        [[ $CONTEXT == start ]] || return 0
+        while true; do
+            zle .recursive-edit
+            local -i ret=$?
+            [[ $ret == 0 && $KEYS == $'\4' ]] || break     # ctrl-d on an empty line
+            [[ -o ignore_eof ]] || exit 0
+        done
+        local p=$PROMPT r=$RPROMPT
+        PROMPT="%F{${NR_PRIMARY:-blue}}%B❯%b%f " RPROMPT=''
+        zle .reset-prompt
+        PROMPT=$p RPROMPT=$r
+        if (( ret )); then zle .send-break; else nr-abbr-expand; zle .accept-line; fi
+        return ret
+    }
+    zle -N zle-line-init nr-transient-line-init
+fi
+
+[[ $NR_GREETING == 1 && -z $NR_GREETED ]] && { export NR_GREETED=1; nr_greeting }

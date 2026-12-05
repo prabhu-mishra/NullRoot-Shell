@@ -79,6 +79,58 @@ Singleton {
     function apply(name, v) {
         Quickshell.execDetached(["hyprctl", "eval", lua(name, v)])
     }
+    // ── Display scale (Settings → Display) ──
+    // Monitors as Hyprland reports them: [{ name, width, height, refreshRate, x, y, scale }]
+    property var monitors: []
+
+    // Hyprland only takes scales that give a whole-pixel desktop, so 1.3 on a
+    // 1920×1080 panel becomes 1.333 (1440×810). Find the nearest one.
+    function cleanScale(w, h, target) {
+        let best = target, bestDiff = 1e9
+        for (let k = 120; k <= 480; k++) {          // steps of 1/120
+            const s = k / 120
+            const lw = w / s, lh = h / s
+            if (Math.abs(lw - Math.round(lw)) > 0.01 || Math.abs(lh - Math.round(lh)) > 0.01) continue
+            const d = Math.abs(s - target)
+            if (d < bestDiff) { bestDiff = d; best = s }
+        }
+        return best
+    }
+    function logicalSize(m, target) {
+        const s = cleanScale(m.width, m.height, target)
+        return Math.round(m.width / s) + " × " + Math.round(m.height / s)
+    }
+    function setScale(target) {
+        Config.set("displayScale", target)
+        if (target > 0) applyScale(target)
+        else { Quickshell.execDetached(["hyprctl", "reload"]); reloadTimer.restart() }
+    }
+    function applyScale(target) {
+        if (!(target > 0)) return
+        const exprs = monitors.map(m => {
+            const s = Math.round(cleanScale(m.width, m.height, target) * 1e6) / 1e6
+            return `hl.monitor({ output = "${m.name}", mode = "${m.width}x${m.height}@${m.refreshRate.toFixed(3)}", position = "${m.x}x${m.y}", scale = ${s} })`
+        })
+        if (exprs.length) Quickshell.execDetached(["hyprctl", "eval", exprs.join("\n")])
+        monitorTimer.restart()
+    }
+    Timer { id: monitorTimer; interval: 800; onTriggered: monitorReader.running = true }
+    Process {
+        id: monitorReader
+        running: true
+        command: ["hyprctl", "monitors", "-j"]
+        property bool first: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.monitors = JSON.parse(text).map(m => ({ name: m.name, width: m.width, height: m.height,
+                        refreshRate: m.refreshRate, x: m.x, y: m.y, scale: m.scale }))
+                } catch (e) { return }
+                if (monitorReader.first) { monitorReader.first = false; root.applyScale(Config.o.displayScale) }
+            }
+        }
+    }
+
     function applyAll() {
         const o = overrides
         const exprs = Object.keys(o).filter(k => options[k]).map(k => lua(k, o[k]))
@@ -116,7 +168,11 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded") { root.applyAll(); reloadTimer.restart() }
+            if (event.name === "configreloaded") {
+                root.applyAll(); reloadTimer.restart()
+                if (Config.o.displayScale > 0) root.applyScale(Config.o.displayScale)
+                else monitorTimer.restart()
+            }
         }
     }
     Component.onCompleted: { applyAll(); refresh() }

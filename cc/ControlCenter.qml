@@ -189,6 +189,21 @@ PanelWindow {
                     }
                 }
 
+                // Plugin quick toggles
+                Flow {
+                    visible: Plugins.withPart("controlCenter").length > 0
+                    width: parent.width
+                    spacing: (width - 5 * 68) / 4
+                    Repeater {
+                        model: Plugins.withPart("controlCenter")
+                        Loader {
+                            required property var modelData
+                            Component.onCompleted: setSource(Plugins.file(modelData, "controlCenter"), { plugin: Plugins.api(modelData.id) })
+                            onStatusChanged: if (status === Loader.Error) Plugins.markFailed(modelData.id, "controlCenter")
+                        }
+                    }
+                }
+
                 // Music + standing sliders, or lying sliders without music
                 Row {
                     visible: Config.o.ccMedia

@@ -14,6 +14,8 @@ bouncy animations.
 | **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |
 | **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |
 | **Desktop widgets** | Clock (digital, stacked, analog), calendar, now playing (card, disc), system (rings, bars), day progress, battery, sticky notes. Right-click the desktop → *Edit widgets* to drag, restyle, add or remove |
+| **Terminal** | Starship prompt made of Material 3 pills, zsh (autosuggestions, syntax highlighting, completion menu) and bash, fzf, eza, bat, zoxide, and a kitty look, all in your wallpaper colours. Set up with `terminal/setup.sh` |
+| **Plugins** | Your own plugin system: add parts to the bar, desktop, control centre and launcher, or run things in the background. Nothing is preinstalled; manage them in Settings → Plugins |
 | **NullRoot Settings** | A settings app for the whole desktop: light/dark, colour style, font, rounding, animations, wallpaper, bar modules and clock, control centre, widgets, notifications, and live Hyprland options (gaps, borders, blur, shadows, layout, keyboard layouts, mouse, touchpad) |
 | **Notifications** | Built-in notification daemon: popups with images and action buttons, history, do-not-disturb |
 | **OSD** | Volume / brightness popup |
@@ -34,6 +36,37 @@ NullRoot-Shell is the notification daemon, so stop any other one first
 (e.g. `systemctl --user mask --now dunst`).
 
 Wallpapers go in `~/Pictures/Wallpapers` (new files show up instantly).
+
+## Terminal
+
+```sh
+~/NullRoot-Shell/terminal/setup.sh     # zsh, starship, plugins, Nerd Font; offers to make zsh your shell
+```
+
+Ideas borrowed (as fresh code) from Caelestia and illogical-impulse, made for zsh and bash
+instead of fish: git abbreviations that expand on space (`gs` → `git status`), a transient
+prompt that shrinks old prompts to `❯`, a fastfetch greeting, and wallpaper colours sent to
+any terminal (foot, alacritty…), not just kitty. Choose the prompt style (Pills / Minimal /
+your own) and toggles in **NullRoot Settings → Terminal**.
+
+It adds one line to `~/.zshrc`, `~/.bashrc` and kitty's config, so your own settings stay
+yours. The prompt lives in `terminal/starship.toml`; its colours are filled in from the
+wallpaper into `~/.config/starship.toml` (an existing starship config of your own is left alone).
+
+## Plugins
+
+A plugin is a folder in `~/.config/nullroot/plugins/` with a `plugin.json` and one QML
+file per part (`bar`, `desktop`, `controlCenter`, `launcher`, `daemon`, `settings`).
+Plugins can use NullRoot's theme and components (`import qs.config`, `import qs.components`).
+
+```sh
+~/NullRoot-Shell/scripts/plugin.py new "Pomodoro" bar cc settings   # working starter
+~/NullRoot-Shell/scripts/plugin.py install https://github.com/you/plugin
+qs -p ~/NullRoot-Shell ipc call plugins enable pomodoro
+```
+
+Or do it all from **NullRoot Settings → Plugins**. The full guide is in
+[`plugins/template/README.md`](plugins/template/README.md).
 
 ## Keybinds
 
@@ -85,6 +118,8 @@ services/            state: Ui, Wallpapers, ColorGen, Apps, Net, Brightness, Not
 bar/ launcher/ wallpaper/ cc/ notifications/ osd/ lock/ session/   the UI
 widgets/             desktop widgets (Desktop.qml + faces/)
 settings/            NullRoot Settings window, its pages/ and parts/
+terminal/            starship prompt, zshrc, bashrc, kitty look, setup.sh
+plugins/template/    starter files for "New plugin" + the plugin guide
 scripts/theme.py     wallpaper -> palette -> shell, kitty, Hyprland
 pam/password.conf    PAM config for the lock screen (pam_unix only)
 ```

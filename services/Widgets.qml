@@ -10,7 +10,10 @@ Singleton {
 
     // x < 0 counts from the right edge (x = -1: 60 px in from it).
     // Every kind a user can add, with its looks (first is the default).
-    readonly property var kinds: [
+    readonly property var kinds: builtinKinds.concat(Plugins.withPart("desktop").map(p => ({
+        type: "plugin:" + p.id, name: p.name, icon: p.icon ?? "extension", styles: ["default"], plugin: p.id
+    })))
+    readonly property var builtinKinds: [
         { type: "clock",    name: "Clock",        icon: "schedule",       styles: ["digital", "stacked", "analog"] },
         { type: "calendar", name: "Calendar",     icon: "calendar_month", styles: ["month"] },
         { type: "media",    name: "Now playing",  icon: "music_note",     styles: ["card", "disc"] },

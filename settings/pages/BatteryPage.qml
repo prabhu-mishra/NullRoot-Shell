@@ -1,0 +1,145 @@
+import QtQuick
+import QtQuick.Shapes
+import Quickshell
+import "../../config"
+import "../../components"
+import "../../services"
+import "../parts"
+
+Page {
+    id: page
+    title: "Battery"
+    sub: "How healthy your battery is, and a charge limit that keeps it healthy for longer."
+
+    readonly property string setupScript: decodeURIComponent(
+        Qt.resolvedUrl("../../scripts/battery-setup.sh").toString().replace(/^file:\/\//, ""))
+    readonly property color healthColor: Battery.health >= 0.8 ? Theme.primary
+                                       : Battery.health >= 0.65 ? Theme.tertiary : Theme.errorColor
+
+    // ── health hero ──
+    Rectangle {
+        visible: Battery.present
+        width: parent.width
+        height: 170
+        radius: Theme.r(28)
+        color: Theme.surfaceContainerLow
+
+        Item {
+            id: ring
+            x: 24; anchors.verticalCenter: parent.verticalCenter
+            width: 128; height: 128
+            Shape {
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                ShapePath {
+                    strokeColor: Theme.surfaceContainerHighest; strokeWidth: 14
+                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: 64; centerY: 64; radiusX: 55; radiusY: 55; startAngle: 0; sweepAngle: 360 }
+                }
+                ShapePath {
+                    strokeColor: page.healthColor; strokeWidth: 14
+                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: 64; centerY: 64; radiusX: 55; radiusY: 55; startAngle: -90; sweepAngle: Math.max(0.1, 360 * Battery.health) }
+                }
+            }
+            Column {
+                anchors.centerIn: parent
+                StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: Math.round(Battery.health * 100) + "%"; font.pixelSize: 28; font.weight: Font.Bold; color: page.healthColor }
+                StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: "health"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
+            }
+        }
+        Column {
+            anchors { left: ring.right; leftMargin: 24; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
+            spacing: 4
+            StyledText { text: Battery.healthLabel; font.pixelSize: 24; font.weight: Font.Bold }
+            StyledText {
+                width: parent.width; wrapMode: Text.Wrap
+                text: "Holds " + Battery.energyFull.toFixed(1) + " Wh of the " + Battery.energyDesign.toFixed(1)
+                      + " Wh it had when new (" + Math.round((1 - Battery.health) * 100) + "% worn)."
+                font.pixelSize: 14; font.weight: Font.Normal
+                color: Theme.colOnSurfaceVariant
+            }
+            Rectangle {
+                width: parent.width; height: 10; radius: 5
+                color: Theme.surfaceContainerHighest
+                Rectangle { width: parent.width * Battery.health; height: parent.height; radius: 5; color: page.healthColor }
+            }
+        }
+    }
+
+    // ── charge limit ──
+    SettingGroup {
+        visible: Battery.limitSupported
+        title: "Charge limit"
+
+        ChoiceRow {
+            icon: "battery_saver"
+            title: "Stop charging at"
+            sub: !Battery.limitWritable ? "Needs a one-time setup first (below)."
+                 : Battery.limit < 100 ? "Charging stops at " + Battery.limit + "%. Keeping a battery below full slows down wear."
+                 : "Charging all the way to 100%."
+            enabled: Battery.limitWritable
+            opacity: Battery.limitWritable ? 1 : 0.5
+            current: Config.o.chargeLimit > 0 ? Config.o.chargeLimit : Battery.limit
+            changed: Config.o.chargeLimit > 0 && Config.o.chargeLimit !== 100
+            onReset: Battery.setLimit(100)
+            options: [
+                { label: "60%", value: 60 },
+                { label: "80%", value: 80, icon: "favorite" },
+                { label: "90%", value: 90 },
+                { label: "100%", value: 100 }
+            ]
+            onChosen: v => Battery.setLimit(v)
+        }
+
+        SettingRow {
+            visible: !Battery.limitWritable
+            icon: "admin_panel_settings"
+            title: "Allow NullRoot to set the limit"
+            sub: "Asks for your password once, in a terminal. After that it works without a password, and the limit comes back after every reboot."
+            Chip {
+                text: "Set up"; icon: "key"; filled: true
+                onClicked: Quickshell.execDetached(["kitty", "--title", "NullRoot battery setup", "sh", "-c",
+                    `"${page.setupScript}"; echo; read -p "Press Enter to close" _`])
+            }
+        }
+    }
+
+    // ── details ──
+    SettingGroup {
+        visible: Battery.present
+        title: "Right now"
+        Repeater {
+            model: [
+                { icon: "battery_full", t: "Charge", v: Math.round(Battery.capacity) + "% · " + Battery.energyNow.toFixed(1) + " Wh" },
+                { icon: "power", t: "Status", v: Battery.status === "Not charging" ? "Plugged in, not charging (limit reached)" : Battery.status },
+                { icon: "bolt", t: Battery.status === "Charging" ? "Charging at" : "Power draw",
+                  v: Battery.powerNow > 0.05 ? Battery.powerNow.toFixed(1) + " W" : "–" },
+                { icon: "electric_meter", t: "Voltage", v: Battery.voltage.toFixed(2) + " V" },
+                { icon: "autorenew", t: "Charge cycles", v: Battery.cycles > 0 ? String(Battery.cycles) : "" },
+                { icon: "memory", t: "Battery", v: [Battery.maker, Battery.model].filter(Boolean).join(" ") }
+            ]
+            SettingRow {
+                required property var modelData
+                visible: !!modelData.v
+                icon: modelData.icon
+                title: modelData.t
+                StyledText { text: modelData.v; font.pixelSize: 14; color: Theme.colOnSurfaceVariant }
+            }
+        }
+    }
+
+    SettingGroup {
+        visible: !Battery.present
+        SettingRow { icon: "power"; title: "No battery"; sub: "This computer runs on mains power." }
+    }
+
+    StyledText {
+        visible: Battery.limitSupported
+        width: parent.width
+        wrapMode: Text.Wrap
+        font.pixelSize: 12
+        color: Theme.colOnSurfaceVariant
+        text: "Tip: 80% is the sweet spot if your laptop stays plugged in most of the day. Pick 100% before a trip."
+    }
+}

@@ -1,0 +1,80 @@
+# NullRoot-Shell "Minimal" prompt: just ❯ on the left, the rest on the right.
+# Pick it in NullRoot Settings → Terminal. theme.py adds the colours.
+"$schema" = "https://starship.rs/config-schema.json"
+palette = "nullroot"
+add_newline = false
+command_timeout = 800
+
+format = "$jobs$character"
+right_format = "$cmd_duration$directory$git_branch$git_status$python$nodejs$rust$golang$lua$time"
+
+[character]
+success_symbol = "[❯](bold fg:primary)"
+error_symbol = "[❯](bold fg:error)"
+vimcmd_symbol = "[❮](bold fg:tertiary)"
+
+[directory]
+format = "[$path]($style)[$read_only]($read_only_style)"
+style = "italic fg:primary"
+repo_root_style = "bold fg:primary"
+repo_root_format = "[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style)"
+before_repo_root_style = "italic fg:on_surface_variant"
+home_symbol = "~"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " "
+read_only_style = "fg:error"
+
+[git_branch]
+format = "  [$symbol$branch]($style)"
+symbol = " "
+style = "italic fg:tertiary"
+
+[git_status]
+format = "( [$all_status$ahead_behind]($style))"
+style = "fg:secondary"
+modified = "●"
+staged = "+$count"
+untracked = "?"
+deleted = "✕"
+renamed = "»"
+stashed = "≡"
+ahead = "⇡$count"
+behind = "⇣$count"
+diverged = "⇕"
+conflicted = "‼"
+
+[cmd_duration]
+min_time = 2000
+format = "[took $duration ](italic fg:outline)"
+
+[jobs]
+format = "[$symbol$number ]($style)"
+symbol = "✱"
+style = "fg:tertiary"
+
+[python]
+format = "  [$symbol$version]($style)"
+symbol = " "
+style = "fg:secondary"
+[nodejs]
+format = "  [$symbol$version]($style)"
+symbol = " "
+style = "fg:secondary"
+[rust]
+format = "  [$symbol$version]($style)"
+symbol = " "
+style = "fg:secondary"
+[golang]
+format = "  [$symbol$version]($style)"
+symbol = " "
+style = "fg:secondary"
+[lua]
+format = "  [$symbol$version]($style)"
+symbol = " "
+style = "fg:secondary"
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "  [$time](fg:outline)"

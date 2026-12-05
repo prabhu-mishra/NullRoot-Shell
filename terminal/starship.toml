@@ -1,0 +1,87 @@
+# NullRoot-Shell starship prompt: Material 3 pills in your wallpaper colours.
+# theme.py appends the [palettes.nullroot] table (colours from the wallpaper)
+# when it writes ~/.config/starship.toml. Edit this file, not that one.
+"$schema" = "https://starship.rs/config-schema.json"
+palette = "nullroot"
+add_newline = true
+command_timeout = 800
+
+format = """
+$os$directory$git_branch$git_status$python$nodejs$rust$golang$c$lua$java$cmd_duration$fill$jobs$time
+$character"""
+
+[fill]
+symbol = " "
+
+[os]
+disabled = false
+format = "[](fg:primary)[ $symbol ](bg:primary fg:on_primary)[](fg:primary) "
+[os.symbols]
+Arch = ""
+Linux = ""
+Ubuntu = ""
+Fedora = ""
+Debian = ""
+
+[directory]
+format = "[](fg:primary_container)[  $path$read_only ](bg:primary_container fg:on_primary_container)[](fg:primary_container) "
+truncation_length = 3
+truncation_symbol = "…/"
+home_symbol = "~"
+read_only = " "
+
+[git_branch]
+format = "[](fg:secondary_container)[ $symbol$branch ](bg:secondary_container fg:on_secondary_container)"
+symbol = " "
+
+[git_status]
+format = "([$all_status$ahead_behind ](bg:secondary_container fg:on_secondary_container))[](fg:secondary_container) "
+conflicted = " "
+ahead = "⇡$count "
+behind = "⇣$count "
+diverged = "⇕ "
+untracked = "?$count "
+stashed = " "
+modified = "!$count "
+staged = "+$count "
+renamed = "»$count "
+deleted = "✕$count "
+
+[python]
+format = "[](fg:tertiary_container)[ $symbol($version)( $virtualenv) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[nodejs]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[rust]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[golang]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[c]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[lua]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+[java]
+format = "[](fg:tertiary_container)[ $symbol($version) ](bg:tertiary_container fg:on_tertiary_container)[](fg:tertiary_container) "
+symbol = " "
+
+[cmd_duration]
+min_time = 2000
+format = "[](fg:surface_container_highest)[  $duration ](bg:surface_container_highest fg:on_surface)[](fg:surface_container_highest) "
+
+[jobs]
+format = "[](fg:secondary)[  $number ](bg:secondary fg:on_secondary)[](fg:secondary) "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+format = "[$time](fg:on_surface_variant)"
+
+[character]
+success_symbol = "[❯](bold fg:primary)"
+error_symbol = "[❯](bold fg:error)"
+vimcmd_symbol = "[❮](bold fg:tertiary)"

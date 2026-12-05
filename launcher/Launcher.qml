@@ -24,7 +24,9 @@ PanelWindow {
     readonly property real progress: spring.value
     visible: spring.shown
 
-    property var results: Apps.query(search.text)
+    // A plugin trigger at the start ("!", "=", …) hands the search to that plugin
+    readonly property var pluginResults: Plugins.query(search.text)
+    property var results: pluginResults ?? Apps.query(search.text)
     readonly property int rowHeight: 56
     readonly property int maxRows: 7
 
@@ -177,9 +179,17 @@ PanelWindow {
                     }
                     onClicked: Apps.launch(modelData)
 
+                    Rectangle {
+                        visible: !!row.modelData._plugin
+                        anchors.fill: icon
+                        radius: Theme.radiusMedium
+                        color: Theme.primaryContainer
+                        MaterialIcon { anchors.centerIn: parent; text: row.modelData.icon ?? "extension"; color: Theme.colOnPrimaryContainer }
+                    }
                     AppIcon {
                         id: icon
-                        entry: row.modelData
+                        opacity: row.modelData._plugin ? 0 : 1
+                        entry: row.modelData._plugin ? null : row.modelData
                         size: 36
                         anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                     }
@@ -213,7 +223,7 @@ PanelWindow {
                 width: parent.width
                 height: 48
                 horizontalAlignment: Text.AlignHCenter
-                text: "No apps match “" + search.text + "”"
+                text: win.pluginResults ? "Nothing here" : "No apps match “" + search.text + "”"
                 color: Theme.colOnSurfaceVariant
                 font.weight: Font.Normal
             }

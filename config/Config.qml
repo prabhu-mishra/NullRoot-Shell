@@ -38,6 +38,12 @@ Singleton {
         widgetsEnabled: true,
         // notifications
         popupTimeout: 6, popupPosition: "right",
+        // display scale for every monitor; 0 = whatever hyprland.lua says
+        displayScale: 0,
+        // battery charge limit in %; 0 = leave it alone
+        chargeLimit: 0,
+        // terminal: prompt "pills" | "minimal" | "own", greeting, transient prompt
+        termPrompt: "pills", termGreeting: true, termTransient: true,
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
         hypr: ({})
     })
@@ -83,6 +89,11 @@ Singleton {
             property int popupTimeout: 6
             property string popupPosition: "right"
 
+            property real displayScale: 0
+            property int chargeLimit: 0
+            property string termPrompt: "pills"
+            property bool termGreeting: true
+            property bool termTransient: true
             property var hypr: ({})
         }
     }

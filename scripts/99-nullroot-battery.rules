@@ -1,0 +1,5 @@
+# NullRoot-Shell: let the wheel group set the battery charge limit
+# (NullRoot Settings → Battery) without asking for a password.
+ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_end_threshold", \
+    RUN+="/usr/bin/chgrp wheel /sys%p/charge_control_end_threshold", \
+    RUN+="/usr/bin/chmod 664 /sys%p/charge_control_end_threshold"

@@ -74,6 +74,22 @@ ShellRoot {
         function open(page: string): void { Ui.openSettings(page) }
     }
     IpcHandler {
+        target: "theme"
+        // re-make the palette (shell, kitty, Hyprland borders, starship, zsh)
+        function reload(): void { ColorGen.generate() }
+    }
+    IpcHandler {
+        target: "plugins"
+        // qs -p ~/NullRoot-Shell ipc call plugins reload | list | enable <id> | disable <id>
+        function reload(): void { Plugins.reload() }
+        function list(): string { return Plugins.all.map(p => (Plugins.isEnabled(p.id) ? "on  " : "off ") + p.id).join("\n") }
+        function enable(id: string): void { Plugins.setEnabled(id, true) }
+        function disable(id: string): void { Plugins.setEnabled(id, false) }
+        function scan(): void { Plugins.scan() }
+        // what the launcher would show for this text, e.g. query "!hello"
+        function query(text: string): string { return JSON.stringify(Plugins.query(text)) }
+    }
+    IpcHandler {
         target: "widgets"
         function edit(): void { Ui.widgetEdit = !Ui.widgetEdit }
     }

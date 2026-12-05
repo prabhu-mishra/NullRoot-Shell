@@ -51,6 +51,16 @@ PanelWindow {
         Row {
             anchors { right: parent.right; rightMargin: bar.strip ? 8 : 10; verticalCenter: parent.verticalCenter }
             spacing: 6
+            // plugin bar parts
+            Repeater {
+                model: Plugins.withPart("bar")
+                Loader {
+                    required property var modelData
+                    anchors.verticalCenter: parent.verticalCenter
+                    Component.onCompleted: setSource(Plugins.file(modelData, "bar"), { plugin: Plugins.api(modelData.id) })
+                    onStatusChanged: if (status === Loader.Error) Plugins.markFailed(modelData.id, "bar")
+                }
+            }
             NotifIsland { visible: Config.o.barNotifs }
             StatusIsland {}
             PowerIsland { visible: Config.o.barPower }
