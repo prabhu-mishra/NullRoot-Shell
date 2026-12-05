@@ -23,9 +23,10 @@ Singleton {
         { id: "mixer",      name: "Mixer",       icon: "tune" },
         { id: "speedtest",  name: "Speed test",  icon: "speed" },
         { id: "wallpaper",  name: "Wallpaper",   icon: "wallpaper" },
-        { id: "lock",       name: "Lock",        icon: "lock" }
+        { id: "lock",       name: "Lock",        icon: "lock" },
+        { id: "momo",       name: "Momo",        icon: "pets" }
     ]
-    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets"]
+    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets", "momo"]
     readonly property var order: (Config.o.ccToggles ?? defaults).filter(id => all.some(t => t.id === id))
     readonly property var hidden: all.filter(t => !order.includes(t.id))
     function info(id) { return all.find(t => t.id === id) ?? { id: id, name: id, icon: "help" } }
@@ -69,6 +70,7 @@ Singleton {
         case "caffeine": return Idle.caffeine
         case "record": return Capture.recording
         case "widgets": return Ui.widgetEdit
+        case "momo": return Config.o.momoEnabled
         }
         return false
     }
@@ -88,6 +90,7 @@ Singleton {
         case "speedtest": Ui.ccPage = "speedtest"; break
         case "wallpaper": Ui.open("wallpaper"); break
         case "lock": Ui.close(); LockState.lock(); break
+        case "momo": Config.set("momoEnabled", !Config.o.momoEnabled); break
         }
     }
 }

@@ -9,6 +9,7 @@ import "overview"
 import "clipboard"
 import "capture"
 import "island"
+import "companion"
 import "launcher"
 import "cc"
 import "notifications"
@@ -20,7 +21,7 @@ import "settings"
 import "services"
 
 ShellRoot {
-    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh(); NightLight.check(); Idle.caffeine; Weather.refresh(); Updates.count; Clipboard.available }
+    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh(); NightLight.check(); Idle.caffeine; Weather.refresh(); Updates.count; Clipboard.available; Momo.enabled }
 
     Variants { model: Quickshell.screens; WallpaperLayer {} }
     Variants { model: Quickshell.screens; Desktop {} }
@@ -36,6 +37,8 @@ ShellRoot {
     Popups {}
     Osd {}
     DynamicIsland {}
+    MomoPanel {}
+    MomoPeek {}
     Session {}
     Lock {}
     SettingsWindow {}
@@ -88,6 +91,14 @@ ShellRoot {
         // qs -p ~/NullRoot-Shell ipc call settings toggle
         function toggle(): void { Ui.settingsOpen = !Ui.settingsOpen }
         function open(page: string): void { Ui.openSettings(page) }
+    }
+    IpcHandler {
+        target: "momo"
+        // Super+M · qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"
+        function toggle(): void { Ui.toggle("momo") }
+        function ask(text: string): void { MomoBrain.ask(text) }
+        function say(text: string): void { Momo.say(text, "happy", 0, 1) }
+        function last(): string { const c = MomoBrain.chat; return c.length ? c[c.length - 1].text : "" }
     }
     IpcHandler {
         target: "theme"

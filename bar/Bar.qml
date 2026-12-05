@@ -99,6 +99,7 @@ PanelWindow {
                 }
             }
             RecordIsland {}
+            MomoTimerIsland {}
             UpdatesIsland {}
             NotifIsland { visible: Config.o.barNotifs }
             StatusIsland {}

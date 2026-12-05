@@ -21,6 +21,7 @@ bouncy animations.
 | **Notifications** | Built-in notification daemon: popups with images and action buttons, history, do-not-disturb |
 | **OSD** | Volume / brightness popup |
 | **Lock screen** | Blurred wallpaper, two-tone clock, now playing, PAM password check |
+| **Momo, your companion** | Peeks from a screen corner and comes out on `SUPER + M` or a click. Talk to her in Hinglish or English: reminders ("5 baje mummy ko call yaad dilana"), timers and Pomodoro, tasks, a journal, volume/brightness, night light, themes, screenshots, apps, weather, system status, music, maths. She speaks up only when it helps: task due, timer done, low battery, PC hot, time for a break. Hides in fullscreen. Optional AI (any OpenAI-compatible API, Ollama, or Anthropic) for free chat; Settings → Companion |
 | **Session screen** | Lock, sleep, log out, restart, shut down on M3 Expressive shaped buttons |
 
 ## Install (Arch Linux)
@@ -77,6 +78,7 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 | `SUPER + W` | Wallpaper dock |
 | `SUPER + A` | Control centre |
 | `SUPER + I` | NullRoot Settings |
+| `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
 | `SUPER + L` | Lock |
 | `SUPER + Esc` | Session screen |
 | Brightness keys | Brightness (with OSD) |
@@ -94,6 +96,7 @@ qs -p ~/NullRoot-Shell ipc call bar style strip          # or: islands
 qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a page
 qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
 qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
+qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"   # talk to Momo
 ```
 
 ## Settings
@@ -144,6 +147,9 @@ Written from scratch. Design ideas were inspired by
 Built on [Quickshell](https://quickshell.org), [Material Symbols](https://fonts.google.com/icons)
 (Apache 2.0, installed via pacman) and [matugen](https://github.com/InioX/matugen).
 Follows Google's Material 3 design guidelines.
+
+Momo (art, sounds, dialogue and the companion idea) comes from
+[Momo](https://github.com/Monkey-D-Drag0n/Momo) by the same author, relicensed here under MIT.
 
 ## License
 

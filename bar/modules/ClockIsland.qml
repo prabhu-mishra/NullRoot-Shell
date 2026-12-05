@@ -162,6 +162,53 @@ Island {
                 }
 
                 CalendarFace { anchors.horizontalCenter: parent.horizontalCenter }
+
+                // Momo's tasks for today
+                Rectangle {
+                    visible: Config.o.momoEnabled
+                    width: parent.width
+                    height: taskCol.implicitHeight + 20
+                    radius: Theme.r(20)
+                    color: Theme.surfaceContainerLow
+                    Column {
+                        id: taskCol
+                        x: 14; y: 10
+                        width: parent.width - 28
+                        spacing: 6
+                        Row {
+                            width: parent.width
+                            spacing: 8
+                            MaterialIcon { text: "task_alt"; size: 18; color: Theme.primary }
+                            StyledText { text: MomoTasks.todayList.length ? "Today · " + MomoTasks.todayList.length : "Nothing due today"; font.pixelSize: 13; font.weight: Font.DemiBold }
+                        }
+                        Repeater {
+                            model: MomoTasks.todayList.slice(0, 4)
+                            Row {
+                                required property var modelData
+                                spacing: 8
+                                Rectangle {
+                                    width: 16; height: 16; radius: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: "transparent"; border.width: 2
+                                    border.color: modelData.priority === "high" ? Theme.errorColor : Theme.outline
+                                    MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: MomoTasks.toggle(modelData.id) }
+                                }
+                                StyledText {
+                                    width: taskCol.width - 24
+                                    text: modelData.title + (modelData.due.length > 10 ? "  ·  " + modelData.due.slice(11) : "")
+                                    elide: Text.ElideRight
+                                    font.pixelSize: 12; font.weight: Font.Normal
+                                    color: MomoTasks.isOverdue(modelData) ? Theme.errorColor : Theme.colOnSurface
+                                }
+                            }
+                        }
+                        StyledText {
+                            text: "Open Momo's tasks ›"
+                            font.pixelSize: 12; color: Theme.primary
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { panel.visible = false; Momo.openPanel("tasks") } }
+                        }
+                    }
+                }
             }
         }
     }

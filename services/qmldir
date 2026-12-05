@@ -26,3 +26,10 @@ singleton Clipboard 1.0 Clipboard.qml
 singleton Capture 1.0 Capture.qml
 singleton QuickToggles 1.0 QuickToggles.qml
 singleton Themes 1.0 Themes.qml
+singleton MomoTasks 1.0 MomoTasks.qml
+singleton MomoTimer 1.0 MomoTimer.qml
+singleton MomoMemory 1.0 MomoMemory.qml
+singleton Momo 1.0 Momo.qml
+singleton MomoTools 1.0 MomoTools.qml
+singleton MomoBrain 1.0 MomoBrain.qml
+singleton MomoAi 1.0 MomoAi.qml

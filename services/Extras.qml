@@ -31,6 +31,8 @@ Singleton {
     function query(text) {
         const t = text.trim()
         if (!t) return null
+        if (t.startsWith("@")) return [row(t.length > 1 ? "Ask Momo: " + t.slice(1).trim() : "Talk to Momo", "Enter sends it to her", "pets",
+                                           () => { if (t.length > 1) MomoBrain.ask(t.slice(1).trim()); Momo.openPanel("chat") })]
         if (t.startsWith(":")) return emoji(t.slice(1))
         if (t.startsWith("?")) return t.length > 1 ? [web(t.slice(1).trim())] : []
         if (t.startsWith("=")) { const v = calc(t.slice(1)); return v === null ? [] : [answer(t.slice(1), v)] }

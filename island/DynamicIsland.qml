@@ -37,6 +37,7 @@ PanelWindow {
     property real level: 0
     property bool warn: false
     property string art: ""
+    property bool bars: true
     property bool armed: false
     Timer { interval: 2500; running: true; onTriggered: win.armed = true }   // quiet at login
     Timer { id: hideTimer; onTriggered: spring.open = false }
@@ -51,6 +52,7 @@ PanelWindow {
         level = data.level ?? 0
         warn = data.warn ?? false
         art = data.art ?? ""
+        bars = data.bars ?? true
         spring.open = true
         hideTimer.interval = ms ?? 1600
         hideTimer.restart()
@@ -102,6 +104,13 @@ PanelWindow {
         show("level", { icon: charging ? "battery_charging_full" : "battery_full", title: charging ? "Charging" : "On battery", level: pct / 100 }, 2200)
     }
 
+    Connections {
+        target: Momo
+        function onAlert(icon, title, sub) {
+            win.show("media", { icon: icon, title: title, sub: sub ? "Momo · " + sub : "Momo", bars: false,
+                                art: Qt.resolvedUrl("../companion/assets/expressions/happy.png") }, 4500)
+        }
+    }
     function toggled(icon, name, on) { show("info", { icon: icon, title: name, sub: on ? "On" : "Off", warn: false, level: on ? 1 : 0 }, 1500) }
     Connections { target: NightLight; function onActiveChanged() { win.toggled("nightlight", "Night light", NightLight.active) } }
     Connections { target: Idle; function onCaffeineChanged() { win.toggled("coffee", "Caffeine", Idle.caffeine) } }
@@ -134,7 +143,8 @@ PanelWindow {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: {
-                if (win.kind === "media") Ui.open("cc")
+                if (win.kind === "media" && !win.bars) Momo.openPanel("tasks")
+                else if (win.kind === "media") Ui.open("cc")
                 spring.open = false
             }
         }
@@ -157,6 +167,7 @@ PanelWindow {
                     visible: win.kind === "media" && win.art !== "" && status === Image.Ready
                     source: win.kind === "media" ? win.art : ""
                     fillMode: Image.PreserveAspectCrop
+                    verticalAlignment: win.bars ? Image.AlignVCenter : Image.AlignTop
                     asynchronous: true
                 }
                 MaterialIcon {
@@ -207,7 +218,7 @@ PanelWindow {
                 width: win.kind === "media" ? 34 : 14; height: 24
                 // dancing bars for music
                 Row {
-                    visible: win.kind === "media"
+                    visible: win.kind === "media" && win.bars
                     anchors.centerIn: parent
                     spacing: 3
                     Repeater {

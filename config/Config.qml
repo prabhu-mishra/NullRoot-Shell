@@ -58,6 +58,12 @@ Singleton {
         // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
         // control centre quick toggles, in order (null = the default set)
         ccToggles: null,
+        // Momo, the companion: on, corner br|bl|tr|tl, size, sounds
+        momoEnabled: true, momoCorner: "br", momoSize: 1.0, momoSounds: true, momoVolume: 0.45,
+        // when Momo speaks up on her own
+        momoRemind: true, momoBreaks: true, momoBreakMin: 90, momoBattery: true, momoHeat: true, momoUpdates: true, momoChatter: false,
+        // optional AI: off | openai (any OpenAI-compatible API) | anthropic; key kept in ~/.config/nullroot/momo-keys.json
+        momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
         dynIsland: true, lockMedia: true, lockWeather: true, lockNotifs: true,
         // theme preset id ("" = colours from your wallpaper) and what it replaced
@@ -135,6 +141,21 @@ Singleton {
             property string weatherUnit: "c"
             property bool updatesCheck: true
             property var ccToggles: null
+            property bool momoEnabled: true
+            property string momoCorner: "br"
+            property real momoSize: 1.0
+            property bool momoSounds: true
+            property real momoVolume: 0.45
+            property bool momoRemind: true
+            property bool momoBreaks: true
+            property int momoBreakMin: 90
+            property bool momoBattery: true
+            property bool momoHeat: true
+            property bool momoUpdates: true
+            property bool momoChatter: false
+            property string momoAi: "off"
+            property string momoAiModel: ""
+            property string momoAiBase: ""
             property bool dynIsland: true
             property bool lockMedia: true
             property bool lockWeather: true
