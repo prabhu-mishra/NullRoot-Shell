@@ -74,17 +74,13 @@ Item {
                     font.pixelSize: 12; font.weight: Font.Normal
                     color: SpeedTest.phase === "error" ? Theme.errorColor : Theme.colOnSurfaceVariant
                 }
-                Rectangle {
+                WavyProgress {
                     visible: SpeedTest.running
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: parent.width * 0.6; height: 4; radius: 2
-                    color: Theme.surfaceContainerHighest
-                    Rectangle {
-                        height: parent.height; radius: 2
-                        width: parent.width * (SpeedTest.phase === "ping" ? 0.05 : SpeedTest.progress)
-                        color: SpeedTest.phase === "upload" ? Theme.tertiary : Theme.primary
-                        Behavior on width { NumberAnimation { duration: 240 } }
-                    }
+                    width: parent.width * 0.6
+                    indeterminate: SpeedTest.phase === "ping"
+                    value: SpeedTest.progress
+                    color: SpeedTest.phase === "upload" ? Theme.tertiary : Theme.primary
                 }
             }
 

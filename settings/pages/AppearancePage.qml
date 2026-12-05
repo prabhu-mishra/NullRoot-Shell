@@ -144,6 +144,43 @@ Page {
     }
 
     SettingGroup {
+        title: "App colours"
+        SettingRow {
+            icon: "info"
+            title: "Your other apps in the same colours"
+            sub: "They follow every wallpaper and theme change. Switch one off and that app goes back to its own look. Most apps need a restart to pick it up."
+        }
+        SwitchRow {
+            key: "appGtk"; icon: "web_asset"; title: "GTK apps"
+            sub: "GNOME and GTK apps, light/dark. Firefox on its System theme follows too." + (gtkHint ? " For full GTK 3 colours: sudo pacman -S adw-gtk-theme" : "")
+            onToggled: on => ColorGen.setApps("gtk", on)
+        }
+        SwitchRow {
+            key: "appQt"; icon: "folder_open"; title: "Qt and KDE apps"
+            sub: "Dolphin, KDE Connect… (KDE colour scheme + qt6ct)." + (qtHint ? " Needs: sudo pacman -S qt6ct, then log in again." : "")
+            onToggled: on => ColorGen.setApps("qt", on)
+        }
+        SwitchRow {
+            key: "appFirefox"; icon: "public"; title: "Firefox look"
+            sub: "Rounded Material tabs and toolbar in your colours. Restart Firefox once after switching."
+            onToggled: on => ColorGen.setApps("firefox", on)
+        }
+        SwitchRow {
+            key: "appExtra"; icon: "extension"; title: "Discord, VS Code, Spotify"
+            sub: "Vesktop/Vencord: pick the NullRoot theme. VS Code: pick the NullRoot colour theme. Spotify: spicetify config current_theme NullRoot."
+            onToggled: on => ColorGen.setApps("extra", on)
+        }
+    }
+    // install hints, only when something is missing
+    property bool gtkHint: false
+    property bool qtHint: false
+    Process {
+        running: true
+        command: ["sh", "-c", "[ -d /usr/share/themes/adw-gtk3 ] || echo gtk; command -v qt6ct >/dev/null || echo qt"]
+        stdout: StdioCollector { onStreamFinished: { gtkHint = text.includes("gtk"); qtHint = text.includes("qt") } }
+    }
+
+    SettingGroup {
         title: "Text"
         SettingRow {
             id: fontRow

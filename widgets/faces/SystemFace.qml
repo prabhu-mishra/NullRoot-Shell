@@ -40,15 +40,10 @@ Card {
                     StyledText { text: modelData.name; font.weight: Font.DemiBold; width: 150 }
                     StyledText { text: modelData.sub; color: Theme.colOnSurfaceVariant; font.pixelSize: 12; width: 90; horizontalAlignment: Text.AlignRight }
                 }
-                Rectangle {
-                    width: 268; height: 10; radius: 5
-                    color: Theme.surfaceContainerHighest
-                    Rectangle {
-                        height: parent.height; radius: 5
-                        width: Math.max(height, parent.width * Math.min(1, modelData.v))
-                        color: Theme.primary
-                        Behavior on width { NumberAnimation { duration: Theme.dur(600); easing.type: Easing.OutCubic } }
-                    }
+                WavyProgress {
+                    width: 268; thickness: 6; amplitude: 2.5
+                    trackColor: Theme.surfaceContainerHighest
+                    value: modelData.v
                 }
             }
         }

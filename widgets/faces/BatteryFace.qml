@@ -25,19 +25,12 @@ Card {
         spacing: 16
         Item {
             width: 110; height: 110
-            Shape {
+            WavyCircle {
                 anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: Theme.surfaceContainerHighest; strokeWidth: 12
-                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 55; centerY: 55; radiusX: 47; radiusY: 47; startAngle: 0; sweepAngle: 360 }
-                }
-                ShapePath {
-                    strokeColor: root.accent; strokeWidth: 12
-                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 55; centerY: 55; radiusX: 47; radiusY: 47; startAngle: -90; sweepAngle: Math.max(0.1, 360 * root.level) }
-                }
+                thickness: 10; amplitude: 2.5
+                color: root.accent
+                value: root.level
+                    wavy: root.charging
             }
             StyledText {
                 anchors.centerIn: parent

@@ -28,19 +28,12 @@ Page {
             id: ring
             x: 24; anchors.verticalCenter: parent.verticalCenter
             width: 128; height: 128
-            Shape {
+            WavyCircle {
                 anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
-                ShapePath {
-                    strokeColor: Theme.surfaceContainerHighest; strokeWidth: 14
-                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 64; centerY: 64; radiusX: 55; radiusY: 55; startAngle: 0; sweepAngle: 360 }
-                }
-                ShapePath {
-                    strokeColor: page.healthColor; strokeWidth: 14
-                    fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 64; centerY: 64; radiusX: 55; radiusY: 55; startAngle: -90; sweepAngle: Math.max(0.1, 360 * Battery.health) }
-                }
+                thickness: 12; amplitude: 3.0
+                color: page.healthColor
+                value: Battery.health
+                    wavy: false
             }
             Column {
                 anchors.centerIn: parent
@@ -59,10 +52,11 @@ Page {
                 font.pixelSize: 14; font.weight: Font.Normal
                 color: Theme.colOnSurfaceVariant
             }
-            Rectangle {
-                width: parent.width; height: 10; radius: 5
-                color: Theme.surfaceContainerHighest
-                Rectangle { width: parent.width * Battery.health; height: parent.height; radius: 5; color: page.healthColor }
+            WavyProgress {
+                width: parent.width; thickness: 6; wavy: false
+                trackColor: Theme.surfaceContainerHighest
+                color: page.healthColor
+                value: Battery.health
             }
         }
     }

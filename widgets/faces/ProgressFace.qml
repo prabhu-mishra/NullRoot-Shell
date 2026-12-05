@@ -35,15 +35,12 @@ Card {
                 required property var modelData
                 spacing: 10
                 StyledText { text: modelData.name; width: 48; color: Theme.colOnSurfaceVariant }
-                Rectangle {
+                WavyProgress {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 170; height: 12; radius: 6
-                    color: Theme.surfaceContainerHighest
-                    Rectangle {
-                        height: parent.height; radius: 6
-                        width: Math.max(height, parent.width * modelData.v)
-                        color: modelData.c
-                    }
+                    width: 170; thickness: 6; amplitude: 2.5
+                    trackColor: Theme.surfaceContainerHighest
+                    color: modelData.c
+                    value: modelData.v
                 }
                 StyledText { text: Math.floor(modelData.v * 100) + "%"; width: 36; horizontalAlignment: Text.AlignRight; font.weight: Font.DemiBold }
             }

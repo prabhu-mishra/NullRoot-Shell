@@ -8,6 +8,8 @@ Builds a Material 3 palette from the wallpaper with matugen, then applies it:
   * starship         -> ~/.config/starship.toml (terminal/starship.toml + palette)
   * zsh / bash / fzf -> ~/.config/nullroot/shell-colors.sh
   * every terminal   -> OSC colour codes (~/.local/state/nullroot/sequences.txt + open ptys)
+  * other apps       -> scripts/apps_theme.py (GTK, Qt/KDE, Firefox, Discord, VS Code, Spotify),
+                        the groups named in $NR_APPS (Settings → Appearance → App colours)
 
 usage: theme.py <wallpaper | #rrggbb> <colors.json> [dark|light] [scheme-type]
 """
@@ -173,6 +175,14 @@ def write_shell_colors(c):
         f.write("\n".join(lines) + "\n")
 
 
+def save_palette(c, b, mode):
+    """For scripts/apps_theme.py, which can also run on its own (Settings switches)."""
+    d = os.path.join(HOME, ".local", "state", "nullroot")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "palette.json"), "w") as f:
+        json.dump({"mode": mode, "colors": c, "base16": b}, f)
+
+
 def apply_hyprland(c):
     rgba = lambda hx, a="ee": f"rgba({hx.lstrip('#')}{a})"
     lua = ("hl.config({ general = { col = { "
@@ -193,6 +203,14 @@ def main():
     write_starship(colors)
     write_shell_colors(colors)
     write_sequences(colors, base16)
+    save_palette(colors, base16, mode)
+    apps = [g for g in os.environ.get("NR_APPS", "").split(",") if g]
+    if apps:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("apps_theme", os.path.join(os.path.dirname(os.path.abspath(__file__)), "apps_theme.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.apply(apps, colors, mode)
     # Hyprland borders are applied by the shell (services/HyprOpts.qml, focus border settings)
     print(colors["primary"])
 

@@ -168,16 +168,12 @@ Item {
                 IconButton { size: 32; icon: "skip_previous"; enabled_: root.player?.canGoPrevious ?? false; onClicked: root.player.previous() }
                 IconButton { size: 32; style: "filled"; icon: root.player?.isPlaying ? "pause" : "play_arrow"; onClicked: root.player.togglePlaying() }
                 IconButton { size: 32; icon: "skip_next"; enabled_: root.player?.canGoNext ?? false; onClicked: root.player.next() }
-                Rectangle {
+                WavyProgress {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 150; height: 4; radius: 2
+                    width: 150
                     visible: (root.player?.length ?? 0) > 0
-                    color: Theme.surfaceContainerHighest
-                    Rectangle {
-                        height: parent.height; radius: 2
-                        color: Theme.primary
-                        width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
-                    }
+                    wavy: root.player?.isPlaying ?? false
+                    value: Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
                 }
             }
         }

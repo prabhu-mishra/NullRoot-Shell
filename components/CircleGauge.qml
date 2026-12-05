@@ -20,27 +20,11 @@ Item {
         width: 60; height: 60
         anchors.horizontalCenter: parent.horizontalCenter
 
-        Shape {
+        WavyCircle {
             anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeColor: Theme.surfaceContainerHighest
-                strokeWidth: 6
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
-                PathAngleArc { centerX: 30; centerY: 30; radiusX: 26; radiusY: 26; startAngle: 0; sweepAngle: 360 }
-            }
-            ShapePath {
-                strokeColor: root.accent
-                strokeWidth: 6
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
-                PathAngleArc {
-                    centerX: 30; centerY: 30; radiusX: 26; radiusY: 26
-                    startAngle: -90
-                    sweepAngle: Math.max(0.1, 360 * Math.min(1, root.shown))
-                }
-            }
+            thickness: 6; amplitude: 1.5
+            color: root.accent
+            value: root.shown
         }
         MaterialIcon {
             anchors.centerIn: parent

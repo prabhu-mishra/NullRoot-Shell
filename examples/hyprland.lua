@@ -3,6 +3,8 @@
 local nr = "qs -p " .. os.getenv("HOME") .. "/NullRoot-Shell"
 
 -- start the shell with Hyprland
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- Qt apps take NullRoot colours
+
 hl.on("hyprland.start", function ()
   hl.exec_cmd(nr)
   hl.exec_cmd("command -v kdeconnectd >/dev/null && kdeconnectd")   -- phones (KDE Connect)

@@ -76,16 +76,13 @@ ClippingRectangle {
         }
         IconButton { size: 36; icon: "skip_next"; enabled_: root.player?.canGoNext ?? false; onClicked: root.player.next() }
     }
-    Rectangle {
+    WavyProgress {
         id: progress
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14; bottomMargin: 12 }
-        height: 4; radius: 2
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 14; bottomMargin: 8 }
         visible: (root.player?.length ?? 0) > 0
-        color: Theme.withAlpha(root.fg, 0.25)
-        Rectangle {
-            height: parent.height; radius: 2
-            color: root.fg
-            width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
-        }
+        color: root.fg
+        trackColor: Theme.withAlpha(root.fg, 0.25)
+        wavy: root.player?.isPlaying ?? false
+        value: Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
     }
 }

@@ -70,6 +70,8 @@ Singleton {
         dynIsland: true, lockMedia: true, lockWeather: true, lockNotifs: true,
         // theme preset id ("" = colours from your wallpaper) and what it replaced
         theme: "", themeBackup: null,
+        // other apps in the shell's colours (scripts/apps_theme.py)
+        appGtk: true, appQt: true, appFirefox: true, appExtra: true,
         pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
@@ -167,6 +169,10 @@ Singleton {
             property bool lockNotifs: true
             property string theme: ""
             property var themeBackup: null
+            property bool appGtk: true
+            property bool appQt: true
+            property bool appFirefox: true
+            property bool appExtra: true
             property string pipMode: "follow"
             property string pipSize: "small"
             property string pipCorner: "br"

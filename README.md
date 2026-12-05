@@ -10,6 +10,7 @@ bouncy animations.
 |---|---|
 | **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button, cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
 | **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen) |
+| **App colours** | Your other apps follow too: GTK 3/4 (libadwaita), Qt/KDE (Dolphin, KDE Connect via a KDE colour scheme + qt6ct), Firefox (rounded Material tabs and toolbar), Discord (Vesktop/Vencord), VS Code and Spotify (spicetify). Each group has its own switch in Settings → Appearance → App colours |
 | **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
 | **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |
 | **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |

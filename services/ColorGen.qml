@@ -13,11 +13,18 @@ Singleton {
         Qt.resolvedUrl("../scripts/theme.py").toString().replace(/^file:\/\//, ""))
     property bool queued: false
 
-    function init() {}   // referenced from shell.qml so the singleton is created
+    function init() {}
+    // Settings → Appearance → App colours
+    function appGroups() {
+        return [Config.o.appGtk ? "gtk" : "", Config.o.appQt ? "qt" : "", Config.o.appFirefox ? "firefox" : "", Config.o.appExtra ? "extra" : ""].filter(g => g)
+    }
+    readonly property string appsScript: decodeURIComponent(Qt.resolvedUrl("../scripts/apps_theme.py").toString().replace(/^file:\/\//, ""))
+    function setApps(group, on) { Quickshell.execDetached(["python3", "-I", appsScript, on ? "apply" : "off", group]) }   // referenced from shell.qml so the singleton is created
     function generate() {
         if (proc.running) { queued = true; return }
         proc.command = ["python3", "-I", script, Themes.source(), Quickshell.statePath("colors.json"),
                         Config.o.darkMode ? "dark" : "light", Config.o.scheme]
+        proc.environment = { NR_APPS: appGroups().join(",") }
         proc.running = true
     }
 

@@ -48,11 +48,11 @@ Rectangle {
                 size: 36; icon: root.trailing
                 onClicked: root.trailingClicked()
             }
-            MaterialIcon {
+            WavyCircle {
                 anchors.centerIn: parent
+                width: 24; height: 24
                 visible: root.busy
-                text: "progress_activity"; color: Theme.primary
-                RotationAnimation on rotation { running: root.busy; from: 0; to: 360; duration: 900; loops: Animation.Infinite }
+                indeterminate: true; thickness: 3; amplitude: 0.8
             }
         }
     }

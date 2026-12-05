@@ -67,16 +67,13 @@ Rectangle {
                 onClicked: root.player.togglePlaying()
             }
             IconButton { size: 34; icon: "skip_next"; enabled_: root.player?.canGoNext ?? false; onClicked: root.player.next() }
-            Rectangle {
+            WavyProgress {
                 anchors.verticalCenter: parent.verticalCenter
-                width: 110; height: 4; radius: Theme.r(2)
+                width: 110
                 visible: (root.player?.length ?? 0) > 0
-                color: Theme.surfaceContainerHighest
-                Rectangle {
-                    height: parent.height; radius: Theme.r(2)
-                    color: Theme.primary
-                    width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
-                }
+                wavy: root.player?.isPlaying ?? false
+                amplitude: 2.5; wavelength: 22
+                value: Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
             }
         }
     }
