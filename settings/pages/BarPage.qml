@@ -46,6 +46,7 @@ Page {
                 onClicked: Config.set("barRadius", Math.min(16, Math.round(HyprOpts.values["decoration:rounding"] ?? 0)))
             }
         }
+        SwitchRow { key: "dynIsland"; icon: "pill"; title: "Dynamic island"; sub: "The clock grows to show volume, brightness, new songs, charging and toggles" }
         SwitchRow {
             key: "barBorder"
             icon: "border_outer"

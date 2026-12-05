@@ -34,6 +34,7 @@ PanelWindow {
 
     function show(k) {
         if (!armed || Ui.panel === "cc") return
+        if (Config.o.dynIsland && !Theme.barVertical) return     // the dynamic island shows it
         kind = k
         spring.open = true
         hideTimer.restart()

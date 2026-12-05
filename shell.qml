@@ -8,6 +8,7 @@ import "wallpaper"
 import "overview"
 import "clipboard"
 import "capture"
+import "island"
 import "launcher"
 import "cc"
 import "notifications"
@@ -34,6 +35,7 @@ ShellRoot {
     NotifCenter {}
     Popups {}
     Osd {}
+    DynamicIsland {}
     Session {}
     Lock {}
     SettingsWindow {}

@@ -3,18 +3,27 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
+import Quickshell.Widgets
 import "../config"
 import "../components"
 import "../services"
 
-// What you see while locked: blurred wallpaper, big two-tone clock,
-// now playing, and the password field. Shakes on a wrong password.
+// What you see while locked: blurred wallpaper, greeting, big two-tone
+// clock, weather, a music card with controls, how many notifications are
+// waiting (never their text), the password field, and sleep / power off.
+// Shakes on a wrong password.
 Item {
     id: root
     anchors.fill: parent
 
     readonly property string user: Quickshell.env("USER") ?? "user"
-    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? null
+    readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    readonly property string greeting: {
+        const h = clock.date.getHours()
+        return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+    }
+    // notifications that came in, by app (names only)
+    readonly property var notifApps: [...new Set(Notifs.list.map(n => n.appName || "App"))]
     readonly property var battery: UPower.displayDevice
     property real intro: 0
     Component.onCompleted: { introAnim.start(); field.forceActiveFocus() }
@@ -41,7 +50,21 @@ Item {
     Rectangle { anchors.fill: parent; color: Theme.withAlpha(Theme.surface, 0.45) }
 
     // Top-right status
+    // Top-left greeting
+    StyledText {
+        anchors.top: parent.top; anchors.left: parent.left; anchors.margins: 28
+        opacity: Math.min(1, root.intro)
+        text: root.greeting + ", " + root.user.charAt(0).toUpperCase() + root.user.slice(1)
+        font.pixelSize: 17; font.weight: Font.Medium
+    }
+    MaterialIcon {
+        anchors.top: parent.top; anchors.right: batteryRow.visible ? batteryRow.left : parent.right
+        anchors.topMargin: 24; anchors.rightMargin: batteryRow.visible ? 18 : 24
+        text: Net.icon
+        color: Theme.colOnSurface
+    }
     Row {
+        id: batteryRow
         anchors { top: parent.top; right: parent.right; margins: 24 }
         spacing: 8
         visible: root.battery.isLaptopBattery
@@ -68,7 +91,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(clock.date, "hh")
+            text: Qt.formatTime(clock.date, Config.o.clock24h ? "hh" : "h")
             font.family: Theme.fontFamily
             font.pixelSize: 150
             font.weight: Font.Black
@@ -92,24 +115,89 @@ Item {
         font.weight: Font.Medium
     }
 
-    // Now playing chip
+    // Weather
+    Row {
+        id: weatherRow
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: dateText.bottom; anchors.topMargin: 10
+        visible: Config.o.lockWeather && Weather.ready
+        opacity: Math.min(1, root.intro)
+        spacing: 8
+        MaterialIcon { anchors.verticalCenter: parent.verticalCenter; text: Weather.ready ? Weather.icon(Weather.now.code, Weather.now.isDay) : ""; color: Theme.primary; fill: 1 }
+        StyledText {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Weather.ready ? Math.round(Weather.now.temp) + Weather.unit + "  ·  " + Weather.words(Weather.now.code) + "  ·  " + Config.o.weatherPlace.split(",")[0] : ""
+            font.pixelSize: 15; font.weight: Font.Normal
+        }
+    }
+
+    // Music card with controls
     Rectangle {
-        anchors { horizontalCenter: parent.horizontalCenter; top: dateText.bottom; topMargin: 18 }
-        visible: root.player !== null
-        height: 40
-        width: Math.min(480, media.implicitWidth + 32)
-        radius: Theme.r(20)
+        id: mediaCard
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: weatherRow.visible ? weatherRow.bottom : dateText.bottom; anchors.topMargin: 22
+        visible: Config.o.lockMedia && root.player !== null && (root.player.trackTitle ?? "") !== ""
+        opacity: Math.min(1, root.intro)
+        width: 420; height: 104
+        radius: Theme.r(26)
+        color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.85)
+        // MPRIS doesn't push the position: ask for it while playing
+        Timer { interval: 1000; repeat: true; running: mediaCard.visible && (root.player?.isPlaying ?? false); onTriggered: root.player.positionChanged() }
+        ClippingRectangle {
+            id: lockArt
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            width: 80; height: 80; radius: Theme.r(18)
+            color: Theme.primaryContainer
+            MaterialIcon { anchors.centerIn: parent; text: "music_note"; size: 32; color: Theme.colOnPrimaryContainer; visible: artImg.status !== Image.Ready }
+            Image { id: artImg; anchors.fill: parent; source: root.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+        }
+        Column {
+            anchors.left: lockArt.right; anchors.leftMargin: 14; anchors.right: parent.right; anchors.rightMargin: 14
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 6
+            StyledText { width: parent.width; text: root.player?.trackTitle ?? ""; elide: Text.ElideRight; font.pixelSize: 15; font.weight: Font.DemiBold }
+            StyledText { width: parent.width; text: root.player?.trackArtist || root.player?.identity || ""; elide: Text.ElideRight; font.pixelSize: 12; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant }
+            Row {
+                spacing: 6
+                IconButton { size: 32; icon: "skip_previous"; enabled_: root.player?.canGoPrevious ?? false; onClicked: root.player.previous() }
+                IconButton { size: 32; style: "filled"; icon: root.player?.isPlaying ? "pause" : "play_arrow"; onClicked: root.player.togglePlaying() }
+                IconButton { size: 32; icon: "skip_next"; enabled_: root.player?.canGoNext ?? false; onClicked: root.player.next() }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 150; height: 4; radius: 2
+                    visible: (root.player?.length ?? 0) > 0
+                    color: Theme.surfaceContainerHighest
+                    Rectangle {
+                        height: parent.height; radius: 2
+                        color: Theme.primary
+                        width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
+                    }
+                }
+            }
+        }
+    }
+
+    // Waiting notifications: how many and from which apps, never what they say
+    Rectangle {
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: mediaCard.visible ? mediaCard.bottom : weatherRow.visible ? weatherRow.bottom : dateText.bottom
+        anchors.topMargin: 14
+        visible: Config.o.lockNotifs && Notifs.count > 0
+        opacity: Math.min(1, root.intro)
+        height: 36
+        width: Math.min(460, notifRow.implicitWidth + 28)
+        radius: 18
         color: Theme.withAlpha(Theme.surfaceContainerHigh, 0.85)
         Row {
-            id: media
+            id: notifRow
             anchors.centerIn: parent
-            spacing: 10
-            MaterialIcon { text: "music_note"; fill: 1; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+            spacing: 8
+            MaterialIcon { anchors.verticalCenter: parent.verticalCenter; text: "notifications"; fill: 1; size: 18; color: Theme.primary }
             StyledText {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, 400)
-                elide: Text.ElideRight
-                text: (root.player?.trackTitle ?? "") + (root.player?.trackArtist ? "  ·  " + root.player.trackArtist : "")
+                width: Math.min(implicitWidth, 400); elide: Text.ElideRight
+                text: Notifs.count + (Notifs.count === 1 ? " notification" : " notifications") + "  ·  " + root.notifApps.slice(0, 4).join(", ") + (root.notifApps.length > 4 ? "…" : "")
+                font.pixelSize: 13
             }
         }
     }
@@ -198,6 +286,22 @@ Item {
         color: LockState.message !== "" ? Theme.errorColor : Theme.colOnSurfaceVariant
         font.weight: Font.Normal
         opacity: Math.min(1, root.intro)
+    }
+
+    Row {
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: 24
+        spacing: 8
+        opacity: Math.min(1, root.intro)
+        IconButton { style: "tonal"; icon: "bedtime"; onClicked: Quickshell.execDetached(["systemctl", "suspend"]) }
+        IconButton {
+            id: offBtn
+            property bool sure: false
+            style: sure ? "filled" : "tonal"
+            icon: "power_settings_new"
+            onClicked: { if (sure) Quickshell.execDetached(["systemctl", "poweroff"]); else { sure = true; sureTimer.restart() } }
+            Timer { id: sureTimer; interval: 3000; onTriggered: offBtn.sure = false }
+        }
+        StyledText { anchors.verticalCenter: parent.verticalCenter; visible: offBtn.sure; text: "Tap again to power off"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
     }
 
     // Any click focuses the field

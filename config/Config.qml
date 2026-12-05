@@ -58,6 +58,8 @@ Singleton {
         // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
         // control centre quick toggles, in order (null = the default set)
         ccToggles: null,
+        // dynamic island in the bar instead of the bottom OSD; richer lock screen
+        dynIsland: true, lockMedia: true, lockWeather: true, lockNotifs: true,
         // theme preset id ("" = colours from your wallpaper) and what it replaced
         theme: "", themeBackup: null,
         pipMode: "follow", pipSize: "small", pipCorner: "br",
@@ -133,6 +135,10 @@ Singleton {
             property string weatherUnit: "c"
             property bool updatesCheck: true
             property var ccToggles: null
+            property bool dynIsland: true
+            property bool lockMedia: true
+            property bool lockWeather: true
+            property bool lockNotifs: true
             property string theme: ""
             property var themeBackup: null
             property string pipMode: "follow"
