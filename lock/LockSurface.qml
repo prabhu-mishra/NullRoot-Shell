@@ -17,6 +17,12 @@ Item {
     anchors.fill: parent
 
     readonly property string user: Quickshell.env("USER") ?? "user"
+    // shapes for the password characters, shuffled each lock
+    readonly property var dotShapes: {
+        const a = ["cookie9", "clover4", "sunny", "pentagon", "softburst", "flower", "pill", "cookie4", "gem", "clover8", "triangle", "hexagon", "oval", "diamond"]
+        for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+        return a
+    }
     readonly property var player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
     readonly property string greeting: {
         const h = clock.date.getHours()
@@ -248,11 +254,16 @@ Item {
             }
             TextInput {
                 id: field
+                objectName: "lockField"
                 anchors { left: av.right; leftMargin: 14; right: go.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 echoMode: TextInput.Password
                 passwordCharacter: "●"
                 enabled: !LockState.busy
-                color: Theme.colOnSurface
+                // the characters are drawn as shapes below; the text itself stays hidden
+                color: "transparent"
+                selectionColor: "transparent"
+                selectedTextColor: "transparent"
+                cursorVisible: false
                 font.family: Theme.fontFamily
                 font.pixelSize: 16
                 font.letterSpacing: 2
@@ -261,6 +272,34 @@ Item {
                 onAccepted: LockState.tryUnlock(text)
                 Keys.onEscapePressed: text = ""
                 onTextChanged: if (text !== "") LockState.message = ""
+
+                // one M3 shape per character, popping in; the newest at the right edge
+                Item {
+                    anchors.fill: parent
+                    clip: true
+                    Row {
+                        id: dots
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: Math.min(0, parent.width - width)
+                        spacing: 5
+                        Behavior on x { NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
+                        Repeater {
+                            model: field.text.length
+                            M3Shape {
+                                id: dot
+                                required property int index
+                                width: 18; height: 18
+                                shape: root.dotShapes[index % root.dotShapes.length]
+                                color: LockState.busy ? Theme.outline : index % 3 === 1 ? Theme.tertiary : Theme.primary
+                                scale: 0
+                                rotation: -60
+                                Component.onCompleted: { scale = 1; rotation = 0 }
+                                Behavior on scale { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutBack; easing.overshoot: 2.2 } }
+                                Behavior on rotation { NumberAnimation { duration: Theme.dur(500); easing.type: Easing.OutBack } }
+                            }
+                        }
+                    }
+                }
 
                 StyledText {
                     anchors.verticalCenter: parent.verticalCenter
@@ -275,8 +314,16 @@ Item {
                 id: go
                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 style: "filled"
-                icon: LockState.busy ? "hourglass_top" : "arrow_forward"
+                icon: LockState.busy ? "" : "arrow_forward"
                 onClicked: LockState.tryUnlock(field.text)
+                LoadingIndicator {
+                    anchors.centerIn: parent
+                    width: 30; height: 30
+                    visible: LockState.busy
+                    running: visible
+                    interval: 450
+                    color: Theme.colOnPrimary
+                }
             }
         }
     }

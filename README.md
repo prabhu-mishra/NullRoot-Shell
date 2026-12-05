@@ -15,7 +15,7 @@ bouncy animations.
 | **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |
 | **Desktop widgets** | Clock (digital, stacked, analog), calendar, now playing (card, disc), system (rings, bars), day progress, battery, sticky notes. Right-click the desktop → *Edit widgets* to drag, restyle, add or remove |
 | **Terminal** | Starship prompt made of Material 3 pills, zsh (autosuggestions, syntax highlighting, completion menu) and bash, fzf, eza, bat, zoxide, and a kitty look, all in your wallpaper colours. Set up with `terminal/setup.sh` |
-| **Default apps** | Pick your browser, terminal, code editor, AI agent, file manager, video/music player, image and PDF viewer, archive and email app; one-click installs for missing ones. Super+Q/E/B/N/G start them (`scripts/nr-open`) |
+| **Default apps** | Pick your browser, terminal, code editor, AI agent, file manager, video/music player, image and PDF viewer, archive and email app; one-click installs for missing ones. Super+W/E/B/N/G start them (`scripts/nr-open`) |
 | **Plugins** | Your own plugin system: add parts to the bar, desktop, control centre and launcher, or run things in the background. Nothing is preinstalled; manage them in Settings → Plugins |
 | **NullRoot Settings** | A settings app for the whole desktop: light/dark, colour style, font, rounding, animations, wallpaper, bar modules and clock, control centre, widgets, notifications, and live Hyprland options (gaps, borders, blur, shadows, layout, keyboard layouts, mouse, touchpad) |
 | **Notifications** | Built-in notification daemon: popups with images and action buttons, history, do-not-disturb |
@@ -75,9 +75,11 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 
 | Keys | Action |
 |---|---|
-| `SUPER + R` | Launcher |
-| `SUPER + W` | Wallpaper dock |
-| `SUPER + A` | Control centre |
+| `SUPER + A` (or `R`) | Launcher |
+| `SUPER + W` | Terminal |
+| `SUPER + Q` | Close window |
+| `SUPER + C` | Control centre |
+| `SUPER + SHIFT + W` | Wallpaper dock |
 | `SUPER + I` | NullRoot Settings |
 | `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
 | `SUPER + SHIFT + N` | Notification panel |

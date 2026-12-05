@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Bluetooth
+import Quickshell.Io
 import "../config"
 import "../components"
 
@@ -15,10 +16,28 @@ Item {
 
     property bool scanning: false          // only stop a scan we started
     function scan(want) {
-        if (!adapter || want === scanning) return
+        if (!adapter) return
         scanning = want
-        if (want) adapter.pairable = true          // bluez starts with pairing off
-        adapter.discovering = want
+        if (want) {
+            adapter.pairable = true                // bluez starts with pairing off
+            adapter.discovering = true
+            // bluetoothctl sets a discovery filter first; without it some
+            // adapters (Intel) find nothing. Rerun while the page is open.
+            finder.running = false
+            finder.running = true
+        } else {
+            finder.running = false
+            adapter.discovering = false
+        }
+    }
+    Process {
+        id: finder
+        command: ["bluetoothctl", "--timeout", "20", "scan", "on"]
+    }
+    Timer {
+        interval: 21000; repeat: true
+        running: root.scanning && root.visible
+        onTriggered: if (!finder.running) finder.running = true
     }
     onVisibleChanged: scan(visible && on)
     onOnChanged: if (visible) scan(on)

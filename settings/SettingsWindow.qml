@@ -18,7 +18,7 @@ FloatingWindow {
     minimumSize: Qt.size(720, 460)
     color: Theme.surface
 
-    // closed with the window manager (SUPER + C, the X…)
+    // closed with the window manager (SUPER + Q, the X…)
     onVisibleChanged: {
         if (!visible) Ui.settingsOpen = false
         else HyprOpts.refresh()
@@ -66,13 +66,8 @@ FloatingWindow {
                 spacing: 12
                 Item {
                     width: 40; height: 40
-                    ExpressiveShape {
-                        anchors.fill: parent
-                        lobes: 8; depth: 0.1
-                        color: Theme.primary
-                        RotationAnimation on rotation { running: Theme.animate && win.visible; from: 0; to: 360; duration: 24000; loops: Animation.Infinite }
-                    }
-                    StyledText { anchors.centerIn: parent; text: "N"; font.pixelSize: 18; font.weight: Font.Black; color: Theme.colOnPrimary }
+                    LoadingIndicator { anchors.fill: parent; running: win.visible; interval: 900 }
+                    StyledText { anchors.centerIn: parent; text: "N"; font.pixelSize: 16; font.weight: Font.Black; color: Theme.colOnPrimary }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

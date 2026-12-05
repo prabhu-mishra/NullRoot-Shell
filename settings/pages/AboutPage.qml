@@ -44,12 +44,7 @@ Page {
             id: logo
             x: 28; anchors.verticalCenter: parent.verticalCenter
             width: 92; height: 92
-            ExpressiveShape {
-                anchors.fill: parent
-                lobes: 9; depth: 0.09
-                color: Theme.primary
-                RotationAnimation on rotation { running: Theme.animate; from: 0; to: 360; duration: 30000; loops: Animation.Infinite }
-            }
+            LoadingIndicator { anchors.fill: parent; interval: 1100 }
             StyledText { anchors.centerIn: parent; text: "N"; font.pixelSize: 44; font.weight: Font.Black; color: Theme.colOnPrimary }
         }
         Column {
@@ -91,8 +86,10 @@ Page {
         title: "Shortcuts"
         Repeater {
             model: [
-                { k: "SUPER + R", v: "Launcher" }, { k: "SUPER + A", v: "Control centre" },
-                { k: "SUPER + I", v: "NullRoot Settings" }, { k: "SUPER + W", v: "Wallpaper dock" },
+                { k: "SUPER + A", v: "Launcher" }, { k: "SUPER + C", v: "Control centre" },
+                { k: "SUPER + W", v: "Terminal" }, { k: "SUPER + Q", v: "Close window" },
+                { k: "SUPER + I", v: "NullRoot Settings" }, { k: "SUPER + SHIFT + W", v: "Wallpaper dock" },
+                { k: "SUPER + M", v: "Momo" }, { k: "SUPER + SHIFT + N", v: "Notifications" },
                 { k: "SUPER + L", v: "Lock" }, { k: "SUPER + Esc", v: "Session screen" },
                 { k: "Right-click desktop", v: "Edit widgets" }
             ]

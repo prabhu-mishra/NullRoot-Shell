@@ -156,8 +156,13 @@ PanelWindow {
                         width: (parent.width - 8) / 2
                         icon: win.btConnected.length ? "bluetooth_connected" : win.bt?.enabled ? "bluetooth" : "bluetooth_disabled"
                         label: "Bluetooth"
+                        // like Wi-Fi: the connected device's name (and battery), else "Not connected"
                         sub: !win.bt ? "No adapter" : !win.bt.enabled ? "Off"
-                             : win.btConnected.length ? win.btConnected[0].name : "On"
+                             : win.btConnected.length
+                               ? win.btConnected[0].name
+                                 + (win.btConnected[0].batteryAvailable ? " · " + Math.round(win.btConnected[0].battery * 100) + "%" : "")
+                                 + (win.btConnected.length > 1 ? " +" + (win.btConnected.length - 1) : "")
+                               : "Not connected"
                         active: win.bt?.enabled ?? false
                         onClicked: if (win.bt) win.bt.enabled = !win.bt.enabled
                         onExpand: Ui.ccPage = "bluetooth"

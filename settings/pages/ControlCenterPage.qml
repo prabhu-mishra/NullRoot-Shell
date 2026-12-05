@@ -8,7 +8,7 @@ import "../parts"
 
 Page {
     title: "Control centre"
-    sub: "Pick what the control centre shows, and which quick toggles in what order (or press the pencil in the control centre and drag them). Open it with SUPER + A or by clicking the clock."
+    sub: "Pick what the control centre shows, and which quick toggles in what order (or press the pencil in the control centre and drag them). Open it with SUPER + C or by clicking the clock."
 
     SettingGroup {
         SwitchRow { key: "ccMedia";         icon: "music_note";    title: "Music and tall sliders"; sub: "Off: plain volume and brightness sliders" }
