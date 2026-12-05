@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# NullRoot-Shell dependency installer
+set -e
+sudo pacman -S --needed \
+    quickshell qt6-svg qt6-imageformats \
+    ttf-material-symbols-variable ttf-roboto \
+    networkmanager pipewire wireplumber upower \
+    matugen brightnessctl bluez bluez-utils libnotify python \
+    grim slurp
+fc-cache -f >/dev/null
+
+# "NullRoot Settings" in the launcher
+here="$(cd "$(dirname "$0")" && pwd)"
+mkdir -p ~/.local/share/applications
+cp "$here/nullroot-settings.desktop" ~/.local/share/applications/
+
+echo "Done. Run:  qs -p ~/NullRoot-Shell"

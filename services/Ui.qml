@@ -1,0 +1,26 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+
+// Which overlay panel is open. Only one at a time: opening one closes the rest.
+// The Settings window and widget edit mode live alongside the panels.
+Singleton {
+    // "", "launcher", "wallpaper", "cc", "session"
+    property string panel: ""
+    function toggle(name) { panel = panel === name ? "" : name }
+    function open(name) { panel = name }
+    function close() { panel = "" }
+    property string ccPage: "main"        // control centre page: main | wifi | bluetooth
+
+    // NullRoot Settings window
+    property bool settingsOpen: false
+    property string settingsPage: "appearance"
+    function openSettings(page) {
+        if (page) settingsPage = page
+        settingsOpen = true
+        panel = ""
+    }
+
+    // Desktop widgets: drag / add / remove mode
+    property bool widgetEdit: false
+}

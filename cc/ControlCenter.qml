@@ -1,0 +1,336 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import Quickshell.Bluetooth
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+import "../config"
+import "../components"
+import "../services"
+import "../notifications"
+
+// Control centre: drops from the top-right of the bar.
+// Left: account, Wi-Fi / Bluetooth tiles (with their own pages), quick
+// toggles, tall volume + brightness sliders beside the music, gauges.
+// Right: notification history. Settings → Control centre hides parts.
+PanelWindow {
+    id: win
+    screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "nullroot-controlcenter"
+    WlrLayershell.keyboardFocus: spring.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    exclusionMode: ExclusionMode.Ignore
+    anchors { top: true; bottom: true; left: true; right: true }
+    color: "transparent"
+    visible: spring.shown
+
+    readonly property PwNode sink: Pipewire.defaultAudioSink
+    readonly property PwNode source: Pipewire.defaultAudioSource
+    readonly property var bt: Bluetooth.defaultAdapter
+    readonly property var btConnected: Bluetooth.devices.values.filter(d => d.connected)
+    readonly property var battery: UPower.displayDevice
+    readonly property string user: Quickshell.env("USER") ?? "user"
+    readonly property bool showNotifs: Config.o.ccNotifications
+
+    // "main" | "wifi" | "bluetooth"  (Ui.ccPage so IPC can open a page)
+    readonly property string page: Ui.ccPage
+
+    PwObjectTracker { objects: [win.sink, win.source] }
+
+    Springy {
+        id: spring
+        open: Ui.panel === "cc"
+        onOpenChanged: {
+            if (open) { Brightness.refresh(); Net.refresh(); card.forceActiveFocus() }
+            else Ui.ccPage = "main"
+        }
+    }
+
+    function screenshot() {
+        Ui.close()
+        Quickshell.execDetached(["sh", "-c",
+            'sleep 0.4; d="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"; mkdir -p "$d"; ' +
+            'f="$d/Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"; ' +
+            'g=$(slurp) && grim -g "$g" "$f" && notify-send -a NullRoot -i "$f" "Screenshot saved" "$f"'])
+    }
+
+    // Click-away catcher
+    Rectangle {
+        anchors.fill: parent
+        color: "black"
+        opacity: 0.18 * Math.min(1, spring.value)
+        MouseArea { anchors.fill: parent; onClicked: Ui.close() }
+    }
+
+    Rectangle {
+        id: card
+        width: Math.min(parent.width - 24, 432 + (win.showNotifs ? 352 : 0))
+        height: Math.min(parent.height - y - 12, mainCol.implicitHeight + 32)
+        x: parent.width - width - 12
+        y: Theme.barHeight + 6
+        transformOrigin: Item.TopRight
+        scale: 0.88 + 0.12 * spring.value
+        opacity: Math.min(1, spring.value * 1.4)
+        radius: Theme.radiusXL
+        color: Theme.surfaceContainer
+        border.width: 1
+        border.color: Theme.withAlpha(Theme.outlineVariant, 0.7)
+        focus: true
+        Keys.onEscapePressed: { if (win.page !== "main") Ui.ccPage = "main"; else Ui.close() }
+
+        MouseArea { anchors.fill: parent }
+
+        // ─────────────── Left pane (main + sub pages) ───────────────
+        Item {
+            id: leftPane
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: 16 }
+            width: 400
+            clip: true
+
+            Column {
+                id: mainCol
+                width: parent.width
+                spacing: 12
+                x: win.page === "main" ? 0 : -width * 0.3
+                opacity: win.page === "main" ? 1 : 0
+                visible: opacity > 0
+                Behavior on x { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(220) } }
+
+                // Account row
+                Item {
+                    width: parent.width
+                    height: 48
+                    Rectangle {
+                        id: avatar
+                        width: 44; height: 44; radius: 22
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: Theme.primaryContainer
+                        StyledText {
+                            anchors.centerIn: parent
+                            text: win.user.charAt(0).toUpperCase()
+                            font.pixelSize: 20; font.weight: Font.Bold
+                            color: Theme.colOnPrimaryContainer
+                        }
+                    }
+                    Column {
+                        anchors { left: avatar.right; leftMargin: 12; verticalCenter: parent.verticalCenter }
+                        StyledText { text: win.user; font.pixelSize: 16; font.weight: Font.DemiBold }
+                        StyledText { text: SysStats.uptime; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant }
+                    }
+                    Row {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        spacing: 4
+                        IconButton { icon: "settings"; style: "tonal"; onClicked: Ui.openSettings("") }
+                        IconButton { icon: "lock"; style: "tonal"; onClicked: LockState.lock() }
+                        IconButton { icon: "power_settings_new"; style: "filled"; onClicked: Ui.open("session") }
+                    }
+                }
+
+                // Big tiles
+                Row {
+                    width: parent.width
+                    spacing: 8
+                    BigTile {
+                        width: (parent.width - 8) / 2
+                        icon: Net.kind === "ethernet" ? "lan" : Net.wifiEnabled ? Net.icon : "wifi_off"
+                        label: Net.kind === "ethernet" ? "Ethernet" : "Wi-Fi"
+                        sub: !Net.wifiEnabled ? "Off" : Net.kind === "none" ? "Not connected" : Net.name
+                        active: Net.wifiEnabled || Net.kind === "ethernet"
+                        onClicked: Net.setWifi(!Net.wifiEnabled)
+                        onExpand: Ui.ccPage = "wifi"
+                    }
+                    BigTile {
+                        width: (parent.width - 8) / 2
+                        icon: win.btConnected.length ? "bluetooth_connected" : win.bt?.enabled ? "bluetooth" : "bluetooth_disabled"
+                        label: "Bluetooth"
+                        sub: !win.bt ? "No adapter" : !win.bt.enabled ? "Off"
+                             : win.btConnected.length ? win.btConnected[0].name : "On"
+                        active: win.bt?.enabled ?? false
+                        onClicked: if (win.bt) win.bt.enabled = !win.bt.enabled
+                        onExpand: Ui.ccPage = "bluetooth"
+                    }
+                }
+
+                // Round quick toggles
+                Row {
+                    width: parent.width
+                    spacing: (width - 5 * 68) / 4
+                    RoundToggle {
+                        icon: Notifs.dnd ? "do_not_disturb_on" : "notifications"
+                        label: "Silent"
+                        active: Notifs.dnd
+                        onClicked: Notifs.setDnd(!Notifs.dnd)
+                    }
+                    RoundToggle {
+                        readonly property bool muted: win.source?.audio?.muted ?? false
+                        icon: muted ? "mic_off" : "mic"
+                        label: "Mic"
+                        active: !muted
+                        onClicked: if (win.source?.audio) win.source.audio.muted = !win.source.audio.muted
+                    }
+                    RoundToggle {
+                        icon: Config.o.darkMode ? "dark_mode" : "light_mode"
+                        label: Config.o.darkMode ? "Dark" : "Light"
+                        active: Config.o.darkMode
+                        onClicked: Config.set("darkMode", !Config.o.darkMode)
+                    }
+                    RoundToggle {
+                        icon: "screenshot_region"
+                        label: "Screenshot"
+                        onClicked: win.screenshot()
+                    }
+                    RoundToggle {
+                        icon: "widgets"
+                        label: "Widgets"
+                        active: Ui.widgetEdit
+                        onClicked: { Ui.close(); Ui.widgetEdit = true }
+                    }
+                }
+
+                // Music + standing sliders, or lying sliders without music
+                Row {
+                    visible: Config.o.ccMedia
+                    width: parent.width
+                    height: 168
+                    spacing: 8
+                    CcMedia {
+                        width: parent.width - 2 * 64 - 16
+                        height: parent.height
+                    }
+                    StandingSlider {
+                        height: parent.height
+                        icon: (win.sink?.audio?.muted ?? false) ? "volume_off" : "volume_up"
+                        value: win.sink?.audio?.volume ?? 0
+                        onMoved: v => { if (win.sink?.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
+                        onIconClicked: if (win.sink?.audio) win.sink.audio.muted = !win.sink.audio.muted
+                    }
+                    StandingSlider {
+                        height: parent.height
+                        icon: "light_mode"
+                        accent: Theme.tertiary
+                        onAccent: Theme.colOnTertiary
+                        value: Brightness.value
+                        onMoved: v => Brightness.set(v)
+                    }
+                }
+                M3Slider {
+                    visible: !Config.o.ccMedia
+                    width: parent.width
+                    icon: (win.sink?.audio?.muted ?? false) ? "volume_off" : "volume_up"
+                    value: win.sink?.audio?.volume ?? 0
+                    onMoved: v => { if (win.sink?.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
+                }
+                M3Slider {
+                    visible: !Config.o.ccMedia
+                    width: parent.width
+                    icon: "light_mode"
+                    value: Brightness.value
+                    onMoved: v => Brightness.set(v)
+                }
+
+                // System gauges
+                Rectangle {
+                    visible: Config.o.ccGauges
+                    width: parent.width
+                    height: 108
+                    radius: Theme.r(24)
+                    color: Theme.surfaceContainerHigh
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 22
+                        CircleGauge { value: SysStats.cpu; icon: "memory"; label: "CPU" }
+                        CircleGauge { value: SysStats.mem; icon: "memory_alt"; label: "RAM"; accent: Theme.tertiary }
+                        CircleGauge { value: SysStats.disk; icon: "hard_drive"; label: "Disk"; accent: Theme.secondary }
+                        CircleGauge {
+                            visible: win.battery.isLaptopBattery
+                            value: win.battery.energyCapacity > 0 ? win.battery.energy / win.battery.energyCapacity : 0
+                            icon: win.battery.state === UPowerDeviceState.Charging ? "battery_charging_full" : "battery_full"
+                            label: "Battery"
+                            accent: value < 0.15 ? Theme.errorColor : Theme.primary
+                        }
+                    }
+                }
+            }
+
+            // Sub pages slide in from the right
+            WifiPage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "wifi" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "main"
+            }
+            BluetoothPage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "bluetooth" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "main"
+            }
+        }
+
+        // ─────────────── Right column: notifications ───────────────
+        Rectangle {
+            id: right
+            visible: win.showNotifs
+            anchors { left: leftPane.right; leftMargin: 12; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 16 }
+            radius: Theme.r(24)
+            color: Theme.surfaceContainerLow
+
+            Item {
+                id: notifHeader
+                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 }
+                height: 36
+                StyledText {
+                    anchors { left: parent.left; leftMargin: 4; verticalCenter: parent.verticalCenter }
+                    text: "Notifications"
+                    font.pixelSize: 16
+                    font.weight: Font.DemiBold
+                }
+                Chip {
+                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                    visible: Notifs.count > 0
+                    size: 32
+                    text: "Clear all"
+                    onClicked: Notifs.clearAll()
+                }
+            }
+
+            ListView {
+                anchors { left: parent.left; right: parent.right; top: notifHeader.bottom; bottom: parent.bottom; margins: 8; topMargin: 4 }
+                clip: true
+                spacing: 6
+                model: Notifs.list.slice().reverse()
+                boundsBehavior: Flickable.StopAtBounds
+                delegate: NotifCard {
+                    required property var modelData
+                    notif: modelData
+                    width: ListView.view.width
+                }
+                add: Transition { NumberAnimation { property: "x"; from: 60; duration: Theme.dur(400); easing.type: Easing.OutBack } }
+                removeDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.dur(250); easing.type: Easing.OutCubic } }
+            }
+
+            Column {
+                anchors.centerIn: parent
+                visible: Notifs.count === 0
+                spacing: 8
+                MaterialIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Notifs.dnd ? "notifications_off" : "notifications_none"
+                    size: 40
+                    color: Theme.outline
+                }
+                StyledText {
+                    text: Notifs.dnd ? "Silent mode is on" : "You're all caught up"
+                    color: Theme.colOnSurfaceVariant
+                    font.weight: Font.Normal
+                }
+            }
+        }
+    }
+}

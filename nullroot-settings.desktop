@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NullRoot Settings
+GenericName=Desktop settings
+Comment=Customise the NullRoot desktop: appearance, bar, widgets, windows, input
+Exec=sh -c 'qs -p "$HOME/NullRoot-Shell" ipc call settings open appearance'
+Icon=preferences-desktop
+Keywords=settings;preferences;theme;wallpaper;bar;widgets;control;
+Categories=Settings;DesktopSettings;
+Terminal=false

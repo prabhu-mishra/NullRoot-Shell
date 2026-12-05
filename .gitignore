@@ -1,0 +1,15 @@
+# runtime / editor junk
+__pycache__/
+*.pyc
+*.qmlc
+*.jsc
+.qmlls.ini
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# never commit personal wallpapers or generated colours
+wallpapers/
+colors.json

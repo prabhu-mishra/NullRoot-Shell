@@ -1,0 +1,51 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Hyprland
+import "../config"
+
+// Regenerates the palette whenever the wallpaper changes (and once at start,
+// which also re-applies kitty + Hyprland border colours after a login).
+Singleton {
+    id: root
+    readonly property string script: decodeURIComponent(
+        Qt.resolvedUrl("../scripts/theme.py").toString().replace(/^file:\/\//, ""))
+    property bool queued: false
+
+    function init() {}   // referenced from shell.qml so the singleton is created
+    function generate() {
+        if (proc.running) { queued = true; return }
+        proc.command = ["python3", "-I", script, Wallpapers.current, Quickshell.statePath("colors.json"),
+                        Config.o.darkMode ? "dark" : "light", Config.o.scheme]
+        proc.running = true
+    }
+
+    Connections {
+        target: Wallpapers
+        function onCurrentChanged() { root.generate() }
+    }
+    // Settings → Appearance: light/dark and colour style
+    Connections {
+        target: Config.o
+        function onDarkModeChanged() { root.generate() }
+        function onSchemeChanged() { root.generate() }
+    }
+    // `hyprctl reload` resets borders to the config's colours: re-apply ours.
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) { if (event.name === "configreloaded") root.generate() }
+    }
+    Component.onCompleted: generate()
+
+    Process {
+        id: proc
+        stderr: StdioCollector {
+            onStreamFinished: if (text.trim()) console.warn("theme.py:", text.trim().split("\n").pop())
+        }
+        onExited: code => {
+            if (code === 0) Theme.reloadColors()
+            if (root.queued) { root.queued = false; root.generate() }
+        }
+    }
+}

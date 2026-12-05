@@ -1,0 +1,114 @@
+# NullRoot-Shell
+
+A Material 3 Expressive desktop shell for **Hyprland**, built with **Quickshell**.
+Everything takes its colours from your wallpaper and moves with springy, slightly
+bouncy animations.
+
+## Features
+
+| | |
+|---|---|
+| **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button, cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
+| **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen) |
+| **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
+| **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |
+| **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |
+| **Desktop widgets** | Clock (digital, stacked, analog), calendar, now playing (card, disc), system (rings, bars), day progress, battery, sticky notes. Right-click the desktop → *Edit widgets* to drag, restyle, add or remove |
+| **NullRoot Settings** | A settings app for the whole desktop: light/dark, colour style, font, rounding, animations, wallpaper, bar modules and clock, control centre, widgets, notifications, and live Hyprland options (gaps, borders, blur, shadows, layout, keyboard layouts, mouse, touchpad) |
+| **Notifications** | Built-in notification daemon: popups with images and action buttons, history, do-not-disturb |
+| **OSD** | Volume / brightness popup |
+| **Lock screen** | Blurred wallpaper, two-tone clock, now playing, PAM password check |
+| **Session screen** | Lock, sleep, log out, restart, shut down on M3 Expressive shaped buttons |
+
+## Install (Arch Linux)
+
+```sh
+git clone https://github.com/prabhu-mishra/NullRoot-Shell ~/NullRoot-Shell
+~/NullRoot-Shell/install.sh            # quickshell, fonts, matugen, brightnessctl… + Settings launcher entry
+qs -p ~/NullRoot-Shell                 # run it (hot-reloads when you edit files)
+```
+
+Then add the lines from [`examples/hyprland.lua`](examples/hyprland.lua) to your Hyprland config.
+
+NullRoot-Shell is the notification daemon, so stop any other one first
+(e.g. `systemctl --user mask --now dunst`).
+
+Wallpapers go in `~/Pictures/Wallpapers` (new files show up instantly).
+
+## Keybinds
+
+| Keys | Action |
+|---|---|
+| `SUPER + R` | Launcher |
+| `SUPER + W` | Wallpaper dock |
+| `SUPER + A` | Control centre |
+| `SUPER + I` | NullRoot Settings |
+| `SUPER + L` | Lock |
+| `SUPER + Esc` | Session screen |
+| Brightness keys | Brightness (with OSD) |
+
+Inside panels: arrows / `h` `l` to move, `Enter` to confirm, `Esc` to close.
+Wallpaper dock: `R` random. Session screen: `L` `S` `E` `R` `P` shortcuts.
+
+Everything is also scriptable:
+
+```sh
+qs -p ~/NullRoot-Shell ipc show                          # list all targets
+qs -p ~/NullRoot-Shell ipc call wallpaper set ~/pic.jpg
+qs -p ~/NullRoot-Shell ipc call notifications dnd
+qs -p ~/NullRoot-Shell ipc call bar style strip          # or: islands
+qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a page
+qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
+qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
+```
+
+## Settings
+
+Everything in **NullRoot Settings** applies instantly and is saved in
+`~/.local/state/quickshell/by-shell/<id>/config.json` (widgets in `widgets.json`).
+
+The *Windows* and *Keyboard & mouse* pages change Hyprland live through `hyprctl eval`.
+Your `hyprland.lua` is never edited: the shell re-applies only the options you changed
+each time it starts and after every `hyprctl reload`. *Forget changes* goes back to your
+config file.
+
+## Layout
+
+```
+shell.qml            entry point + IPC
+config/Config.qml    every user preference (what NullRoot Settings edits)
+config/Theme.qml     M3 tokens (colours load from the generated palette; shape, font, motion from Config)
+components/          shared M3 pieces: Chip, IconButton, M3Switch, M3Slider, StandingSlider, ValueSlider,
+                     TextBox, CircleGauge, ExpressiveShape, Springy
+services/            state: Ui, Wallpapers, ColorGen, Apps, Net, Brightness, Notifs, SysStats,
+                     LockState, Widgets, HyprOpts (live Hyprland options)
+bar/ launcher/ wallpaper/ cc/ notifications/ osd/ lock/ session/   the UI
+widgets/             desktop widgets (Desktop.qml + faces/)
+settings/            NullRoot Settings window, its pages/ and parts/
+scripts/theme.py     wallpaper -> palette -> shell, kitty, Hyprland
+pam/password.conf    PAM config for the lock screen (pam_unix only)
+```
+
+## If the lock screen ever crashes
+
+Hyprland shows a red "lockdead" screen. Switch to a TTY (`Ctrl+Alt+F3`), log in and run:
+
+```sh
+hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -p ~/NullRoot-Shell")'
+```
+
+Switch back (`Ctrl+Alt+F1`/`F2`); with `allow_session_lock_restore` set, the shell takes the
+lock over again and you can unlock normally.
+
+## Credits
+
+Written from scratch. Design ideas were inspired by
+[Lucid](https://github.com/Sn3akyy1/lucid) and
+[hyprquickpaper](https://github.com/ujjalsigdel/hyprquickpaper); no code from either project is used.
+Built on [Quickshell](https://quickshell.org), [Material Symbols](https://fonts.google.com/icons)
+(Apache 2.0, installed via pacman) and [matugen](https://github.com/InioX/matugen).
+Follows Google's Material 3 design guidelines.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
