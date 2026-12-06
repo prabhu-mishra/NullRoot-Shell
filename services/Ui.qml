@@ -26,8 +26,16 @@ Singleton {
     // Desktop widgets: drag / add / remove mode
     property bool widgetEdit: false
     property string galleryCat: ""
-    property bool widgetGallery: false
-    signal notchToggle()                   // open / close the notch or island on the focused screen     // the add-widgets panel from the left (widgets/Gallery.qml)
+    property bool widgetGallery: false     // the add-widgets panel from the left (widgets/Gallery.qml)
+    signal notchToggle()                   // open / close the notch or island on the focused screen
+
+    // Restart the whole shell. The new one has to load before the old one
+    // stops; if it doesn't, you keep this one and get a notification why.
+    function reloadShell() {
+        Quickshell.execDetached(["sh", "-c",
+            'out=$(bash "$1/scripts/selfupdate.sh" restart 2>&1) || notify-send -u critical -a NullRoot -i dialog-error "The shell didn\'t reload" "$out"',
+            "_", Quickshell.shellDir])
+    }
     onWidgetEditChanged: if (!widgetEdit) widgetGallery = false
     onWidgetGalleryChanged: if (widgetGallery) widgetEdit = true
 }

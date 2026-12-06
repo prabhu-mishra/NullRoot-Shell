@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../../config"
 import "../../components"
 import "../../services"
@@ -140,6 +141,41 @@ Page {
         spacing: 8
         Chip { icon: "refresh"; text: "Check again"; onClicked: DefaultApps.scan() }
     }
+
+    // ── Dolphin, set up properly (scripts/dolphin-setup.sh) ──
+    readonly property bool dolphin: (DefaultApps.categories.find(c => c.id === "files")?.current ?? "") === "org.kde.dolphin.desktop"
+    property string dolphinMsg: ""
+    property string dolphinMissing: ""
+    Process { id: dolphinCheck; running: page.dolphin; command: ["bash", Quickshell.shellDir + "/scripts/dolphin-setup.sh", "missing"]
+        stdout: StdioCollector { onStreamFinished: page.dolphinMissing = text.trim().split("\n").filter(x => x).join(" ") } }
+    Process { id: dolphinSetup; command: ["bash", Quickshell.shellDir + "/scripts/dolphin-setup.sh"]
+        stdout: StdioCollector { onStreamFinished: page.dolphinMsg = "Done. Close and reopen Dolphin to see it." } }
+    SettingGroup {
+        visible: page.dolphin
+        title: "Dolphin"
+        SettingRow {
+            icon: "folder_special"
+            title: "Set up Dolphin"
+            sub: page.dolphinMsg || "Tabs that come back, previews for pictures, videos and PDFs, one tidy view for every folder, and right-click actions: open a terminal or your code editor here, set as wallpaper, copy the path. Safe to run again."
+            Chip { icon: "auto_fix_high"; text: dolphinSetup.running ? "Setting up…" : "Set up"; filled: true; onClicked: { page.dolphinMsg = ""; dolphinSetup.running = true } }
+        }
+        SettingRow {
+            visible: page.dolphinMissing !== ""
+            icon: "extension"
+            title: "More for Dolphin"
+            sub: "Video and PDF previews, Extract / Compress, the terminal panel (F4) and Open as administrator. Installs: " + page.dolphinMissing
+            Chip {
+                icon: "download"; text: "Install"
+                onClicked: {
+                    Quickshell.execDetached([Quickshell.shellDir + "/scripts/nr-open", "terminal", "-e", "sh", "-c",
+                        "echo 'NullRoot: extras for Dolphin'; echo; sudo pacman -S --needed " + page.dolphinMissing + "; echo; read -p 'Press Enter to close' _"])
+                    recheckDolphin.start()
+                }
+            }
+        }
+    }
+    Timer { id: recheckDolphin; interval: 8000; repeat: true; property int n: 0
+        onTriggered: { dolphinCheck.running = true; if (++n > 20) { n = 0; stop() } } }
 
     SettingGroup {
         title: "Keys and the command line"

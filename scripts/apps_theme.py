@@ -229,6 +229,9 @@ def qt_apply(c, mode):
     if os.path.exists(kg) and not os.path.exists(kg + ".nullroot-backup") and "ColorScheme=NullRoot" not in open(kg).read():
         shutil.copy(kg, kg + ".nullroot-backup")
     write_ini(kg, sec, {"ColorScheme": "NullRoot"})
+    # KDE apps (Dolphin, Ark, Konsole…) pick their own scheme; outside Plasma
+    # an unset one means Breeze Light, so name ours for them
+    write_ini(kg, {"UiSettings": {"ColorScheme": "NullRoot"}})
     pal = qt_palette(c)
     for ct in ("qt6ct", "qt5ct"):
         d = os.path.join(HOME, ".config", ct)
@@ -252,6 +255,10 @@ def qt_off():
         for s in list(cp.sections()):
             if s.startswith("Colors:") or s == "WM":
                 cp.remove_section(s)
+        if cp.has_section("UiSettings"):
+            cp.remove_option("UiSettings", "ColorScheme")
+            if not cp.options("UiSettings"):
+                cp.remove_section("UiSettings")
         if cp.has_section("General"):
             cp.remove_option("General", "ColorScheme")
             if not cp.options("General"):

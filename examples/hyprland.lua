@@ -16,6 +16,7 @@ hl.config({ misc = { allow_session_lock_restore = true } })
 local mainMod = "SUPER"
 hl.bind(mainMod .. " + A",      hl.dsp.exec_cmd(nr .. " ipc call launcher toggle"))
 hl.bind(mainMod .. " + R",      hl.dsp.exec_cmd(nr .. " ipc call launcher toggle"))
+hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(nr .. " ipc call shell reload"))  -- reload the shell
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(nr .. " ipc call clipboard toggle"))   -- clipboard history
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd(nr .. " ipc call momo toggle"))        -- Momo, your companion
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(nr .. " ipc call notifications toggle"))  -- notification panel

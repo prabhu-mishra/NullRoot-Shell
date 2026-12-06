@@ -104,6 +104,7 @@ Page {
                 spacing: 8
                 WavyCircle { visible: nrCheck.running || nrApply.running; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; indeterminate: true; thickness: 3; amplitude: 0.8 }
                 Chip { visible: !nrApply.running; icon: "refresh"; text: "Check"; onClicked: { page.nrMsg = ""; nrCheck.running = true } }
+                Chip { visible: !nrApply.running; icon: "restart_alt"; text: "Reload shell"; onClicked: Ui.reloadShell() }
                 Chip { visible: (page.nr.behind ?? 0) > 0 && !nrApply.running; icon: "download"; text: "Update"; filled: true; onClicked: nrApply.running = true }
             }
         }

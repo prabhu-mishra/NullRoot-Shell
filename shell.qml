@@ -205,6 +205,11 @@ ShellRoot {
         function toggle(): void { NightLight.toggle() }
         function temp(kelvin: int): void { Config.set("nightTemp", kelvin) }
     }
+    // qs -p ~/NullRoot-Shell ipc call shell reload   (Super + Ctrl + R)
+    IpcHandler {
+        target: "shell"
+        function reload(): void { Ui.reloadShell() }
+    }
     // Normal or Developer mode (services/Modes.qml)
     IpcHandler {
         target: "mode"

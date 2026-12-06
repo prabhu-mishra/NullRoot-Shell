@@ -271,7 +271,8 @@ PanelWindow {
                     { icon: "add_box", text: "Add widgets", act: () => Ui.widgetGallery = true },
                     { icon: "widgets", text: "Edit widgets", act: () => Ui.widgetEdit = true },
                     { icon: "wallpaper", text: "Change wallpaper", act: () => Ui.open("wallpaper") },
-                    { icon: "settings", text: "NullRoot Settings", act: () => Ui.openSettings("appearance") }
+                    { icon: "settings", text: "NullRoot Settings", act: () => Ui.openSettings("appearance") },
+                    { icon: "refresh", text: "Reload shell", act: () => Ui.reloadShell() }
                 ]
                 Rectangle {
                     required property var modelData
