@@ -82,6 +82,7 @@ Singleton {
             Config.set("themeBackup", b)
         }
         Config.set("theme", t.id)
+        Config.set("palette", "wallpaper")
         Config.set("darkMode", t.dark)
         Config.set("scheme", t.scheme)
         Config.set("fontFamily", t.font)

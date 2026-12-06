@@ -9,7 +9,7 @@ bouncy animations.
 | | |
 |---|---|
 | **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button, cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
-| **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen) |
+| **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen). Or pick a ready-made theme instead (Settings → Appearance → Colours → *Colours from*): Nord, Gruvbox, Nightfox / Dayfox, Tokyo Night, Catppuccin (Mocha / Latte), Dracula, Rosé Pine, Everforest, Kanagawa, each in dark and light where it has one, with its own accent colours to lead with; the shell, terminal, borders and apps all follow. |
 | **App colours** | Your other apps follow too: GTK 3/4 (libadwaita), Qt/KDE (Dolphin, KDE Connect via a KDE colour scheme + qt6ct), Firefox (rounded Material tabs and toolbar), Discord (Vesktop/Vencord), VS Code and Spotify (spicetify). Each group has its own switch in Settings → Appearance → App colours |
 | **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
 | **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |

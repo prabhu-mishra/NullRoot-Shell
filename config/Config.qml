@@ -82,6 +82,7 @@ Singleton {
         // a short reveal when you pick a theme (wallpaper/ThemeIntro.qml)
         themeIntro: true,
         mode: "normal", modeSaved: {},
+        palette: "wallpaper", paletteAccent: "",
         wsPerMonitor: false,
         // Language & region
         dateOrder: "dmy", weekStart: 1,
@@ -203,6 +204,8 @@ Singleton {
             property bool themeIntro: true
             property string mode: "normal"      // normal | developer (services/Modes.qml)
             property var modeSaved: ({})        // your settings from before Developer mode
+            property string palette: "wallpaper"   // wallpaper | a ready-made theme (services/Palettes.qml)
+            property string paletteAccent: ""      // that theme's main colour; "" = its own
             property bool wsPerMonitor: false
             property string dateOrder: "dmy"
             property int weekStart: 1

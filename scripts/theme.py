@@ -11,7 +11,7 @@ Builds a Material 3 palette from the wallpaper with matugen, then applies it:
   * other apps       -> scripts/apps_theme.py (GTK, Qt/KDE, Firefox, Discord, VS Code, Spotify),
                         the groups named in $NR_APPS (Settings → Appearance → App colours)
 
-usage: theme.py <wallpaper | #rrggbb> <colors.json> [dark|light] [scheme-type]
+usage: theme.py <wallpaper | #rrggbb | palette:<id>[:<accent>]> <colors.json> [dark|light] [scheme-type]
 """
 import json
 import os
@@ -197,7 +197,16 @@ def main():
     wallpaper, out = sys.argv[1], sys.argv[2]
     mode = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("dark", "light") else "dark"
     scheme = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] in SCHEMES else "scheme-tonal-spot"
-    colors, base16 = matugen(wallpaper, mode, scheme)
+    if wallpaper.startswith("palette:"):
+        # a ready-made theme (scripts/palettes.py): palette:<id>[:<accent>]
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("palettes", os.path.join(os.path.dirname(os.path.abspath(__file__)), "palettes.py"))
+        pal = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(pal)
+        _, pid, *rest = wallpaper.split(":")
+        colors, base16, mode = pal.build(pid, mode, rest[0] if rest else "")
+    else:
+        colors, base16 = matugen(wallpaper, mode, scheme)
     write_shell(colors, out)
     write_kitty(colors, base16)
     write_starship(colors)

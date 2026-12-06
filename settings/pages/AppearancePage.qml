@@ -130,7 +130,115 @@ Page {
             title: "Dark mode"
             sub: "Also recolours kitty and your window borders"
         }
+        // where the colours come from: your wallpaper, or a ready-made theme
+        SettingRow {
+            icon: "palette"
+            title: "Colours from"
+            sub: Palettes.fromWallpaper ? "Your wallpaper. Or pick a ready-made theme; the wallpaper stays, the whole desktop and your apps take its colours."
+               : Palettes.current ? Palettes.current.name + (!Config.o.darkMode && !Palettes.current.hasLight ? " (dark only, so it stays dark)" : "")
+                                    + ". Wallpaper and terminal, apps and borders follow it." : ""
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 10
+                // the wallpaper
+                Column {
+                    spacing: 5
+                    readonly property bool cur: Palettes.fromWallpaper
+                    Rectangle {
+                        width: 128; height: 80; radius: Theme.r(16)
+                        color: Theme.surfaceContainerHighest
+                        border.width: parent.cur ? 3 : 1
+                        border.color: parent.cur ? Theme.primary : Theme.outlineVariant
+                        ClippingRectangle {
+                            anchors.fill: parent; anchors.margins: parent.border.width
+                            radius: parent.radius - parent.border.width
+                            color: "transparent"
+                            Image { anchors.fill: parent; source: Wallpapers.still ? "file://" + Wallpapers.still : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(256, 160) }
+                            Row {
+                                anchors { left: parent.left; bottom: parent.bottom; margins: 8 }
+                                spacing: 4
+                                Repeater { model: 3; Rectangle { required property int index; width: 14; height: 14; radius: 7; border.width: 1; border.color: "#40000000"
+                                    color: Palettes.fromWallpaper ? [Theme.primary, Theme.secondary, Theme.tertiary][index] : "#cccccc" } }
+                            }
+                        }
+                        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Palettes.use("wallpaper") }
+                    }
+                    StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: "Wallpaper"; font.pixelSize: 12; font.weight: parent.cur ? Font.Bold : Font.Normal }
+                }
+                // the themes
+                Repeater {
+                    model: Palettes.list
+                    Column {
+                        id: pc
+                        required property var modelData
+                        readonly property bool cur: Config.o.palette === modelData.id
+                        readonly property var v: Config.o.darkMode || !modelData.hasLight ? modelData.dark : modelData.light
+                        spacing: 5
+                        Rectangle {
+                            width: 128; height: 80; radius: Theme.r(16)
+                            color: pc.v.bg
+                            border.width: pc.cur ? 3 : 1
+                            border.color: pc.cur ? Theme.primary : Theme.outlineVariant
+                            // a little window in the theme's colours
+                            Rectangle {
+                                x: 10; y: 10; width: parent.width - 20; height: 34; radius: 8
+                                color: pc.v.card
+                                Rectangle { x: 8; y: 9; width: 46; height: 5; radius: 3; color: pc.v.fg }
+                                Rectangle { x: 8; y: 20; width: 70; height: 4; radius: 2; color: pc.v.fg; opacity: 0.45 }
+                                Rectangle { anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
+                                    width: 20; height: 12; radius: 6; color: pc.v.swatch[0] }
+                            }
+                            Row {
+                                anchors { left: parent.left; bottom: parent.bottom; leftMargin: 10; bottomMargin: 9 }
+                                spacing: 4
+                                Repeater { model: pc.v.swatch; Rectangle { required property color modelData; width: 14; height: 14; radius: 7; color: modelData } }
+                            }
+                            MaterialIcon {
+                                visible: !pc.modelData.hasLight
+                                anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
+                                text: "dark_mode"; size: 14; color: pc.v.fg; opacity: 0.6
+                            }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Palettes.use(pc.modelData.id) }
+                        }
+                        StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: pc.modelData.name; font.pixelSize: 12; font.weight: pc.cur ? Font.Bold : Font.Normal }
+                    }
+                }
+            }
+        }
+        // the theme's own colours to lead with
+        SettingRow {
+            visible: Palettes.shown !== null
+            icon: "colorize"
+            title: "Main colour"
+            sub: Palettes.current ? "From " + Palettes.current.name + "'s own palette" : ""
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: Palettes.shown ? Object.keys(Palettes.shown.accents) : []
+                    Column {
+                        id: ac
+                        required property string modelData
+                        readonly property bool cur: (Config.o.paletteAccent || Palettes.shown.primary) === modelData
+                        spacing: 3
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 34; height: 34; radius: 17
+                            color: Palettes.shown.accents[ac.modelData]
+                            border.width: ac.cur ? 3 : 0
+                            border.color: Theme.colOnSurface
+                            MaterialIcon { anchors.centerIn: parent; visible: ac.cur; text: "check"; size: 18; color: Theme.surface }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Palettes.accent(ac.modelData) }
+                        }
+                        StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: ac.modelData; font.pixelSize: 10; color: Theme.colOnSurfaceVariant }
+                    }
+                }
+            }
+        }
         ChoiceRow {
+            visible: Palettes.fromWallpaper
             key: "scheme"
             icon: "format_paint"
             title: "Colour style"

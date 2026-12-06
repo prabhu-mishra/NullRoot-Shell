@@ -22,7 +22,7 @@ Singleton {
     function setApps(group, on) { Quickshell.execDetached(["python3", "-I", appsScript, on ? "apply" : "off", group]) }   // referenced from shell.qml so the singleton is created
     function generate() {
         if (proc.running) { queued = true; return }
-        proc.command = ["python3", "-I", script, Themes.source(), Quickshell.statePath("colors.json"),
+        proc.command = ["python3", "-I", script, Palettes.source || Themes.source(), Quickshell.statePath("colors.json"),
                         Config.o.darkMode ? "dark" : "light", Config.o.scheme]
         proc.environment = { NR_APPS: appGroups().join(",") }
         proc.running = true
@@ -39,6 +39,8 @@ Singleton {
         function onDarkModeChanged() { root.generate() }
         function onSchemeChanged() { root.generate() }
         function onThemeChanged() { root.generate() }
+        function onPaletteChanged() { root.generate() }
+        function onPaletteAccentChanged() { root.generate() }
     }
     // `hyprctl reload` resets borders to the config's colours: re-apply ours.
     Connections {
