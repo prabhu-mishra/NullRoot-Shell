@@ -65,5 +65,32 @@ Page {
         HyprSwitch { option: "input:touchpad:natural_scroll"; icon: "swipe_vertical"; title: "Natural scrolling"; sub: "Content moves with your fingers" }
         HyprSwitch { option: "input:touchpad:tap_to_click"; icon: "touch_app"; title: "Tap to click" }
         HyprSwitch { option: "input:touchpad:disable_while_typing"; icon: "keyboard_hide"; title: "Ignore the touchpad while typing" }
+        SwitchRow {
+            key: "gestures"; icon: "swipe"
+            title: "Gestures"
+            sub: "3 fingers: ← → workspaces, ↑ overview, ↓ control centre.  4 fingers: ← → take the window along, ↑ launcher, ↓ fullscreen."
+        }
+        SwitchRow {
+            key: "floatBar"; icon: "web_asset"
+            title: "Titlebar on floating windows"
+            sub: "Minimize, maximize, tile and close above the window you're using."
+        }
+    }
+
+    SettingGroup {
+        title: "Dictation"
+        Component.onCompleted: Dictation.check()
+        SettingRow {
+            icon: "mic"
+            title: Dictation.info.ready ? "Hold Super + Alt + D and talk" : "Type with your voice"
+            sub: Dictation.info.ready
+                ? "Let go and the words are typed where you are. Works in Hindi and English, all on this computer."
+                : "One-time setup: installs whisper.cpp and a speech model (about 150 MB). Nothing you say leaves this computer."
+            Chip {
+                visible: !Dictation.info.ready
+                icon: "download"; text: "Set up"; filled: true
+                onClicked: Dictation.setup()
+            }
+        }
     }
 }

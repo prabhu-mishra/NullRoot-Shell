@@ -31,6 +31,16 @@ bouncy animations.
 | **System** | Settings → System: NullRoot updates itself from git (runs `scripts/migrations/` and restarts safely), system updates, btrfs snapshots with snapper + snap-pac that boot from Limine, one-click developer tools (Node, Rust, Go, Python + uv, Docker, PostgreSQL…), fingerprint for sudo |
 | **Themes from a URL** | Paste a git URL in Settings → Appearance; NullRoot themes (`theme.json`) and themes made for other Hyprland setups (colour files + `backgrounds/`) both work |
 | **Screensaver** | After a few idle minutes: expressive shapes drifting in your colours and a wandering clock |
+| **Workspace layouts** | Each workspace tiles, scrolls (columns) or floats: `SUPER + SHIFT + L` cycles, the bar shows which. Floating windows get a small titlebar (minimize, maximize, tile, close); minimized windows wait in a bar chip |
+| **Notifications, smarter** | Popups from one app stack (hover to fan out), snooze one app for 30 min / 1 h / 4 h / until tomorrow, buttons that fit the message (open the link, copy the code or number), inline reply where the app allows it, and the last 24 hours kept after you clear them |
+| **Screenshot card** | After a screenshot: a preview in the corner with Edit, Copy, Folder, Phone and Delete for 10 seconds |
+| **Touchpad gestures** | 3 fingers: ← → workspaces, ↑ overview, ↓ control centre. 4 fingers: ← → take the window along, ↑ launcher, ↓ fullscreen |
+| **Screens** | Settings → Display: drag your screens into place, resolution and refresh rate, rotation, mirror. Each screen can show its own workspaces in the bar |
+| **Agents** | `SUPER + CTRL + X`: Claude Code, Codex, Gemini CLI and other coding agents in one list; star your default, open one, or install more. `` SUPER + ` `` drops down a console with your agent that keeps running when hidden |
+| **Dictation** | Hold `SUPER + ALT + D`, talk, let go: the words are typed where you are. whisper.cpp, on your computer only (Hindi and English); set up in Settings → Keyboard & mouse |
+| **Live wallpapers** | Put a video (mp4, webm, mkv, mov) in `~/Pictures/Wallpapers`: it loops, muted, and pauses while something is fullscreen. Colours come from a frame of it. Picking a theme plays a short intro |
+| **Language & region** | Date order, week start, 24 h clock, °C/°F, your time zone, clocks for other cities in the clock popup, and the language your apps use |
+| **Hardware check** | Settings → System: CPU microcode, GPU drivers, memory and swap, drive space and health, battery wear, temperature, Wi-Fi, Bluetooth, sound, firmware, each with a Fix button when there is one |
 | **Welcome** | A short tour on first start (look, keys, extras); again with `qs -p ~/NullRoot-Shell ipc call welcome open` |
 
 ## Install (Arch Linux)
@@ -93,6 +103,12 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 | `SUPER + SHIFT + I` | Install / remove apps |
 | `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
 | `SUPER + SHIFT + N` | Notification panel |
+| `SUPER + SHIFT + L` / `SUPER + ALT + L` | Workspace layout: tiling → scrolling → floating (and back) |
+| `SUPER + ALT + M` | Minimize (`SUPER + SHIFT + ALT + M` brings it back) |
+| `SUPER + CTRL + X` | Agents |
+| `` SUPER + ` `` | Drop-down agent console |
+| `SUPER + ALT + D` (hold) | Dictation |
+| `SUPER + CTRL + ,` / `.` | Focus the previous / next screen (add `SHIFT` to take the window) |
 | `SUPER + L` | Lock |
 | `SUPER + Esc` | Session screen |
 | Brightness keys | Brightness (with OSD) |
@@ -111,6 +127,8 @@ qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a pa
 qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
 qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
 qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"   # talk to Momo
+qs -p ~/NullRoot-Shell ipc call notifications snooze Discord 60   # quiet one app (minutes or "tomorrow")
+qs -p ~/NullRoot-Shell ipc call layouts set scroll       # the focused workspace scrolls (tile, scroll, float)
 ```
 
 ## Settings

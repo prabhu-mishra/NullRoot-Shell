@@ -14,6 +14,10 @@ Singleton {
     property bool canRecord: false
     property bool canEdit: false
     property int delay: 0
+    // the screenshot card (capture/ShotCard.qml)
+    property string lastShot: ""
+    property int shotTick: 0
+    function shown(f) { lastShot = f; shotTick++ }
 
     function shot(mode, edit) {
         Ui.close()

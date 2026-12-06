@@ -30,7 +30,8 @@ Singleton {
 
     Connections {
         target: Wallpapers
-        function onCurrentChanged() { root.generate() }
+        function onCurrentChanged() { if (!Wallpapers.live) root.generate() }    // videos: once their frame is made
+        function onFramesTickChanged() { if (Wallpapers.live) root.generate() }
     }
     // Settings → Appearance: light/dark and colour style
     Connections {

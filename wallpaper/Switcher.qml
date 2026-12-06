@@ -147,7 +147,7 @@ PanelWindow {
 
                     Image {
                         anchors.fill: parent
-                        source: "file://" + card.filePath
+                        source: { Wallpapers.framesTick; return "file://" + Wallpapers.stillOf(card.filePath) }
                         sourceSize.width: 640
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true

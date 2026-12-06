@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import "../../config"
 import "../../components"
+import "../../services"
 
 // digital: time + date on a card · stacked: hours over minutes, bare on the
 // wallpaper · analog: hands on a cookie-shaped dial.
@@ -35,7 +36,7 @@ Item {
                     color: Theme.primary
                 }
                 StyledText {
-                    text: Qt.formatDate(clock.date, "dddd, d MMMM")
+                    text: Fmt.long(clock.date)
                     font.pixelSize: 16
                     color: Theme.colOnSurfaceVariant
                 }
@@ -62,7 +63,7 @@ Item {
                 StyledText { text: root.mm; font.pixelSize: 128; font.weight: Font.Black; color: Theme.tertiary }
                 StyledText {
                     topPadding: 34
-                    text: Qt.formatDate(clock.date, "dddd d MMMM")
+                    text: Fmt.long(clock.date)
                     font.pixelSize: 17
                     font.weight: Font.DemiBold
                     color: Theme.colOnSurface

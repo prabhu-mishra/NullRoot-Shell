@@ -22,6 +22,9 @@ Rectangle {
         return Quickshell.iconPath(i, true)
     }
     readonly property var actions: (notif?.actions ?? []).filter(a => a.identifier !== "default")
+    readonly property var smart: Notifs.smart(notif)
+    property bool snoozeOpen: false
+    property bool replyOpen: false
 
     implicitHeight: content.implicitHeight + 24
     radius: Theme.r(20)
@@ -72,7 +75,7 @@ Rectangle {
         }
 
         Column {
-            width: parent.width - 52 - 28
+            width: parent.width - 52 - 56
             spacing: 2
 
             StyledText {
@@ -105,10 +108,10 @@ Rectangle {
                 onLinkActivated: link => Qt.openUrlExternally(link)
             }
 
-            // Actions: M3 tonal buttons
+            // Actions: the app's own, then ones that fit the content
             Flow {
                 width: parent.width
-                visible: root.actions.length > 0
+                visible: root.actions.length > 0 || root.smart.length > 0 || (root.notif?.hasInlineReply ?? false)
                 spacing: 6
                 topPadding: 6
                 Repeater {
@@ -132,14 +135,63 @@ Rectangle {
                         }
                     }
                 }
+                Repeater {
+                    model: root.smart
+                    Chip {
+                        required property var modelData
+                        size: 32
+                        icon: modelData.icon
+                        text: modelData.label
+                        onClicked: { Notifs.runSmart(modelData); text = modelData.kind === "copy" ? "Copied" : text }
+                    }
+                }
+                Chip {
+                    visible: root.notif?.hasInlineReply ?? false
+                    size: 32; icon: "reply"; text: root.notif?.inlineReplyPlaceholder || "Reply"
+                    onClicked: { root.replyOpen = true; replyBox.forceActiveFocus() }
+                }
+            }
+            // inline reply
+            TextBox {
+                id: replyBox
+                visible: root.replyOpen
+                width: parent.width
+                implicitHeight: 38
+                placeholderText: "Reply…"
+                onAccepted: { if (text.trim()) root.notif?.sendInlineReply(text.trim()); text = ""; root.replyOpen = false; if (root.popup) root.hide() }
+                Keys.onEscapePressed: root.replyOpen = false
+            }
+            // snooze this app
+            Flow {
+                visible: root.snoozeOpen
+                width: parent.width
+                spacing: 6
+                topPadding: 6
+                StyledText { text: "Quiet " + (root.notif?.appName || "this app") + ":"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant; height: 30; verticalAlignment: Text.AlignVCenter }
+                Repeater {
+                    model: [{ t: "30 min", v: 30 }, { t: "1 hour", v: 60 }, { t: "4 hours", v: 240 }, { t: "Until tomorrow", v: "tomorrow" }]
+                    Chip {
+                        required property var modelData
+                        size: 30; text: modelData.t
+                        onClicked: { Notifs.snooze(root.notif?.appName, modelData.v); root.snoozeOpen = false; if (root.popup) root.hide() }
+                    }
+                }
             }
         }
     }
 
-    IconButton {
+    Row {
         anchors { top: parent.top; right: parent.right; margins: 6 }
-        size: 28
-        icon: "close"
-        onClicked: root.notif?.dismiss()
+        IconButton {
+            visible: hoverArea.containsMouse || root.snoozeOpen
+            size: 28
+            icon: "snooze"
+            onClicked: root.snoozeOpen = !root.snoozeOpen
+        }
+        IconButton {
+            size: 28
+            icon: "close"
+            onClicked: root.notif?.dismiss()
+        }
     }
 }

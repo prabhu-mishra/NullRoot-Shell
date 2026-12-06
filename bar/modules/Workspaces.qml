@@ -17,6 +17,9 @@ Island {
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(barScreen)
     readonly property int activeId: monitor?.activeWorkspace?.id ?? 1
     readonly property var existing: Hyprland.workspaces.values.map(w => w.id)
+    // Settings → Bar: with more than one screen, show only this screen's workspaces
+    readonly property bool perMonitor: Config.o.wsPerMonitor && Hyprland.monitors.values.length > 1
+    readonly property var elsewhere: perMonitor ? Hyprland.workspaces.values.filter(w => w.monitor && w.monitor.name !== monitor?.name).map(w => w.id) : []
     readonly property int count: Math.max(Theme.workspaceCount, ...existing.filter(id => id > 0))
 
     // a random shape per workspace, fresh each start
@@ -39,6 +42,7 @@ Island {
             readonly property int wsId: index + 1
             readonly property bool active: wsId === root.activeId
             readonly property bool occupied: root.existing.includes(wsId)
+            visible: !root.elsewhere.includes(wsId)
             width: Theme.barVertical ? 24 : (active ? 24 : 15)
             height: Theme.barVertical ? (active ? 24 : 15) : 24
             Behavior on width { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
@@ -81,6 +85,105 @@ Island {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hypr.focusWorkspace(ws.wsId)
+            }
+        }
+    }
+
+    // this workspace's layout: tiling / scrolling / floating (click to change)
+    Item {
+        width: 26; height: 26
+        Rectangle {
+            anchors.centerIn: parent
+            width: 22; height: 22; radius: 11
+            color: layMouse.containsMouse ? Theme.withAlpha(Theme.colOnSurface, Theme.hoverOpacity) : "transparent"
+        }
+        MaterialIcon {
+            id: layIcon
+            anchors.centerIn: parent
+            text: Layouts.icons[Layouts.currentMode] ?? "dashboard"
+            size: 15
+            fill: 1
+            color: Theme.colOnSurfaceVariant
+            // a little spin when it changes
+            onTextChanged: spin.restart()
+            RotationAnimation on rotation { id: spin; running: false; from: -90; to: 0; duration: Theme.dur(420); easing.type: Easing.OutBack }
+        }
+        MouseArea {
+            id: layMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: m => Layouts.cycle(m.button === Qt.RightButton ? -1 : 1)
+        }
+    }
+
+    // minimized windows: click to list and bring one back
+    Item {
+        visible: Wins.minimized.length > 0
+        width: visible ? minRow.implicitWidth + 12 : 0; height: 26
+        Rectangle {
+            anchors.fill: parent
+            radius: 13
+            color: minMouse.containsMouse || minPop.visible ? Theme.secondaryContainer : Theme.withAlpha(Theme.colOnSurface, 0.06)
+        }
+        Row {
+            id: minRow
+            anchors.centerIn: parent
+            spacing: 3
+            MaterialIcon { text: "minimize"; size: 14; color: Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            StyledText { text: Wins.minimized.length; font.pixelSize: 11; font.weight: Font.Bold; anchors.verticalCenter: parent.verticalCenter }
+        }
+        MouseArea {
+            id: minMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+            onClicked: m => { if (m.button === Qt.MiddleButton) Wins.restoreLast(); else minPop.visible = !minPop.visible }
+        }
+        PopupWindow {
+            id: minPop
+            anchor.item: parent
+            anchor.rect.y: Theme.barPosition === "bottom" ? -implicitHeight - 8 : parent.height + 10
+            implicitWidth: 300
+            implicitHeight: minCol.implicitHeight + 16
+            color: "transparent"
+            Rectangle {
+                anchors.fill: parent
+                radius: Theme.r(20)
+                color: Theme.surfaceContainerHigh
+                border.width: 1
+                border.color: Theme.withAlpha(Theme.outlineVariant, 0.7)
+                Column {
+                    id: minCol
+                    x: 8; y: 8
+                    width: parent.width - 16
+                    StyledText { text: "Minimized"; font.pixelSize: 12; font.weight: Font.Bold; color: Theme.primary; leftPadding: 8; bottomPadding: 4 }
+                    Repeater {
+                        model: Wins.minimized
+                        Rectangle {
+                            required property var modelData
+                            width: minCol.width; height: 40
+                            radius: Theme.r(14)
+                            color: itemMouse.containsMouse ? Theme.withAlpha(Theme.colOnSurface, Theme.hoverOpacity) : "transparent"
+                            StyledText {
+                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 20
+                                text: modelData.title || modelData.lastIpcObject?.class || "Window"
+                                elide: Text.ElideRight
+                                font.pixelSize: 13
+                            }
+                            MouseArea {
+                                id: itemMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: { Wins.restore(modelData); if (Wins.minimized.length <= 1) minPop.visible = false }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

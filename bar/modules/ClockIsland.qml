@@ -19,7 +19,7 @@ Island {
     StyledText {
         visible: Config.o.clockDate && !Theme.barVertical
         leftPadding: 6
-        text: Qt.formatDate(clock.date, "ddd d MMM")
+        text: Fmt.short(clock.date)
         font.pixelSize: 12
         color: Theme.colOnSurfaceVariant
     }
@@ -81,7 +81,34 @@ Island {
                         text: Qt.formatTime(clock.date, Config.o.clock24h ? "hh:mm" : "h:mm AP")
                         font.pixelSize: 40; font.weight: Font.Bold
                     }
-                    StyledText { text: Qt.formatDate(clock.date, "dddd, d MMMM yyyy"); font.pixelSize: 14; color: Theme.colOnSurfaceVariant }
+                    StyledText { text: Fmt.full(clock.date); font.pixelSize: 14; color: Theme.colOnSurfaceVariant }
+                }
+
+                // other cities (Settings → Language & region)
+                Flow {
+                    visible: WorldClock.zones.length > 0
+                    width: parent.width
+                    spacing: 8
+                    Repeater {
+                        model: WorldClock.zones
+                        Rectangle {
+                            required property string modelData
+                            width: (parent.width - 8) / 2
+                            height: 58
+                            radius: Theme.r(18)
+                            color: Theme.surfaceContainerHigh
+                            Column {
+                                x: 12; anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 24
+                                Row {
+                                    spacing: 6
+                                    StyledText { text: WorldClock.label(modelData); font.pixelSize: 17; font.weight: Font.Bold }
+                                    StyledText { anchors.baseline: parent.children[0].baseline; text: WorldClock.city(modelData); font.pixelSize: 12; color: Theme.primary; width: 90; elide: Text.ElideRight }
+                                }
+                                StyledText { text: WorldClock.diff(modelData); font.pixelSize: 11; color: Theme.colOnSurfaceVariant; width: parent.width; elide: Text.ElideRight }
+                            }
+                        }
+                    }
                 }
 
                 // weather

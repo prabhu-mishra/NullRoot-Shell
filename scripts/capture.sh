@@ -46,6 +46,9 @@ shot)
         satty --filename "$f" --output-filename "$f" --copy-command wl-copy --early-exit &
         exit 0
     fi
+    # NullRoot's own preview card; the notification below only if the shell isn't running
+    nr_dir=$(cd "$(dirname "$0")/.." && pwd)
+    if qs -p "$nr_dir" ipc call capture shown "$f" >/dev/null 2>&1; then exit 0; fi
     (
         acts="-A open=Open"
         command -v satty >/dev/null && acts="-A edit=Edit $acts"

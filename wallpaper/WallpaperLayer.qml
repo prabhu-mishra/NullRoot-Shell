@@ -1,4 +1,6 @@
 import QtQuick
+import QtMultimedia
+import Quickshell.Hyprland
 import Quickshell
 import Quickshell.Wayland
 import "../services"
@@ -16,7 +18,7 @@ PanelWindow {
     anchors { top: true; bottom: true; left: true; right: true }
     color: "black"
 
-    readonly property string target: "file://" + Wallpapers.current
+    readonly property string target: "file://" + Wallpapers.still
     property Image front: imgA
     property Image back: imgB
 
@@ -65,4 +67,26 @@ PanelWindow {
             old.source = ""
         }
     }
+
+    // ── live wallpaper: a muted looping video over the still frame. Paused
+    //    while something is fullscreen on this screen, so games get the GPU ──
+    readonly property bool busy: {
+        const m = Hyprland.monitors.values.find(x => x.name === win.screen?.name)
+        const ws = m?.activeWorkspace
+        return (ws?.toplevels?.values ?? []).some(t => t.lastIpcObject?.fullscreen > 0) || (ws?.hasFullscreen ?? false)
+    }
+    Video {
+        id: vid
+        anchors.fill: parent
+        z: 5
+        source: Wallpapers.live ? "file://" + Wallpapers.current : ""
+        fillMode: VideoOutput.PreserveAspectCrop
+        loops: MediaPlayer.Infinite
+        muted: true
+        autoPlay: true
+        opacity: Wallpapers.live && playbackState === MediaPlayer.PlayingState && position > 0 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
+        onSourceChanged: if (source.toString() !== "") play()
+    }
+    onBusyChanged: if (Wallpapers.live) { busy ? vid.pause() : vid.play() }
 }

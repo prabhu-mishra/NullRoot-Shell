@@ -42,7 +42,7 @@ Page {
                     Behavior on anchors.margins { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutBack } }
                     Image {
                         anchors.fill: parent
-                        source: "file://" + cell.filePath
+                        source: { Wallpapers.framesTick; return "file://" + Wallpapers.stillOf(cell.filePath) }
                         sourceSize.width: 320
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true

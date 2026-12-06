@@ -47,7 +47,7 @@ Page {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             sourceSize.width: 480
-                            source: card.own ? "file://" + (Config.o.themeBackup?.wallpaper ?? Wallpapers.current)
+                            source: card.own ? "file://" + Wallpapers.stillOf(Config.o.themeBackup?.wallpaper ?? Wallpapers.current)
                                   : (Themes.ready || card.modelData.user) ? "file://" + Themes.wall(card.modelData.id) : ""
                         }
                         Rectangle {
@@ -114,6 +114,11 @@ Page {
             leftPadding: 8
             text: Themes.installMsg
             font.pixelSize: 12; color: Themes.installMsg.startsWith("Added") || Themes.installMsg.startsWith("Down") ? Theme.primary : Theme.errorColor
+        }
+        SwitchRow {
+            key: "themeIntro"; icon: "animation"
+            title: "Theme intro"
+            sub: "A short reveal of the new wallpaper when you pick a theme. Videos in your wallpaper folder play as live wallpapers."
         }
     }
 

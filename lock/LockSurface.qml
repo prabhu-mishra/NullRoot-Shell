@@ -40,7 +40,7 @@ Item {
     Image {
         id: wall
         anchors.fill: parent
-        source: "file://" + Wallpapers.current
+        source: "file://" + Wallpapers.still
         fillMode: Image.PreserveAspectCrop
         visible: false
     }
@@ -116,7 +116,7 @@ Item {
         id: dateText
         anchors { horizontalCenter: parent.horizontalCenter; top: clockCol.bottom; topMargin: 8 }
         opacity: Math.min(1, root.intro)
-        text: Qt.formatDate(clock.date, "dddd, d MMMM")
+        text: Fmt.long(clock.date)
         font.pixelSize: 20
         font.weight: Font.Medium
     }

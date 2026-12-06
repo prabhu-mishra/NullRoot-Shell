@@ -35,3 +35,11 @@ singleton MomoBrain 1.0 MomoBrain.qml
 singleton MomoAi 1.0 MomoAi.qml
 singleton Phones 1.0 Phones.qml
 singleton MomoSettings 1.0 MomoSettings.qml
+singleton Layouts 1.0 Layouts.qml
+singleton Wins 1.0 Wins.qml
+singleton Gestures 1.0 Gestures.qml
+singleton Screens 1.0 Screens.qml
+singleton Agents 1.0 Agents.qml
+singleton Dictation 1.0 Dictation.qml
+singleton Fmt 1.0 Fmt.qml
+singleton WorldClock 1.0 WorldClock.qml

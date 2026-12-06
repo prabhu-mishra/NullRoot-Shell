@@ -83,7 +83,7 @@ Variants {
                 }
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDate(sys.date, "dddd, d MMMM")
+                    text: Fmt.long(sys.date)
                     font.pixelSize: 22; font.weight: Font.Medium
                     color: Theme.withAlpha(Theme.colOnSurfaceVariant, 0.8)
                 }

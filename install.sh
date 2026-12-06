@@ -7,7 +7,7 @@ sudo pacman -S --needed \
     adw-gtk-theme qt6ct git \
     networkmanager pipewire wireplumber upower \
     matugen brightnessctl bluez bluez-utils libnotify python \
-    grim slurp
+    grim slurp ffmpeg qt6-multimedia-ffmpeg
 fc-cache -f >/dev/null
 
 # "NullRoot Settings" in the launcher

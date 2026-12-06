@@ -46,7 +46,7 @@ PanelWindow {
         }
         return out
     }
-    onAppsChanged: if (filter && !apps.includes(filter)) filter = ""
+    onAppsChanged: if (filter && filter !== "__history" && !apps.includes(filter)) filter = ""
     function clearApp(app) { for (const n of all.filter(n => (n.appName || "Other") === app)) n.dismiss() }
 
     // click outside closes
@@ -78,7 +78,7 @@ PanelWindow {
                 const i = opts.indexOf(win.filter)
                 win.filter = opts[(i + (e.key === Qt.Key_Tab ? 1 : opts.length - 1)) % opts.length]
                 e.accepted = true
-            } else if (e.key === Qt.Key_Delete) { win.filter ? win.clearApp(win.filter) : Notifs.clearAll(); e.accepted = true }
+            } else if (e.key === Qt.Key_Delete) { win.filter === "__history" ? Notifs.clearHistory() : win.filter ? win.clearApp(win.filter) : Notifs.clearAll(); e.accepted = true }
         }
 
         MouseArea { anchors.fill: parent }   // clicks inside don't close it
@@ -117,7 +117,7 @@ PanelWindow {
         // app filter
         Flickable {
             id: filters
-            visible: win.apps.length > 1
+            visible: win.apps.length > 1 || Notifs.history.length > 0 || Notifs.anySnoozed
             anchors.left: parent.left; anchors.leftMargin: 14
             anchors.right: parent.right; anchors.rightMargin: 14
             anchors.top: head.bottom; anchors.topMargin: 10
@@ -130,6 +130,16 @@ PanelWindow {
                 id: filterRow
                 spacing: 6
                 Chip { size: 34; text: "All · " + Notifs.count; selected: win.filter === ""; onClicked: win.filter = "" }
+                Chip { size: 34; icon: "history"; text: "24 h · " + Notifs.history.length; selected: win.filter === "__history"; onClicked: win.filter = win.filter === "__history" ? "" : "__history" }
+                Repeater {
+                    model: Object.keys(Notifs.snoozed)
+                    Chip {
+                        required property string modelData
+                        size: 34; icon: "snooze"
+                        text: modelData + " " + Notifs.snoozeLabel(modelData) + "  ✕"
+                        onClicked: Notifs.unsnooze(modelData)
+                    }
+                }
                 Repeater {
                     model: win.apps
                     Chip {
@@ -149,7 +159,7 @@ PanelWindow {
             anchors.right: parent.right; anchors.rightMargin: 10
             anchors.top: filters.bottom; anchors.topMargin: 10
             anchors.bottom: foot.top; anchors.bottomMargin: 6
-            visible: Notifs.count > 0
+            visible: Notifs.count > 0 && win.filter !== "__history"
             clip: true
             spacing: 6
             model: win.rows
@@ -183,10 +193,49 @@ PanelWindow {
             removeDisplaced: Transition { NumberAnimation { property: "y"; duration: Theme.dur(250); easing.type: Easing.OutCubic } }
         }
 
+        // last 24 hours, kept after clearing
+        ListView {
+            id: hist
+            anchors.left: parent.left; anchors.right: parent.right; anchors.margins: 14
+            anchors.top: filters.bottom; anchors.topMargin: 10
+            anchors.bottom: foot.top; anchors.bottomMargin: 6
+            visible: win.filter === "__history"
+            clip: true
+            spacing: 4
+            model: Notifs.history
+            boundsBehavior: Flickable.StopAtBounds
+            delegate: Rectangle {
+                required property var modelData
+                width: hist.width
+                height: hcol.implicitHeight + 18
+                radius: Theme.r(16)
+                color: Theme.surfaceContainer
+                Column {
+                    id: hcol
+                    x: 14; y: 9
+                    width: parent.width - 28
+                    spacing: 2
+                    StyledText {
+                        width: parent.width
+                        text: modelData.app + "  ·  " + Qt.formatTime(new Date(modelData.t), Config.o.clock24h ? "HH:mm" : "h:mm ap")
+                        font.pixelSize: 11; color: Theme.colOnSurfaceVariant
+                    }
+                    StyledText { width: parent.width; text: modelData.summary; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    StyledText { width: parent.width; visible: text !== ""; text: modelData.body; maximumLineCount: 2; wrapMode: Text.Wrap; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
+                }
+            }
+            StyledText {
+                anchors.centerIn: parent
+                visible: hist.count === 0
+                text: "Nothing in the last 24 hours"
+                color: Theme.colOnSurfaceVariant
+            }
+        }
+
         // empty state
         Column {
             anchors.centerIn: parent
-            visible: Notifs.count === 0
+            visible: Notifs.count === 0 && win.filter !== "__history"
             spacing: 10
             MaterialIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -211,8 +260,9 @@ PanelWindow {
         Item {
             id: foot
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-            height: Notifs.count > 0 ? 60 : 0
-            visible: Notifs.count > 0
+            readonly property bool histMode: win.filter === "__history"
+            height: (histMode ? Notifs.history.length : Notifs.count) > 0 ? 60 : 0
+            visible: height > 0
             StyledText {
                 anchors.left: parent.left; anchors.leftMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
@@ -226,8 +276,8 @@ PanelWindow {
                 size: 38
                 filled: true
                 icon: "clear_all"
-                text: win.filter ? "Clear " + win.filter : "Clear all"
-                onClicked: win.filter ? win.clearApp(win.filter) : Notifs.clearAll()
+                text: foot.histMode ? "Clear history" : win.filter ? "Clear " + win.filter : "Clear all"
+                onClicked: foot.histMode ? Notifs.clearHistory() : win.filter ? win.clearApp(win.filter) : Notifs.clearAll()
             }
         }
     }

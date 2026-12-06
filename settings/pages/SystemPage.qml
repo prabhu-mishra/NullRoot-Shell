@@ -27,10 +27,11 @@ Page {
     property var snaps: []
     property var dev: ({})
     property var finger: ({})
+    property var hw: []
     property string nrMsg: ""
 
     function refresh() {
-        snapStatus.running = true; devStatus.running = true; fingerStatus.running = true
+        snapStatus.running = true; devStatus.running = true; fingerStatus.running = true; hwCheck.running = true
     }
     Component.onCompleted: { nrCheck.running = true; refresh() }
     Timer { id: recheck; interval: 5000; repeat: true; property int n: 0
@@ -57,6 +58,8 @@ Page {
         property string label
         stdout: StdioCollector { onStreamFinished: if (text.trim()) page.inTerminal(text.trim(), "installing " + devCmd.label) }
     }
+    Process { id: hwCheck; command: ["python3", "-I", page.dir + "hwcheck.py"]
+        stdout: StdioCollector { onStreamFinished: { try { page.hw = JSON.parse(text) } catch (e) {} } } }
     Process { id: fingerStatus; command: ["bash", page.dir + "fingerprint.sh", "status"]
         stdout: StdioCollector { onStreamFinished: { try { page.finger = JSON.parse(text) } catch (e) {} } } }
 
@@ -160,6 +163,44 @@ Page {
                     anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                     size: 34; icon: "delete"
                     onClicked: { snapDo.command = ["bash", page.dir + "snapshots.sh", "delete", String(srow.modelData.number)]; snapDo.running = true }
+                }
+            }
+        }
+    }
+
+    // ── Hardware ──
+    SettingGroup {
+        title: "Hardware check"
+        SettingRow {
+            icon: "memory"
+            readonly property int bad: page.hw.filter(c => c.ok === false).length
+            title: hwCheck.running ? "Checking…" : bad ? bad + " thing" + (bad > 1 ? "s" : "") + " to look at" : "Everything looks right"
+            sub: "Drivers, memory, drive, battery, temperature, Wi-Fi, sound and firmware."
+            Chip { icon: "refresh"; text: "Check again"; onClicked: hwCheck.running = true }
+        }
+        Repeater {
+            model: page.hw
+            Item {
+                required property var modelData
+                width: parent.width; height: 50
+                MaterialIcon {
+                    x: 16; anchors.verticalCenter: parent.verticalCenter
+                    text: modelData.ok === true ? "check_circle" : modelData.ok === false ? "error" : "info"
+                    fill: 1
+                    color: modelData.ok === true ? Theme.primary : modelData.ok === false ? Theme.errorColor : Theme.colOnSurfaceVariant
+                }
+                Column {
+                    x: 56; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - 56 - (fixChip.visible ? fixChip.width + 24 : 16)
+                    StyledText { width: parent.width; text: modelData.title; elide: Text.ElideRight; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    StyledText { width: parent.width; text: modelData.detail; elide: Text.ElideRight; font.pixelSize: 11; color: Theme.colOnSurfaceVariant }
+                }
+                Chip {
+                    id: fixChip
+                    visible: modelData.fix !== ""
+                    anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                    size: 32; icon: "build"; text: "Fix"
+                    onClicked: page.inTerminal(modelData.fix, modelData.title)
                 }
             }
         }

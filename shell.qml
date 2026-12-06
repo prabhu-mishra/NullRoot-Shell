@@ -22,10 +22,13 @@ import "keybinds"
 import "packages"
 import "screensaver"
 import "welcome"
+import "windows"
+import "agents"
+import "dictation"
 import "services"
 
 ShellRoot {
-    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh(); NightLight.check(); Idle.caffeine; Weather.refresh(); Updates.count; Clipboard.available; Momo.enabled }
+    Component.onCompleted: { ColorGen.init(); Notifs.init(); HyprOpts.refresh(); NightLight.check(); Idle.caffeine; Weather.refresh(); Updates.count; Clipboard.available; Momo.enabled; Layouts.current; Gestures.list; Agents.list }
 
     Variants { model: Quickshell.screens; WallpaperLayer {} }
     Variants { model: Quickshell.screens; Desktop {} }
@@ -36,6 +39,8 @@ ShellRoot {
     Overview {}
     ClipboardPanel {}
     CaptureBar {}
+    ShotCard {}
+    ThemeIntro {}
     ControlCenter {}
     NotifCenter {}
     Popups {}
@@ -50,6 +55,9 @@ ShellRoot {
     PackagesPanel {}
     Screensaver {}
     Welcome {}
+    FloatBar {}
+    AgentsPanel {}
+    DictationPill {}
 
     // ── IPC: qs -p ~/NullRoot-Shell ipc call <target> <function> ──
     IpcHandler {
@@ -95,6 +103,31 @@ ShellRoot {
         function open(): void { Ui.open("welcome") }
     }
     IpcHandler {
+        target: "layouts"
+        // this workspace: tiling → scrolling → floating
+        function cycle(): void { Layouts.cycle(1) }
+        function back(): void { Layouts.cycle(-1) }
+        function set(mode: string): void { Layouts.set(Layouts.current, mode) }
+    }
+    IpcHandler {
+        target: "windows"
+        function minimize(): void { Wins.minimize(null) }
+        function restore(): void { Wins.restoreLast() }
+        function maximize(): void { Wins.maximize(null) }
+    }
+    IpcHandler {
+        target: "dictation"
+        // scripts/dictate.sh reports: listening | working | done:<text> | setup | idle
+        function state(s: string): void { Dictation.set(s) }
+        function toggle(): void { Dictation.toggle() }
+    }
+    IpcHandler {
+        target: "agents"
+        function toggle(): void { Ui.toggle("agents") }
+        // the drop-down console (Super + `)
+        function dropdown(): void { Agents.dropdown() }
+    }
+    IpcHandler {
         target: "session"
         function toggle(): void { Ui.toggle("session") }
     }
@@ -130,14 +163,13 @@ ShellRoot {
     }
     IpcHandler {
         target: "theme"
-        // re-make the palette (shell, kitty, Hyprland borders, starship, zsh)
-        function reload(): void { ColorGen.generate() }
-    }
-    IpcHandler {
-        target: "theme"
         // qs -p ~/NullRoot-Shell ipc call theme apply cyber   ·   theme reset   ·   theme list
         function apply(id: string): void { Themes.apply(id) }
         function reset(): void { Themes.reset() }
+        // re-make the palette (shell, kitty, Hyprland borders, starship, zsh)
+        function reload(): void { ColorGen.generate() }
+        // just the intro animation, nothing changes
+        function intro(id: string): void { const t = Themes.find(id); if (t) Themes.applied(t) }
         function list(): string { return Themes.list.map(t => t.id).join(" ") }
         function current(): string { return Themes.active?.id ?? "" }
     }
@@ -150,6 +182,8 @@ ShellRoot {
         function screen(): void { Capture.shot("screen", false) }
         function record(): void { Capture.record("region") }
         function stop(): void { Capture.stop() }
+        // capture.sh calls this after a screenshot: show the preview card
+        function shown(file: string): void { Capture.shown(file) }
     }
     IpcHandler {
         target: "clipboard"
@@ -199,5 +233,9 @@ ShellRoot {
         function toggle(): void { Ui.toggle("notifs") }
         function dnd(): void { Notifs.setDnd(!Notifs.dnd) }
         function clear(): void { Notifs.clearAll() }
+        // one app's notifications, and quieting one app: snooze <app> <minutes | tomorrow>
+        function clearApp(app: string): void { for (const n of Notifs.list.slice()) if ((n.appName || "Other") === app) n.dismiss() }
+        function snooze(app: string, how: string): void { Notifs.snooze(app, how) }
+        function unsnooze(app: string): void { Notifs.unsnooze(app) }
     }
 }

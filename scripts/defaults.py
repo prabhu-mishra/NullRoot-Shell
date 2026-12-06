@@ -353,5 +353,11 @@ if __name__ == "__main__":
         cmd_set(a[1], a[2])
     elif a[0] == "open" and len(a) >= 2:
         cmd_open(a[1], a[2:])
+    elif a[0] == "agents":
+        cur = roles().get("ai") or next((c for c in AGENTS if shutil.which(c)), "")
+        print(json.dumps([{"id": k, "name": v, "installed": bool(shutil.which(k)), "default": k == cur}
+                          for k, v in AGENTS.items()]))
+    elif a[0] == "agent-cmd":
+        print(roles().get("ai") or next((c for c in AGENTS if shutil.which(c)), ""))
     else:
         print(__doc__); sys.exit(1)

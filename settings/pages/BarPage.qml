@@ -131,6 +131,11 @@ Page {
             from: 1; to: 10; stepSize: 1
             format: v => Math.round(v)
         }
+        SwitchRow {
+            key: "wsPerMonitor"; icon: "screenshot_monitor"
+            title: "Each screen shows its own workspaces"
+            sub: "With more than one screen. Super + Ctrl + , / . moves focus between screens; add Shift to take the window along."
+        }
     }
 
     SettingGroup {

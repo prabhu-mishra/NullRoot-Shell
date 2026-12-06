@@ -75,6 +75,20 @@ Singleton {
         pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
+        // a layout per workspace: { "2": "tile" | "scroll" | "float" }
+        wsLayouts: ({}),
+        // titlebar over floating windows
+        floatBar: true,
+        // a short reveal when you pick a theme (wallpaper/ThemeIntro.qml)
+        themeIntro: true,
+        wsPerMonitor: false,
+        // Language & region
+        dateOrder: "dmy", weekStart: 1,
+        worldClocks: [],
+        // touchpad gestures (services/Gestures.qml)
+        gestures: true,
+        // per screen: { "eDP-1": { mode, x, y, transform, mirror } }
+        screens: ({}),
         hypr: ({})
     })
 
@@ -183,6 +197,15 @@ Singleton {
             property int clipMax: 200
             property bool recordAudio: false
             property string captureDir: ""
+            property var wsLayouts: ({})
+            property bool floatBar: true
+            property bool themeIntro: true
+            property bool wsPerMonitor: false
+            property string dateOrder: "dmy"
+            property int weekStart: 1
+            property var worldClocks: []
+            property bool gestures: true
+            property var screens: ({})
             property var hypr: ({})
         }
     }

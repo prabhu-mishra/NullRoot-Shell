@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import "../../config"
 import "../../components"
+import "../../services"
 
 // This month, today on a primary circle. Scroll to page through months.
 Card {
@@ -11,7 +12,7 @@ Card {
     SystemClock { id: clock; precision: SystemClock.Hours }
     readonly property date today: clock.date
     readonly property date shown: new Date(today.getFullYear(), today.getMonth() + offset, 1)
-    readonly property int firstDay: (shown.getDay() + 6) % 7          // Monday first
+    readonly property int firstDay: Fmt.offset(shown)          // Settings → Language & region
     readonly property int days: new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate()
 
     Column {
@@ -35,7 +36,7 @@ Card {
             id: grid
             columns: 7
             Repeater {
-                model: ["M", "T", "W", "T", "F", "S", "S"]
+                model: Fmt.dayLetters
                 StyledText {
                     required property string modelData
                     width: 30; height: 22

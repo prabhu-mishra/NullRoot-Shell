@@ -62,12 +62,15 @@ Singleton {
     // what the colour generator should start from
     function source() {
         const t = active
-        return t && Wallpapers.current === wall(t.id) ? t.seed : Wallpapers.current
+        return t && Wallpapers.current === wall(t.id) ? t.seed : Wallpapers.still
     }
 
     property bool ready: false            // previews drawn
     property string pending: ""
     function ensure() { if (!drawer.running && !ready) drawer.running = true }
+
+    // the intro (wallpaper/ThemeIntro.qml) listens for this
+    signal applied(var theme)
 
     function apply(id) {
         const t = find(id)
@@ -87,6 +90,7 @@ Singleton {
         Config.set("borderStyle", t.border)
         Wallpapers.set(wall(t.id))
         ColorGen.generate()
+        if (Config.o.themeIntro) applied(t)
     }
     function reset() {
         const b = Config.o.themeBackup

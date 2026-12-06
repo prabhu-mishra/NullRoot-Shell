@@ -41,6 +41,7 @@ FloatingWindow {
         { id: "windows",       name: "Windows",        icon: "select_window" },
         { id: "system",        name: "System",         icon: "deployed_code_update" },
         { id: "input",         name: "Keyboard & mouse", icon: "keyboard" },
+        { id: "region",        name: "Language & region", icon: "language" },
         { id: "about",         name: "About",          icon: "info" }
     ]
     readonly property string current: pages.some(p => p.id === Ui.settingsPage) ? Ui.settingsPage : "appearance"
@@ -142,7 +143,7 @@ FloatingWindow {
                 source: "pages/" + {
                     appearance: "AppearancePage", wallpaper: "WallpaperPage", bar: "BarPage",
                     controlcenter: "ControlCenterPage", widgets: "WidgetsPage",
-                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage",
+                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage", region: "RegionPage",
                     input: "InputPage", about: "AboutPage"
                 }[win.current] + ".qml"
                 onLoaded: { item.opacity = 0; item.y = 24; enter.restart() }

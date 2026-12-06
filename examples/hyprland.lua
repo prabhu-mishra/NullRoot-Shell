@@ -28,6 +28,20 @@ hl.bind(mainMod .. " + C",      hl.dsp.exec_cmd(nr .. " ipc call controlcenter t
 hl.bind(mainMod .. " + I",      hl.dsp.exec_cmd(nr .. " ipc call settings toggle"))
 hl.bind(mainMod .. " + K",      hl.dsp.exec_cmd(nr .. " ipc call keybinds toggle"))      -- keyboard shortcuts
 hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(nr .. " ipc call packages toggle"))  -- install / remove apps
+hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd(nr .. " ipc call layouts cycle"))     -- workspace layout: tiling → scrolling → floating
+hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd(nr .. " ipc call layouts back"))        -- workspace layout, the other way
+hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd(nr .. " ipc call windows minimize"))   -- minimize the window
+hl.bind(mainMod .. " + SHIFT + ALT + M", hl.dsp.exec_cmd(nr .. " ipc call windows restore")) -- bring the last minimized back
+hl.bind(mainMod .. " + CTRL + X", hl.dsp.exec_cmd(nr .. " ipc call agents toggle"))      -- coding agents
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dropdown.sh"))  -- drop-down agent console
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dictate.sh start"))                     -- dictation: hold and talk
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dictate.sh stop"), { release = true })  -- … let go to type
+-- more than one screen
+hl.bind(mainMod .. " + CTRL + comma", hl.dsp.focus({ monitor = "-1" }))                 -- focus the previous screen
+hl.bind(mainMod .. " + CTRL + period", hl.dsp.focus({ monitor = "+1" }))                -- focus the next screen
+hl.bind(mainMod .. " + SHIFT + CTRL + comma", hl.dsp.window.move({ monitor = "-1" }))   -- window to the previous screen
+hl.bind(mainMod .. " + SHIFT + CTRL + period", hl.dsp.window.move({ monitor = "+1" }))  -- window to the next screen
+hl.bind(mainMod .. " + ALT + period", hl.dsp.workspace.move({ monitor = "+1" }))        -- this workspace to the next screen
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd(nr .. " ipc call lock lock"))
 hl.bind(mainMod .. " + escape", hl.dsp.exec_cmd(nr .. " ipc call session toggle"))
 -- Default apps (NullRoot Settings → Default apps decides which app each one starts)

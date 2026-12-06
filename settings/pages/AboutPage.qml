@@ -92,6 +92,9 @@ Page {
                 { k: "SUPER + M", v: "Momo" }, { k: "SUPER + SHIFT + N", v: "Notifications" },
                 { k: "SUPER + L", v: "Lock" }, { k: "SUPER + Esc", v: "Session screen" },
                 { k: "SUPER + K", v: "All shortcuts" }, { k: "SUPER + SHIFT + I", v: "Install apps" },
+                { k: "SUPER + SHIFT + L", v: "Workspace layout" }, { k: "SUPER + ALT + M", v: "Minimize" },
+                { k: "SUPER + CTRL + X", v: "Agents" }, { k: "SUPER + `", v: "Drop-down console" },
+                { k: "SUPER + ALT + D (hold)", v: "Dictation" }, { k: "SUPER + CTRL + , / .", v: "Other screen" },
                 { k: "Right-click desktop", v: "Edit widgets" }
             ]
             SettingRow {
