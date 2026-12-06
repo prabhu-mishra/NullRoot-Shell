@@ -52,3 +52,4 @@ singleton LoginScreen 1.0 LoginScreen.qml
 singleton ClaudeWatch 1.0 ClaudeWatch.qml
 singleton Ports 1.0 Ports.qml
 singleton Looks 1.0 Looks.qml
+singleton Market 1.0 Market.qml

@@ -2,230 +2,158 @@
 
 # NullRoot-Shell
 
-A Material 3 Expressive desktop shell for **Hyprland**, built with **Quickshell**.
-Everything takes its colours from your wallpaper and moves with springy, slightly
-bouncy animations.
+**A complete desktop for Hyprland that looks and moves like Material 3 Expressive.**
+Bar, launcher, control centre, notifications, lock screen, desktop widgets and a Settings app,
+all in one, all in the colours of your wallpaper.
 
-## See it move
+<!-- showcase video -->
+<p align="center"><a href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2"><img src="assets/showcase.webp" alt="NullRoot-Shell in action" width="85%"></a></p>
+<p align="center"><a href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2"><b>▶ Watch the full tour (2:51)</b></a></p>
 
-<p align="center"><a href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2"><img src="assets/showcase.jpg" alt="NullRoot-Shell showcase video (2:51)" width="85%"></a></p>
+## Why NullRoot
 
-A tour at 2x speed: widgets, Settings, themes, the control centre, the lock screen and more. The video is attached to the [v1.18.2 release](https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2), so it doesn't add to the size of the repo.
+- **Your wallpaper sets the colours.** Change it and the shell, terminal, window borders and your apps (GTK, Qt, Firefox, VS Code, Discord, Spotify) follow.
+- **Set up from one Settings app.** No config files to edit: bar, widgets, gaps, blur, keyboard, screens, default apps, accounts. Changes show right away.
+- **Starts small.** Extra themes, wallpapers, plugins and widgets come from the [Marketplace](#make-it-yours) when you want them.
+- **Things you'd normally install separately:** notifications, lock screen, login screen, screenshots, clipboard, wallpaper picker, app store, phone sync, screensaver.
+- **Momo**, a small companion who reminds you of things, runs timers and answers in Hinglish or English. She stays out of the way until you need her.
 
-## Features
+## Install
 
-| | |
-|---|---|
-| **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button (the NullRoot logo, it wiggles when you point at it), cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
-| **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen). Or pick a ready-made theme instead (Settings → Appearance → Colours → *Colours from*): Nord, Gruvbox, Nightfox / Dayfox, Tokyo Night, Catppuccin (Mocha / Latte), Dracula, Rosé Pine, Everforest, Kanagawa, each in dark and light where it has one, with its own accent colours to lead with; the shell, terminal, borders and apps all follow. |
-| **App colours** | Your other apps follow too: GTK 3/4 (libadwaita), Qt/KDE (Dolphin, KDE Connect via a KDE colour scheme + qt6ct), Firefox (rounded Material tabs and toolbar), Discord (Vesktop/Vencord), VS Code and Spotify (spicetify). Each group has its own switch in Settings → Appearance → App colours |
-| **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
-| **Wallpaper check** | Settings → *Wallpaper* → **Check wallpapers** (or `ipc call wallpaper check`, or `scripts/wallcheck.py`) finds pictures that are broken (empty, not a picture, won't open), damaged (cut off, corrupt), carry junk after the picture, or have the wrong extension. Shows what it found first; **Fix them** puts broken ones in the Trash, trims the junk (the original goes to the Trash) and renames mislabelled ones. Your current wallpaper is never touched, and nothing is deleted for good. |
-| **Icons & cursor** | Settings → *Icons & cursor*: every installed icon theme and cursor theme with a preview (cursor pictures are read straight from the theme's Xcursor files), pick one and it's used everywhere: GTK and Qt apps, Dolphin, X apps, Hyprland and NullRoot itself (the cursor changes right away and comes back after each login; the launcher, tray and notifications show new icons after *Restart NullRoot*). Pointer size 24–48. *Get more themes* installs Papirus, Dracula, Tela Circle Dracula, Bibata, Catppuccin, Capitaine and more in a terminal; they show up by themselves when done. |
-| **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |
-| **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |
-| **Desktop widgets** | 25 kinds, most with several looks. Right-click the desktop → *Add widgets*: a gallery slides in from the left with categories and a live preview of every look; click one, or hold it and drag it onto the desktop. *Edit widgets* to move, resize (−/+), set options (⚙), restyle (🎨) or remove. Clock (digital, stacked, analog with numbers / dots / lines, seconds and a date bubble or turning badge, shape, world, pixel, quote), calendar (month, week + agenda, today), now playing (card, disc, pill), system (rings, bars, graph), day progress (bars, rings, year dots), battery (ring, bar with your phone), sticky notes, weather (now, hourly curve, week), sun arc, timer / Pomodoro, to-do (Momo's tasks), network speed graph, temperatures with power profile, photo frame (card, polaroid, shape), your colours, synced lyrics (lrclib.net), audio visualiser (bars, mirror, wave, ring, dots, aurora; needs cava), GitHub contributions, fetch card, Steam games, phone (KDE Connect), quick toggles, your own text (font, colour, alignment), stickers (pictures and GIFs, drop a file on it), a user card with a greeting |
-| **Terminal** | Starship prompt made of Material 3 pills, zsh (autosuggestions, syntax highlighting, completion menu) and bash, fzf, eza, bat, zoxide, and a kitty look, all in your wallpaper colours. Set up with `terminal/setup.sh` |
-| **Default apps** | Pick your browser, terminal, code editor, AI agent, file manager, video/music player, image and PDF viewer, archive and email app; one-click installs for missing ones. Super+W/E/B/N/G start them (`scripts/nr-open`). With Dolphin as your file manager, *Set up Dolphin* there (or `scripts/dolphin-setup.sh`) turns on tabs that come back, previews for pictures, videos and PDFs, one tidy view for every folder, and right-click actions: open a terminal or your code editor here, set as wallpaper, copy the path. |
-| **Plugins** | Your own plugin system: add parts to the bar, desktop, control centre and launcher, or run things in the background. Nothing is preinstalled; manage them in Settings → Plugins |
-| **NullRoot Settings** | A settings app for the whole desktop: light/dark, colour style, font, rounding, animations, wallpaper, bar modules and clock, control centre, widgets, notifications, and live Hyprland options (gaps, borders, blur, shadows, layout, keyboard layouts, mouse, touchpad) |
-| **Notifications** | Built-in notification daemon: popups with images and action buttons, history, do-not-disturb |
-| **OSD** | Volume / brightness popup |
-| **Lock screen** | Blurred wallpaper, two-tone clock, now playing, PAM password check. Widgets anywhere on it (Settings → *Lock screen*): calendar, day progress, weather, sun, battery, phone, timer, to-do, system, temperatures, network, lyrics, visualiser and more; only to look at, nothing private. *Edit layout* opens it without locking to drag them anywhere, resize them, change their look, add or remove them (`qs -p ~/NullRoot-Shell ipc call lock edit`; `lock preview` just shows it). |
-| **Login screen (SDDM)** | Settings → *Lock screen* → *Login screen*: a NullRoot theme for SDDM that looks like the lock screen (blurred wallpaper, two-tone clock, the shape-per-character password pill, session picker, sleep / restart / power off). It follows your wallpaper, colours, font and clock by itself; choose the background, blur, darkness, stacked or one-line clock, seconds, greeting and power buttons. *Try it* shows it in a window without logging out. Installing needs `sudo` once (the page opens a terminal with the line); `sddm-install.sh remove` puts SDDM's own theme back. |
-| **Momo, your companion** | Peeks from a screen corner and comes out on `SUPER + M` or a click. Talk to her in Hinglish or English: reminders ("5 baje mummy ko call yaad dilana"), timers and Pomodoro, tasks, a journal, volume/brightness, night light, themes, screenshots, apps, weather, system status, music, maths. She speaks up only when it helps: task due, timer done, low battery, PC hot, time for a break. Hides in fullscreen. Optional AI (any OpenAI-compatible API, Ollama, or Anthropic) for free chat; Settings → Companion |
-| **Phones (KDE Connect)** | Your phone and tablet in Control centre → Phones: battery (also in the bar), ring to find it, send files or the clipboard, browse its storage, SMS. Phone notifications, clipboard and media sync on their own. Screenshots get a *Phone* button. Momo knows too: "phone kahan hai". Set up: install the KDE Connect app on the device, same Wi-Fi, tap it to pair |
-| **Android (ADB)** | Control centre → *Android* (`qs -p ~/NullRoot-Shell ipc call controlcenter page android`): phones on USB or Wi-Fi and emulators, with Android version and battery. Mirror or record the screen (scrcpy), install APKs (pick them, or drop them on a phone), screenshot (saved and copied), logcat (warnings and errors) and a shell in your terminal, USB → Wi-Fi in one tap, wireless pairing with a QR code (scan it from Wireless debugging; needs `qrencode`) or a pairing code, start your emulators. A notification when a phone connects. Needs `android-tools` (and `scrcpy`); the page installs them. |
-| **Ports** | Control centre → *Ports* (`ipc call controlcenter page ports`): your dev servers with their project, command, port and how long they've run, and whether they're open to your network. Open it, open it on your phone (a QR for the LAN address), copy the link, open the project in your editor, stop it (tap again to force). *Free it* stops whatever of yours holds a port ("port 3000 is in use"). Other apps that listen are listed below. Only your own processes, no sudo. |
-| **Claude in the notch** | With the notch or island bar: when Claude Code asks for permission, the notch opens on your screen with what it wants to run, edit or open, and you answer there: **Allow**, **Always** (the rule Claude offers, like `Bash(npm run build:*)`), **Deny**, **Deny & stop**, or **In terminal**. Nothing is allowed without you; an unanswered request goes back to the terminal after the time you set. While Claude works, a little **Bit** (NullRoot's own pixel creature) hops next to the time; when it's done the notch says so for a moment. Open the notch → **Claude** tab: Bit's playground (it wanders, hops, says hi when you poke it, naps when nothing happens) and every session with what it's doing; click one to go to its terminal. Set up once in Settings → *Accounts* → *Claude Code in the notch* (copy the hook lines into your Claude settings). `ipc call claude tab` opens the tab, `ipc call claude answer allow` answers. With a normal bar, Claude asks in the terminal and you get a notification. |
-| **Accounts** | Settings → *Accounts*, log in once and it stays after every restart. **Google Drive**, as many accounts as you like (rclone): each at `~/Drives/<name>` and in Dolphin, space used, connect / disconnect, back up folders to it every 30 minutes, optionally off while locked. **Claude Code** profiles: another account with its own login and history, in the launcher as *Claude (name)*. **GitHub**: switch account in one tap, add or log out. **Git**: the name and email you commit as, and a different one for a folder like `~/work`. |
-| **Session screen** | Lock, sleep, log out, restart, shut down on M3 Expressive shaped buttons |
-| **Keyboard shortcuts** | `SUPER + K` shows every bind from your `hyprland.lua`, grouped and searchable (`scripts/keybinds.py` names them from your comments or what they run) |
-| **Install / remove apps** | `SUPER + SHIFT + I`: search the Arch repos and the AUR, or browse what you installed; Install / Remove runs pacman or yay in a terminal |
-| **Web apps** | Any website as its own app window with its own icon in the launcher (Brave, Chromium, Chrome, Vivaldi, Edge `--app` windows); quick-add WhatsApp, ChatGPT, YouTube… Settings → Web apps |
-| **System** | Settings → System: NullRoot updates itself from git (runs `scripts/migrations/` and restarts safely), system updates, btrfs snapshots with snapper + snap-pac that boot from Limine, one-click developer tools (Node, Rust, Go, Python + uv, Docker, PostgreSQL…), fingerprint for sudo |
-| **Themes from a URL** | Paste a git URL in Settings → Appearance; NullRoot themes (`theme.json`) and themes made for other Hyprland setups (colour files + `backgrounds/`) both work |
-| **Screensaver** | After a few idle minutes: expressive shapes drifting in your colours and a wandering clock |
-| **Workspace layouts** | Each workspace tiles, scrolls (columns) or floats: `SUPER + SHIFT + L` cycles, the bar shows which. Floating windows get a small titlebar (minimize, maximize, tile, close); minimized windows wait in a bar chip |
-| **Notifications, smarter** | Popups from one app stack (hover to fan out), snooze one app for 30 min / 1 h / 4 h / until tomorrow, buttons that fit the message (open the link, copy the code or number), inline reply where the app allows it, and the last 24 hours kept after you clear them |
-| **Screenshot card** | After a screenshot: a preview in the corner with Edit, Copy, Folder, Phone and Delete for 10 seconds |
-| **Touchpad gestures** | 3 fingers: ← → workspaces, ↑ overview, ↓ control centre. 4 fingers: ← → take the window along, ↑ launcher, ↓ fullscreen |
-| **Screens** | Settings → Display: drag your screens into place, resolution and refresh rate, rotation, mirror. Each screen can show its own workspaces in the bar |
-| **Agents** | `SUPER + CTRL + X`: Claude Code, Codex, Gemini CLI and other coding agents in one list; star your default, open one, or install more. `` SUPER + ` `` drops down a console with your agent that keeps running when hidden |
-| **Dictation** | Hold `SUPER + ALT + D`, talk, let go: the words are typed where you are. whisper.cpp, on your computer only (Hindi and English); set up in Settings → Keyboard & mouse |
-| **Live wallpapers** | Put a video (mp4, webm, mkv, mov) in `~/Pictures/Wallpapers`: it loops, muted, and pauses while something is fullscreen. Colours come from a frame of it. Picking a theme plays a short intro |
-| **Language & region** | Date order, week start, 24 h clock, °C/°F, your time zone, clocks for other cities in the clock popup, and the language your apps use |
-| **Hardware check** | Settings → System: CPU microcode, GPU drivers, memory and swap, drive space and health, battery wear, temperature, Wi-Fi, Bluetooth, sound, firmware, each with a Fix button when there is one |
-| **Developer mode** | One switch (Control centre → Developer, Settings → System → Mode, or `qs -p ~/NullRoot-Shell ipc call mode toggle`) for when you work: animations off in the shell and Hyprland, no blur, shadows or dimming, a plain window border, desktop widgets and their background polling off, a live wallpaper stops. Your IDE, emulator and browser get the GPU and CPU, and the laptop runs cooler. A `<>` in the bar shows it's on; *Normal* puts every setting back the way you had it. |
-| **Notch & Island** | Two more bar types in Settings → Bar → Style (next to Islands and Strip), with no bar at all. *Notch*: a black notch hangs from the top edge; *Island*: a floating pill in your colours. Resting it shows the time, a dot for unread notifications and the battery; while music plays the cover and a live cava visualiser. Click it (or `qs -p ~/NullRoot-Shell ipc call bar open`) and it opens into the whole bar: workspaces, battery, notifications, the player with controls, tray, Wi-Fi / sound and power. Dynamic-island pop-ups grow out of the notch; it hides for fullscreen apps. |
-| **Welcome** | A short tour on first start (look, keys, extras); again with `qs -p ~/NullRoot-Shell ipc call welcome open` |
-
-## Install (Arch Linux)
+You need **Arch Linux** (or an Arch-based distro) and **Hyprland 0.57 or newer** with a Lua config (`hyprland.lua`).
 
 ```sh
 git clone https://github.com/prabhu-mishra/NullRoot-Shell ~/NullRoot-Shell
-~/NullRoot-Shell/install.sh            # quickshell, fonts, matugen, brightnessctl… + Settings launcher entry
-qs -p ~/NullRoot-Shell                 # run it (hot-reloads when you edit files)
+~/NullRoot-Shell/install.sh
 ```
 
-Then add the lines from [`system/hyprland/hyprland.lua`](system/hyprland/hyprland.lua) to your Hyprland config.
+The installer gets everything NullRoot needs (Quickshell, fonts, colour tools) and adds NullRoot Settings to your apps. Then:
 
-NullRoot-Shell is the notification daemon, so stop any other one first
-(e.g. `systemctl --user mask --now dunst`).
+1. **Add NullRoot to Hyprland.** Copy the lines from [`system/hyprland/hyprland.lua`](system/hyprland/hyprland.lua) into your `~/.config/hypr/hyprland.lua`. They start the shell and add the keyboard shortcuts.
+2. **Turn off your old notification app,** because NullRoot shows notifications itself. For dunst: `systemctl --user mask --now dunst` (mako: `pkill mako`, and remove it from your autostart).
+3. **Log out and back in.** A short welcome tour opens the first time.
 
-Wallpapers go in `~/Pictures/Wallpapers` (new files show up instantly).
-
-## Terminal
+**Optional:** a nicer terminal (zsh with a coloured prompt, autosuggestions, a fastfetch greeting):
 
 ```sh
-~/NullRoot-Shell/terminal/setup.sh     # zsh, starship, plugins, Nerd Font; offers to make zsh your shell
+~/NullRoot-Shell/terminal/setup.sh
 ```
 
-Ideas borrowed (as fresh code) from Caelestia and illogical-impulse, made for zsh and bash
-instead of fish: git abbreviations that expand on space (`gs` → `git status`), a transient
-prompt that shrinks old prompts to `❯`, a fastfetch greeting, and wallpaper colours sent to
-any terminal (foot, alacritty…), not just kitty. Choose the prompt style (Pills / Minimal /
-your own) and toggles in **NullRoot Settings → Terminal**.
+## Your first five minutes
 
-It adds one line to `~/.zshrc`, `~/.bashrc` and kitty's config, so your own settings stay
-yours. The prompt lives in `terminal/starship.toml`; its colours are filled in from the
-wallpaper into `~/.config/starship.toml` (an existing starship config of your own is left alone).
+| Do this | Keys |
+|---|---|
+| Open an app: start typing its name | `SUPER + A` |
+| Pick a wallpaper; the colours change with it | `SUPER + SHIFT + W` |
+| Open Settings: try **Appearance → Themes** | `SUPER + I` |
+| Add widgets: right-click the desktop → **Add widgets** | right-click |
+| Wi-Fi, Bluetooth, volume, dark mode | `SUPER + C` |
+| See every shortcut | `SUPER + K` |
+| Say hi to Momo | `SUPER + M` |
 
-## Plugins
+Put your own wallpapers in `~/Pictures/Wallpapers`. Pictures and videos (live wallpapers) both work, and new files show up right away.
 
-A plugin is a folder in `~/.config/nullroot/plugins/` with a `plugin.json` and one QML
-file per part (`bar`, `desktop`, `controlCenter`, `launcher`, `daemon`, `settings`).
-Plugins can use NullRoot's theme and components (`import qs.config`, `import qs.components`).
+## What's inside
 
-```sh
-~/NullRoot-Shell/scripts/plugin.py new "Pomodoro" bar cc settings   # working starter
-~/NullRoot-Shell/scripts/plugin.py install https://github.com/you/plugin
-qs -p ~/NullRoot-Shell ipc call plugins enable pomodoro
-```
+**Look**
+- Four bar styles: floating islands, a full strip, a notch, or a floating island pill. The notch opens into the whole bar and grows to show volume, music and charging.
+- Ready-made themes, plus Nord, Gruvbox, Catppuccin, Dracula, Tokyo Night and more as colour sets.
+- Icon and cursor themes with previews, light and dark, fonts, corner rounding and animation speed.
 
-Or do it all from **NullRoot Settings → Plugins**. The full guide is in
-[`plugins/template/README.md`](plugins/template/README.md).
+**Desktop**
+- 25 desktop widgets in many looks: clocks, calendar, weather, music, system, to-do, timer, photo frame, lyrics, visualiser and more. Drag them from a gallery onto the desktop.
+- Widgets on the lock screen too, and a matching login screen.
+- Notifications that stack per app, snooze, show "copy code" and "open link" buttons, and let you reply where the app allows it.
 
-## Keybinds
+**Every day**
+- A launcher that also does maths, clipboard history (`SUPER + V`), and an app store for the Arch repos and the AUR.
+- Screenshots and screen recording, with a quick card to edit, copy or send to your phone.
+- Weather that finds your city by itself, world clocks, night light and a screensaver.
+- Your phone through KDE Connect (battery, find it, send files, notifications), and Android phones over ADB.
+- Workspaces that tile, scroll or float. Floating windows get a small titlebar.
+
+**For developers**
+- Developer mode turns off animations and blur in one click, so your IDE and emulator get the speed.
+- See your dev servers and their ports, open them on your phone with a QR code, and free a busy port.
+- Claude Code permission requests appear in the notch, where you can allow or deny them without switching to the terminal.
+- A drop-down agent console, and one list for Claude Code, Codex, Gemini CLI and others.
+
+Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md).
+
+## Make it yours
+
+- **Settings** (`SUPER + I`): everything is here, grouped as *Look & feel*, *Desktop*, *Devices*, *Apps* and *System*.
+- **Marketplace** (Settings → Marketplace): install extra themes, wallpapers, plugins and widgets in one click, and remove them the same way. They come from [NullRoot-Marketplace](https://github.com/prabhu-mishra/NullRoot-Marketplace), where you can share your own too. Plugins and widgets run code, so install only ones you trust; NullRoot asks once more before installing one.
+- **Themes from anywhere:** paste a theme's git link in Settings → Appearance.
+
+## Keyboard shortcuts
 
 | Keys | Action |
 |---|---|
-| `SUPER + A` (or `R`) | Launcher |
+| `SUPER + A` | Launcher |
 | `SUPER + W` | Terminal |
 | `SUPER + Q` | Close window |
-| `SUPER + F` | Full screen ↔ normal |
+| `SUPER + F` | Full screen on / off |
 | `SUPER + C` | Control centre |
-| `SUPER + SHIFT + W` | Wallpaper dock |
-| `SUPER + I` | NullRoot Settings |
+| `SUPER + I` | Settings |
+| `SUPER + SHIFT + W` | Wallpapers |
 | `SUPER + K` | Every shortcut, searchable |
-| `SUPER + SHIFT + I` | Install / remove apps |
-| `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
-| `SUPER + SHIFT + N` | Notification panel |
-| `SUPER + SHIFT + L` / `SUPER + ALT + L` | Workspace layout: tiling → scrolling → floating (and back) |
-| `SUPER + ALT + M` | Minimize (`SUPER + SHIFT + ALT + M` brings it back) |
-| `SUPER + CTRL + X` | Agents |
-| `` SUPER + ` `` | Drop-down agent console |
-| `SUPER + ALT + D` (hold) | Dictation |
-| `SUPER + CTRL + ,` / `.` | Focus the previous / next screen (add `SHIFT` to take the window) |
+| `SUPER + SHIFT + I` | Install or remove apps |
+| `SUPER + M` | Momo |
+| `SUPER + SHIFT + N` | Notifications |
+| `SUPER + V` | Clipboard history |
+| `SUPER + SHIFT + L` | Workspace layout: tile, scroll, float |
 | `SUPER + L` | Lock |
-| `SUPER + Esc` | Session screen |
-| Brightness keys | Brightness (with OSD) |
+| `SUPER + Esc` | Power menu |
+| `SUPER + ALT + D` (hold) | Dictation: talk, and the words are typed |
 
-Inside panels: arrows / `h` `l` to move, `Enter` to confirm, `Esc` to close.
-Wallpaper dock: `R` random. Session screen: `L` `S` `E` `R` `P` shortcuts.
+In panels: arrow keys to move, `Enter` to pick, `Esc` to close.
 
-Everything is also scriptable:
+## Updating
 
-```sh
-qs -p ~/NullRoot-Shell ipc show                          # list all targets
-qs -p ~/NullRoot-Shell ipc call wallpaper set ~/pic.jpg
-qs -p ~/NullRoot-Shell ipc call notifications dnd
-qs -p ~/NullRoot-Shell ipc call bar style strip          # or: islands
-qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a page
-qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
-qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
-qs -p ~/NullRoot-Shell ipc call widgets gallery time     # the add-widgets gallery on a category
-qs -p ~/NullRoot-Shell ipc call mode toggle              # Normal <-> Developer mode
-qs -p ~/NullRoot-Shell ipc call bar style notch          # bar type: islands, strip, notch, island
-qs -p ~/NullRoot-Shell ipc call bar open                 # open the notch / island
-qs -p ~/NullRoot-Shell ipc call shell reload             # reload the shell (Super + Ctrl + R)
-qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"   # talk to Momo
-qs -p ~/NullRoot-Shell ipc call notifications snooze Discord 60   # quiet one app (minutes or "tomorrow")
-qs -p ~/NullRoot-Shell ipc call layouts set scroll       # the focused workspace scrolls (tile, scroll, float)
-```
-
-## Settings
-
-Everything in **NullRoot Settings** applies instantly and is saved in
-`~/.local/state/quickshell/by-shell/<id>/config.json` (widgets in `widgets.json`).
-
-The pages are grouped the way you'd look for them:
-
-| Section | Pages |
-|---|---|
-| **Look & feel** | Appearance, Wallpaper, Icons & cursor, Lock screen (and the login screen) |
-| **Desktop** | Bar, Control centre, Widgets, Notifications, Windows, Companion |
-| **Devices** | Display, Keyboard & mouse, Power & battery |
-| **Apps** | Default apps, Web apps, Terminal, Accounts, Plugins |
-| **System** | Language & region (with the weather place), System, About |
-
-Each setting lives in one place only.
-
-The *Windows* and *Keyboard & mouse* pages change Hyprland live through `hyprctl eval`.
-Your `hyprland.lua` is never edited: the shell re-applies only the options you changed
-each time it starts and after every `hyprctl reload`. *Forget changes* goes back to your
-config file.
-
-## Layout
-
-```
-shell.qml              entry point: loads every module, and the IPC targets (qs ipc call …)
-VERSION  install.sh
-
-config/                Config.qml (every preference Settings edits), Theme.qml (M3 colours, shape, motion)
-components/            shared M3 pieces: Chip, IconButton, M3Switch, sliders, gauges, shapes,
-                       NullLogo (the animated logo), ClaudePet (Bit)
-services/              singletons that hold state and talk to the system: Ui, Wallpapers, Net,
-                       Notifs, SysStats, LockState, Widgets, Momo, ClaudeWatch, Ports, …
-
-modules/               everything you see, one folder each
-  bar/                 the bar and its islands (modules/)
-  island/              the notch and the dynamic island, Claude in the notch
-  controlcenter/       quick toggles and its pages (Wi-Fi, Bluetooth, Android, Ports, …)
-  launcher/ overview/ clipboard/ keybinds/ packages/ agents/
-  notifications/ osd/ capture/ dictation/
-  lock/ session/ screensaver/ welcome/
-  wallpaper/           wallpaper dock and the theme intro
-  widgets/             desktop widgets: Desktop.qml, Gallery.qml, faces/
-  windows/             floating window bar
-  companion/           Momo: the character, panel, dialogue, assets/
-  settings/            the Settings window, pages/ and parts/
-
-scripts/               helpers the shell runs (theme.py, nr-open, ports.py, claude_hook.py, …)
-terminal/              prompt, bashrc / zshrc, kitty look, fastfetch greeting, setup.sh
-plugins/template/      starter files for "New plugin" + the plugin guide
-assets/                logo (svg, png, one-colour) and the README banner
-
-system/                things that live outside the shell
-  hyprland/            the lines to add to your hyprland.lua
-  sddm/                the SDDM login theme (installed by scripts/sddm-install.sh)
-  pam/                 password.conf for the lock screen (pam_unix only)
-  applications/        nullroot-settings.desktop
-```
-
-`scripts/` and `terminal/` keep their paths on purpose: your `hyprland.lua`, `~/.bashrc`, kitty and
-Claude settings point at them.
-
-## If the lock screen ever crashes
-
-Hyprland shows a red "lockdead" screen. Switch to a TTY (`Ctrl+Alt+F3`), log in and run:
+Settings → System → **NullRoot updates** checks and updates in one click, and restarts the shell safely. Or from a terminal:
 
 ```sh
-hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -p ~/NullRoot-Shell")'
+~/NullRoot-Shell/scripts/selfupdate.sh apply
 ```
 
-Switch back (`Ctrl+Alt+F1`/`F2`); with `allow_session_lock_restore` set, the shell takes the
-lock over again and you can unlock normally.
+## What goes online
+
+NullRoot works offline. These connect only when you use them:
+
+- **Weather:** your city's coordinates go to [Open-Meteo](https://open-meteo.com). To find your city by itself, your internet address goes to ipwho.is (or geojs.io). Turn that off in Settings → Language & region and type a city instead.
+- **Marketplace, updates:** GitHub.
+- **Lyrics widget:** lrclib.net.
+- **Momo's AI chat:** only if you add an AI provider in Settings → Companion. It's off by default.
+
+Nothing else is sent anywhere, and there is no tracking.
+
+## If something goes wrong
+
+- **Restart the shell:** `SUPER + CTRL + R`, or run `qs -p ~/NullRoot-Shell` in a terminal to see its messages.
+- **No NullRoot notifications (or they look different):** another notification app is still running. See step 2 of Install.
+- **New icon theme only half applied:** press *Restart NullRoot* on the Icons & cursor page.
+- **Weather shows the wrong city:** you're probably on a VPN. Pick your city in Settings → Language & region.
+- **The lock screen crashed (red screen):** press `Ctrl + Alt + F3`, log in, and run:
+
+  ```sh
+  hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -p ~/NullRoot-Shell")'
+  ```
+
+  Then go back with `Ctrl + Alt + F1` (or `F2`) and unlock as usual.
+
+Still stuck? [Open an issue](https://github.com/prabhu-mishra/NullRoot-Shell/issues) with what you did and what you saw.
+
+## Uninstall
+
+1. Remove the NullRoot lines from `~/.config/hypr/hyprland.lua` and log out.
+2. If you ran the terminal setup, remove the one NullRoot line from `~/.zshrc`, `~/.bashrc` and `~/.config/kitty/kitty.conf`.
+3. Delete `~/NullRoot-Shell`, `~/.config/nullroot` and `~/.local/state/quickshell`.
+4. Bring your old notification app back (for example `systemctl --user unmask dunst`).
+
+## For developers
+
+Scripting NullRoot from the terminal, writing plugins, and how the code is laid out: [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
 ## Credits
 
@@ -233,20 +161,11 @@ Written from scratch. Design ideas were inspired by
 [Lucid](https://github.com/Sn3akyy1/lucid) and
 [hyprquickpaper](https://github.com/ujjalsigdel/hyprquickpaper); no code from either project is used.
 Built on [Quickshell](https://quickshell.org), [Material Symbols](https://fonts.google.com/icons)
-(Apache 2.0, installed via pacman) and [matugen](https://github.com/InioX/matugen).
-Follows Google's Material 3 design guidelines.
+and [matugen](https://github.com/InioX/matugen), following Google's Material 3 guidelines.
+Momo (art, sounds, dialogue) comes from [Momo](https://github.com/Monkey-D-Drag0n/Momo) by the same author, relicensed here under MIT.
 
-Momo (art, sounds, dialogue and the companion idea) comes from
-[Momo](https://github.com/Monkey-D-Drag0n/Momo) by the same author, relicensed here under MIT.
+The logo is the root prompt **`#`** with a cursor `_` waiting for you: a shell that's yours.
 
 ## License
 
 MIT, see [LICENSE](LICENSE).
-
-## Logo
-
-<img src="assets/logo.svg" alt="NullRoot-Shell logo" width="96" align="left">
-
-The NullRoot-Shell logo is the root prompt **`#`** with a cursor `_` waiting for you: a shell that's yours. It lives in `assets/`: `logo.svg`, `logo.png` (512 px), `logo-mono.svg` (one colour, `currentColor`) and `banner.png`. In the shell it's drawn live (`components/NullLogo.qml`) in your theme's colours: it builds itself stroke by stroke when Settings or the launcher opens, the cursor blinks, and it wiggles under the pointer. Click it in Settings → About to watch it again.
-<br clear="left">
-

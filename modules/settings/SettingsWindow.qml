@@ -41,6 +41,7 @@ FloatingWindow {
         { id: "display",       name: "Display",           icon: "monitor",              section: "Devices" },
         { id: "input",         name: "Keyboard & mouse",  icon: "keyboard",             section: "Devices" },
         { id: "battery",       name: "Power & battery",   icon: "battery_full",         section: "Devices" },
+        { id: "market",        name: "Marketplace",       icon: "storefront",           section: "Apps" },
         { id: "defaultapps",   name: "Default apps",      icon: "apps",                 section: "Apps" },
         { id: "webapps",       name: "Web apps",          icon: "captive_portal",       section: "Apps" },
         { id: "terminal",      name: "Terminal",          icon: "terminal",             section: "Apps" },
@@ -195,7 +196,7 @@ FloatingWindow {
                 source: "pages/" + {
                     appearance: "AppearancePage", wallpaper: "WallpaperPage", looks: "LooksPage", bar: "BarPage",
                     controlcenter: "ControlCenterPage", widgets: "WidgetsPage",
-                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", lock: "LockPage", accounts: "AccountsPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage", region: "RegionPage",
+                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", lock: "LockPage", accounts: "AccountsPage", market: "MarketPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage", region: "RegionPage",
                     input: "InputPage", about: "AboutPage"
                 }[win.current] + ".qml"
                 onLoaded: { item.opacity = 0; item.y = 24; enter.restart() }
