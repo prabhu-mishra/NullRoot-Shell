@@ -76,6 +76,8 @@ ShellRoot {
         function toggle(): void { Ui.toggle("wallpaper") }
         function random(): void { Wallpapers.random() }
         function set(path: string): void { Wallpapers.set(path) }
+        // look for broken pictures (Settings → Wallpaper shows what it found)
+        function check(): void { Ui.wallCheck = true; Ui.openSettings("wallpaper") }
     }
     IpcHandler {
         target: "controlcenter"
