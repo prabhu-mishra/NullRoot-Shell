@@ -19,21 +19,19 @@ Column {
     Timer { interval: 1000; running: root.visible; repeat: true; triggeredOnStart: true; onTriggered: root.now = Date.now() }
 
     // ── Bit's playground ──
-    // nothing from Claude for a while: it falls asleep
-    property real lastStir: Date.now()
-    Connections { target: ClaudeWatch; function onSessionsChanged() { root.lastStir = Date.now() } }
-    readonly property bool sleepy: ClaudeWatch.mood === "idle" && now - lastStir > 180000
+    // (it dozes off after a quiet minute: ClaudeWatch.quiet)
     property string poked: ""                   // a mood for a moment after you click it
-    readonly property string mood: poked || (sleepy ? "sleeping" : ClaudeWatch.mood)
+    readonly property string mood: poked || ClaudeWatch.mood
     readonly property string line: {
         if (bubble.text !== "") return bubble.text
         const s = ClaudeWatch.sessions
         const work = s.filter(x => x.state === "working")
         if (ClaudeWatch.asks.length) return "Claude is asking you something"
-        if (work.length === 1) return "Working on " + work[0].project + " · " + ClaudeWatch.since(work[0].since, now)
+        if (root.mood === "error") return "Oops, that didn't work"
+        if (work.length === 1) return ClaudeWatch.doing(work[0]) + " · " + work[0].project + " · " + ClaudeWatch.since(work[0].since, now)
         if (work.length > 1) return work.length + " Claudes working"
         if (s.some(x => x.state === "done")) return "Done! Your turn"
-        if (sleepy && !s.length) return "zzz"
+        if (root.mood === "sleeping" && !s.length) return "zzz"
         if (s.length && s.every(x => x.fromProcess)) return s.length === 1 ? "Claude is open in " + s[0].project : s.length + " Claudes open"
         return s.length ? "Waiting for you" : "No Claude running"
     }
@@ -69,6 +67,7 @@ Column {
         ClaudePet {
             id: bit
             mood: root.mood
+            tool: ClaudeWatch.tool
             px: 3.4
             y: yard.height - 18 - height + 2
             x: (yard.width - width) / 2
@@ -84,7 +83,7 @@ Column {
                     bubble.text = hi[Math.floor(Math.random() * hi.length)]
                     bubble.restart()
                     root.poked = "happy"; unpoke.restart()
-                    root.lastStir = Date.now()
+                    ClaudeWatch.stir()
                 }
             }
         }
@@ -104,7 +103,7 @@ Column {
         // busy or asking: back to the middle
         Connections {
             target: root
-            function onMoodChanged() { if (root.mood === "working" || root.mood === "asking" || root.mood === "sleeping") { walk.duration = 700; bit.x = (yard.width - bit.width) / 2 } }
+            function onMoodChanged() { if (!["idle", "happy"].includes(root.mood)) { walk.duration = 700; bit.x = (yard.width - bit.width) / 2 } }
         }
     }
 
@@ -130,7 +129,7 @@ Column {
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    StyledText { text: row.s.project + "  ·  " + ClaudeWatch.words(row.s.state); color: root.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
+                    StyledText { text: row.s.project + "  ·  " + ClaudeWatch.doing(row.s); color: root.ink; font.pixelSize: 13; font.weight: Font.DemiBold }
                     StyledText {
                         width: root.width - 60; elide: Text.ElideRight
                         text: ClaudeWatch.since(row.s.since, root.now) + (row.s.prompt ? "  ·  " + row.s.prompt.split("\n")[0] : "")
@@ -144,7 +143,7 @@ Column {
     }
     // running, but the hook isn't set up: say what it would add
     Rectangle {
-        visible: ClaudeWatch.sessions.some(x => x.fromProcess) && !ClaudeWatch.asksHooked
+        visible: ClaudeWatch.sessions.some(x => x.fromProcess) && !ClaudeWatch.upToDate
         width: root.width; height: hint.implicitHeight + 16; radius: 14
         color: Theme.withAlpha(Theme.primary, 0.12)
         StyledText {
@@ -160,6 +159,6 @@ Column {
         visible: ClaudeWatch.sessions.length === 0
         spacing: 8
         Chip { size: 32; icon: "terminal"; text: "Open Claude"; filled: true; onClicked: { Ui.close(); Accounts.openClaude("main") } }
-        Chip { size: 32; icon: "settings"; text: ClaudeWatch.asksHooked ? "Settings" : "Set it up"; onClicked: Ui.openSettings("accounts") }
+        Chip { size: 32; icon: "settings"; text: ClaudeWatch.upToDate ? "Settings" : "Set it up"; onClicked: Ui.openSettings("accounts") }
     }
 }

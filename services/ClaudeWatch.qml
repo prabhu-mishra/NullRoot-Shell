@@ -19,13 +19,17 @@ Singleton {
         const h = [{ hooks: [{ type: "command", command: hook }] }]
         return JSON.stringify({ hooks: {
             SessionStart: h, UserPromptSubmit: h, Notification: h, Stop: h, SessionEnd: h,
+            PreToolUse: h, PostToolUse: h, PostToolUseFailure: h,
             PermissionRequest: [{ hooks: [{ type: "command", command: hook, timeout: 600 }] }]
         } }, null, 2)
     }
     property bool hooked: false              // found in a Claude settings file
     property bool asksHooked: false          // and the PermissionRequest one too
+    property bool toolsHooked: false         // and the tool ones (Bit shows what Claude is doing)
+    readonly property bool upToDate: asksHooked && toolsHooked
 
-    // id → { id, project, cwd, state: idle|working|asking|done|denied|waiting, since, pids, prompt }
+    // id → { id, project, cwd, state: idle|working|asking|done|denied|waiting, since, pids, prompt,
+    //        act: think|bash|edit|read|web|agent|other (while working), actAt, actEnd }
     property var sessionMap: ({})
     // Claude processes seen running, hook or not: [{ pid, cwd, started, pids }]
     property var procs: []
@@ -64,20 +68,70 @@ Singleton {
     signal alert(string icon, string title, string sub)          // the dynamic island (with a bar)
     signal peek(string kind, string project, string message)     // the notch, for a few seconds
     // how all of them feel together, for Bit
+    // (one that needs you always wins over one that's busy)
     readonly property string mood: {
         const st = sessions.map(s => s.state)
         if (asks.length || st.includes("asking") || st.includes("waiting")) return "asking"
-        if (st.includes("working")) return "working"
+        if (st.includes("working")) return oops ? "error" : tool !== "" ? "working" : "thinking"
         if (st.includes("done")) return "happy"
         if (st.includes("denied")) return "sad"
-        return "idle"
+        return quiet ? "sleeping" : "idle"
+    }
+    // what the busiest session is using right now ("" = thinking)
+    readonly property string tool: {
+        const w = sessions.filter(s => s.state === "working" && s.act && s.act !== "think").sort((a, b) => b.actAt - a.actAt)
+        return w.length ? w[0].act : ""
+    }
+    function kind(tool) {
+        if (!tool) return "other"
+        if (["Bash", "BashOutput", "KillShell", "Monitor"].includes(tool)) return "bash"
+        if (["Edit", "MultiEdit", "Write", "NotebookEdit"].includes(tool)) return "edit"
+        if (["Read", "Grep", "Glob", "LS"].includes(tool)) return "read"
+        if (["WebFetch", "WebSearch"].includes(tool)) return "web"
+        if (["Task", "Agent"].includes(tool)) return "agent"
+        return "other"
+    }
+    function doing(s) {
+        if (s.state !== "working") return words(s.state)
+        return ({ think: "Thinking", bash: "Running a command", edit: "Editing", read: "Reading",
+                  web: "On the web", agent: "Running a helper", other: "Working" })[s.act] ?? "Working"
+    }
+    // something it ran failed: Bit is upset for a moment
+    property bool oops: false
+    Timer { id: oopsT; interval: 2500; onTriggered: root.oops = false }
+    // nothing from Claude for a minute: Bit dozes off
+    property bool quiet: false
+    Timer { id: quietT; interval: 60000; running: true; onTriggered: root.quiet = true }
+    function stir() { quiet = false; quietT.restart() }
+    // a tool finished: back to thinking, but not before it was shown for a moment
+    // (fast tools would only make the laptop flicker)
+    Timer {
+        id: unTool; interval: 1300
+        onTriggered: {
+            const m = Object.assign({}, root.sessionMap)
+            let changed = false
+            for (const k in m) if (m[k].actEnd > m[k].actAt && Date.now() - m[k].actEnd >= 1000) { m[k] = Object.assign({}, m[k], { act: "think", actEnd: 0 }); changed = true }
+            if (changed) root.sessionMap = m
+        }
     }
     readonly property bool busy: sessions.some(s => s.state === "working")
 
     // ── from the hook ──
-    function decode(b64) { try { return JSON.parse(Qt.atob(b64)) } catch (x) { return null } }
+    // the hook's base64 (UTF-8 JSON) back to an object. Our own decoder: Qt.atob is
+    // deprecated and warns on every call, and with tool events that's every few seconds
+    readonly property string b64abc: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    function unbase64(t) {
+        t = String(t).replace(/[^A-Za-z0-9+/]/g, "")
+        let out = "", bits = 0, val = 0
+        for (let i = 0; i < t.length; i++) {
+            val = ((val << 6) | b64abc.indexOf(t[i])) & 0xffffff; bits += 6
+            if (bits >= 8) { bits -= 8; out += "%" + ((val >> bits) & 255).toString(16).padStart(2, "0") }
+        }
+        return decodeURIComponent(out)
+    }
+    function decode(b64) { try { return JSON.parse(unbase64(b64)) } catch (x) { return null } }
     function project(cwd) { return !cwd ? "Claude" : cwd === Quickshell.env("HOME") ? "Home" : (cwd.split("/").filter(x => x).pop() || "Claude") }
-    function setSession(e, pids, state) {
+    function setSession(e, pids, state, more) {
         const id = e.session_id || "?"
         const m = Object.assign({}, sessionMap)
         const old = m[id] ?? {}
@@ -86,7 +140,7 @@ Singleton {
             state: state, since: old.state === state ? old.since : Date.now(),
             pids: pids ? String(pids).split(",").filter(x => x) : (old.pids ?? []),
             prompt: e.prompt ?? old.prompt ?? ""
-        })
+        }, more ?? {})
         sessionMap = m
     }
     function dropSession(id) { const m = Object.assign({}, sessionMap); delete m[id]; sessionMap = m }
@@ -98,11 +152,28 @@ Singleton {
         const e = decode(b64)
         if (!e) return
         const name = e.hook_event_name
+        stir()
         if (name === "SessionEnd") { dropSession(e.session_id); return }
-        if (name === "SessionStart") { setSession(e, pids, "idle"); return }
-        if (name === "UserPromptSubmit") { setSession(e, pids, "working"); return }
+        if (name === "SessionStart") { setSession(e, pids, "idle", { act: "" }); return }
+        if (name === "UserPromptSubmit") { setSession(e, pids, "working", { act: "think", actAt: Date.now(), actEnd: 0 }); return }
+        if (name === "PreToolUse") {
+            // a question or a permission card shows instead; otherwise it's busy
+            const cur = sessionMap[e.session_id]?.state
+            if (cur === "asking" && asks.some(a => a.session === e.session_id)) return
+            setSession(e, pids, "working", { act: kind(e.tool_name), actAt: Date.now(), actEnd: 0 })
+            return
+        }
+        if (name === "PostToolUse" || name === "PostToolUseFailure") {
+            // these can come in late (after Stop or a "no"): only touch a session that is still busy
+            const old = sessionMap[e.session_id]
+            if (!old || old.state !== "working") return
+            setSession(e, pids, "working", { actEnd: Date.now() })
+            unTool.restart()
+            if (name === "PostToolUseFailure" && !e.is_interrupt) { oops = true; oopsT.restart() }
+            return
+        }
         if (name === "Stop") {
-            setSession(e, pids, "done")
+            setSession(e, pids, "done", { act: "" })
             remember("done", project(e.cwd), "Finished")
             settle.restart()
             if (Config.o.claudeNotifyDone) maybeTell("done", project(e.cwd), "Finished", pids)
@@ -148,6 +219,7 @@ Singleton {
     function ask(b64, pids, rid) {
         const e = decode(b64)
         if (!e) return
+        stir()
         setSession(e, pids, "asking")
         if (!Theme.barless) {
             // only the notch / island can hold the question: ask in the terminal, and say so
@@ -166,6 +238,7 @@ Singleton {
     function answer(rid, how) {
         const a = asks.find(x => x.rid === rid)
         asks = asks.filter(x => x.rid !== rid)
+        stir()
         writeAnswer(rid, how)
         if (!a) return
         const m = Object.assign({}, sessionMap)
@@ -323,7 +396,8 @@ Singleton {
                 try {
                     // the PermissionRequest entry, with our hook in it
                     root.asksHooked = /"PermissionRequest"[\s\S]{0,400}claude-hook\.sh/.test(text)
-                } catch (x) { root.asksHooked = false }
+                    root.toolsHooked = /"PreToolUse"[\s\S]{0,400}claude-hook\.sh/.test(text) && /"PostToolUse"[\s\S]{0,400}claude-hook\.sh/.test(text)
+                } catch (x) { root.asksHooked = false; root.toolsHooked = false }
             }
         }
     }

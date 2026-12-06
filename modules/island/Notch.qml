@@ -181,6 +181,7 @@ PanelWindow {
                     ClaudePet {
                         id: mini
                         mood: ClaudeWatch.mood
+                        tool: ClaudeWatch.tool
                         px: 1.6
                         y: (yard.height - height) / 2 - 1
                         x: (yard.width - width) / 2
@@ -229,10 +230,12 @@ PanelWindow {
                 }
                 ClaudePet {
                     visible: win.claudeOn
-                    mood: ClaudeWatch.mood; px: 1.4
-                    x: 12 + 24 + 9 + 44; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2
+                    mood: ClaudeWatch.mood; tool: ClaudeWatch.tool; px: 1.4
+                    // right after the time, however wide it is ("12:45 AM", 24-hour…)
+                    x: musicTime.x + musicTime.width + 10; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2
                 }
                 StyledText {
+                    id: musicTime
                     x: 12 + 24 + 9; anchors.verticalCenter: parent.verticalCenter
                     text: Fmt.time(clock.date); color: win.ink
                     font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 }

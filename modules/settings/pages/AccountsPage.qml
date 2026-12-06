@@ -193,19 +193,19 @@ Page {
         title: "Claude Code in the notch"
         visible: Accounts.claude.installed
         SettingRow {
-            icon: ClaudeWatch.asksHooked ? "notifications_active" : "notification_add"
-            title: ClaudeWatch.asksHooked ? "Claude talks to NullRoot" : ClaudeWatch.hooked ? "Update the lines" : "Set it up once"
-            sub: ClaudeWatch.asksHooked
+            icon: ClaudeWatch.upToDate ? "notifications_active" : "notification_add"
+            title: ClaudeWatch.upToDate ? "Claude talks to NullRoot" : ClaudeWatch.hooked ? "Update the lines" : "Set it up once"
+            sub: ClaudeWatch.upToDate
                  ? "When Claude asks for permission, the notch opens with Allow, Always, Deny, Deny & stop or In terminal. Open the notch → Claude tab for Bit and your sessions. (With a bar instead of the notch or island, Claude asks in the terminal and you get a notification.)"
                  : ClaudeWatch.hooked
-                 ? "You have the older lines. The new ones also let you answer Claude's permission requests from the notch."
+                 ? "You have older lines. The new ones let you answer Claude's permission requests from the notch, and let Bit show what Claude is doing: thinking, running a command, editing, on the web."
                  : "Copy the lines below into ~/.claude/settings.json (and each extra account's settings.json). If that file already has \"hooks\", put these inside it. Then restart Claude."
             wide: true
             Column {
                 width: parent.width
                 spacing: 8
                 Rectangle {
-                    visible: !ClaudeWatch.asksHooked
+                    visible: !ClaudeWatch.upToDate
                     width: parent.width; height: Math.min(snip.implicitHeight, 220) + 20
                     clip: true
                     radius: Theme.r(14)
@@ -222,9 +222,9 @@ Page {
                 Flow {
                     width: parent.width
                     spacing: 6
-                    Chip { icon: "content_copy"; text: copied.running ? "Copied" : "Copy the lines"; filled: !ClaudeWatch.asksHooked; onClicked: { ClaudeWatch.copySnippet(); copied.restart() }
+                    Chip { icon: "content_copy"; text: copied.running ? "Copied" : "Copy the lines"; filled: !ClaudeWatch.upToDate; onClicked: { ClaudeWatch.copySnippet(); copied.restart() }
                            Timer { id: copied; interval: 2000 } }
-                    Chip { icon: "refresh"; text: "Check again"; visible: !ClaudeWatch.asksHooked; onClicked: ClaudeWatch.check() }
+                    Chip { icon: "refresh"; text: "Check again"; visible: !ClaudeWatch.upToDate; onClicked: ClaudeWatch.check() }
                     Chip { icon: "science"; text: "Try it"; onClicked: { Ui.settingsOpen = false; ClaudeWatch.test() } }
                 }
             }

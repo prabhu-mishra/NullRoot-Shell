@@ -42,7 +42,7 @@ def parents():
 def slim(ev):
     """only what the dock shows: no file contents, no long outputs"""
     keep = {k: ev.get(k) for k in ("hook_event_name", "session_id", "cwd", "message", "notification_type",
-                                   "tool_name", "permission_mode", "source", "reason", "prompt") if k in ev}
+                                   "tool_name", "permission_mode", "source", "reason", "prompt", "is_interrupt") if k in ev}
     if "prompt" in keep and isinstance(keep["prompt"], str):
         keep["prompt"] = keep["prompt"][:160]
     ti = ev.get("tool_input")

@@ -146,6 +146,8 @@ ShellRoot {
         function answer(how: string): void { if (ClaudeWatch.asks.length) ClaudeWatch.answer(ClaudeWatch.asks[0].rid, how) }
         // the notch's Claude tab: Bit and your sessions
         function tab(): void { Ui.notchTab("claude") }
+        // what Bit shows: "<mood> <tool>" ("working bash", "thinking -", "asking -"), then a line per session
+        function status(): string { return [ClaudeWatch.mood + " " + (ClaudeWatch.tool || "-")].concat(ClaudeWatch.sessions.map(s => s.project + " " + s.state + (s.act ? " " + s.act : "") + " " + s.id)).join("\n") }
         function pending(): string { return JSON.stringify(ClaudeWatch.asks.map(a => ({ rid: a.rid, project: a.project, tool: a.tool }))) }
     }
     IpcHandler {
