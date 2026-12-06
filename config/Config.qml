@@ -68,6 +68,7 @@ Singleton {
         momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
         dynIsland: true, lockWidgetsOn: true, drivesLockOff: false,
+        sddmBackground: "wallpaper", sddmBlur: 0.7, sddmDim: 0.35, sddmClock: "stacked", sddmSeconds: false, sddmGreeting: true, sddmPower: true,
         lockWidgets: [{ type: "calendar", style: "month", x: 0.12, y: 0.4, size: 1 }, { type: "progress", style: "rings", x: 0.12, y: 0.68, size: 1 },
                       { type: "weather", style: "hourly", x: 0.88, y: 0.4, size: 1 }, { type: "sun", style: "arc", x: 0.88, y: 0.68, size: 1 }], lockMedia: true, lockWeather: true, lockNotifs: true,
         // theme preset id ("" = colours from your wallpaper) and what it replaced
@@ -185,7 +186,15 @@ Singleton {
             property string momoAiBase: ""
             property bool dynIsland: true
             property bool lockWidgetsOn: true
-            property bool drivesLockOff: false     // Settings → Accounts: Google Drives off while locked
+            property bool drivesLockOff: false
+            // the SDDM login screen (Settings → Lock screen → Login screen)
+            property string sddmBackground: "wallpaper"     // or a picture's path
+            property real sddmBlur: 0.7
+            property real sddmDim: 0.35
+            property string sddmClock: "stacked"             // stacked | line
+            property bool sddmSeconds: false
+            property bool sddmGreeting: true
+            property bool sddmPower: true     // Settings → Accounts: Google Drives off while locked
             // lock screen widgets: [{ type, style, x, y (middle, 0–1 of the screen), size }] (services/Widgets.qml lockKinds)
             property var lockWidgets: [{ type: "calendar", style: "month", x: 0.12, y: 0.4, size: 1 }, { type: "progress", style: "rings", x: 0.12, y: 0.68, size: 1 },
                                        { type: "weather", style: "hourly", x: 0.88, y: 0.4, size: 1 }, { type: "sun", style: "arc", x: 0.88, y: 0.68, size: 1 }]

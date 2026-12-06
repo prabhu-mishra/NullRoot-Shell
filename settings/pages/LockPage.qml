@@ -11,7 +11,7 @@ import "../parts"
 Page {
     id: page
     title: "Lock screen"
-    sub: "What the lock screen shows, and widgets you can put anywhere on it."
+    sub: "What the lock screen shows, widgets you can put anywhere on it, and the login screen."
 
     readonly property var list: Widgets.lockPlace(Config.o.lockWidgets ?? [])
 
@@ -52,6 +52,53 @@ Page {
                 Chip { icon: "lock"; text: "Lock now"; onClicked: { Ui.settingsOpen = false; LockState.lock() } }
             }
         }
+    }
+
+    // ── the login screen (SDDM), before you're logged in ──
+    SettingGroup {
+        title: "Login screen"
+        visible: LoginScreen.sddm
+        SettingRow {
+            icon: LoginScreen.installed ? "check_circle" : "login"
+            title: LoginScreen.installed ? "NullRoot login screen is on" : "Use the NullRoot login screen"
+            sub: LoginScreen.installed
+                 ? "It follows your wallpaper, colours, font and clock. Changes below show at the next login."
+                 : "Looks like this lock screen. Installing needs your password once (a terminal opens); after that NullRoot keeps it up to date by itself."
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 6
+                Chip { icon: "download"; text: "Install"; filled: true; visible: !LoginScreen.installed; onClicked: LoginScreen.install() }
+                Chip { icon: "visibility"; text: "Try it"; filled: LoginScreen.installed; onClicked: { Ui.settingsOpen = false; LoginScreen.test() } }
+                Chip { icon: "sync"; text: "Update now"; visible: LoginScreen.installed; onClicked: LoginScreen.sync() }
+                Chip { icon: "delete"; text: "Back to SDDM's theme"; visible: LoginScreen.installed; onClicked: LoginScreen.remove() }
+            }
+        }
+        SettingRow {
+            visible: LoginScreen.msg !== ""
+            icon: LoginScreen.msgOk ? "info" : "error"
+            title: LoginScreen.msg
+        }
+        SettingRow {
+            icon: "wallpaper"
+            title: "Background"
+            sub: Config.o.sddmBackground === "wallpaper" ? "Your wallpaper, whichever it is" : Config.o.sddmBackground.replace(Quickshell.env("HOME"), "~")
+            Row {
+                spacing: 6
+                Chip { size: 32; text: "Wallpaper"; selected: Config.o.sddmBackground === "wallpaper"; onClicked: Config.set("sddmBackground", "wallpaper") }
+                Chip { size: 32; icon: "image"; text: "This one"; selected: Config.o.sddmBackground !== "wallpaper"
+                       onClicked: Config.set("sddmBackground", Wallpapers.still) }
+            }
+        }
+        SliderRow { key: "sddmBlur"; icon: "blur_on"; title: "Blur"; from: 0; to: 1; stepSize: 0.05 }
+        SliderRow { key: "sddmDim"; icon: "brightness_6"; title: "Darken"; from: 0; to: 0.8; stepSize: 0.05 }
+        ChoiceRow {
+            key: "sddmClock"; icon: "schedule"; title: "Clock"
+            options: [{ label: "Stacked", value: "stacked" }, { label: "One line", value: "line" }]
+        }
+        SwitchRow { key: "sddmSeconds"; icon: "timer"; title: "Seconds" }
+        SwitchRow { key: "sddmGreeting"; icon: "waving_hand"; title: "Greeting"; sub: "Good evening, and your name" }
+        SwitchRow { key: "sddmPower"; icon: "power_settings_new"; title: "Sleep, restart and power off buttons" }
     }
 
     SettingGroup {

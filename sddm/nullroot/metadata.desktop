@@ -1,0 +1,13 @@
+[SddmGreeterTheme]
+Name=NullRoot
+Description=The NullRoot-Shell login screen: your wallpaper and colours, a big two-tone clock and a Material 3 password pill.
+Type=sddm-theme
+Version=1.0
+Website=https://github.com/prabhu-mishra/NullRoot-Shell
+License=MIT
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6
+TranslationsDirectory=
+Theme-Id=nullroot
+Theme-API=2.0
