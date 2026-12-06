@@ -122,14 +122,26 @@ Page {
                             color: Theme.colOnSurfaceVariant
                         }
                         Repeater {
-                            model: row.c.suggest.filter(p => !row.c.apps.some(a => a.id.toLowerCase().indexOf(p.split("-")[0]) !== -1 || a.name.toLowerCase().indexOf(p.split("-")[0]) !== -1))
+                            model: row.c.suggest          // already without what's installed (scripts/defaults.py)
                             Chip {
-                                required property string modelData
+                                required property var modelData
+                                // AUR apps need paru or yay (Settings → System → AUR helper)
+                                readonly property bool can: !modelData.aur || Updates.helper !== ""
                                 size: 30
-                                icon: "download"
-                                text: modelData.replace("-pdf-mupdf", "")
-                                onClicked: DefaultApps.install(modelData)
+                                icon: can ? "download" : "block"
+                                text: modelData.name
+                                enabled: can
+                                opacity: can ? 1 : 0.5
+                                onClicked: DefaultApps.install(modelData.pkg, modelData.aur)
                             }
+                        }
+                        StyledText {
+                            visible: row.c.suggest.some(s => s.aur) && Updates.helper === ""
+                            height: 30
+                            verticalAlignment: Text.AlignVCenter
+                            text: "Greyed out ones come from the AUR: install paru or yay in Settings → System."
+                            font.pixelSize: 11
+                            color: Theme.colOnSurfaceVariant
                         }
                     }
                 }

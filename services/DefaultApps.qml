@@ -24,9 +24,11 @@ Singleton {
         writer.running = true
     }
     function open(role) { Quickshell.execDetached([nrOpen, role]) }
-    function install(pkg) {
+    // aur: from the AUR, so it goes through your AUR helper (paru or yay)
+    function install(pkg, aur) {
+        const cmd = (aur ? Updates.helper + " -S --needed " : "sudo pacman -S --needed ") + pkg
         Quickshell.execDetached([nrOpen, "terminal", "-e", "sh", "-c",
-            "sudo pacman -S --needed " + pkg + "; echo; read -p 'Press Enter to close' _"])
+            cmd + "; echo; read -p 'Press Enter to close' _"])
         rescanSoon.restart()
     }
 

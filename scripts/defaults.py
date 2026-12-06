@@ -32,7 +32,7 @@ CATEGORIES = [
     {"id": "browser", "name": "Web browser", "icon": "public", "role": "browser",
      "mimes": ["x-scheme-handler/http", "x-scheme-handler/https", "text/html", "application/xhtml+xml",
                "x-scheme-handler/about", "x-scheme-handler/unknown"],
-     "cats": ["WebBrowser"], "suggest": ["firefox", "chromium"]},
+     "cats": ["WebBrowser"], "suggest": ["firefox", "chromium", "brave-origin-bin", "google-chrome"]},
     {"id": "terminal", "name": "Terminal", "icon": "terminal", "role": "terminal", "mimes": [],
      "cats": ["TerminalEmulator"], "suggest": ["kitty", "alacritty", "foot", "ghostty", "wezterm"]},
     {"id": "editor", "name": "Code editor", "icon": "code", "role": "editor",
@@ -41,7 +41,7 @@ CATEGORIES = [
                "text/x-go", "text/markdown", "text/x-lua", "application/x-yaml", "application/toml",
                "text/x-shellscript", "application/x-shellscript", "text/x-cmake", "text/x-makefile",
                "text/css", "application/xml", "text/x-qml"],
-     "cats": ["TextEditor", "IDE"], "suggest": ["zed", "neovim", "kate", "gnome-text-editor"]},
+     "cats": ["TextEditor", "IDE"], "suggest": ["visual-studio-code-bin", "vscodium-bin", "zed", "neovim", "kate", "gnome-text-editor"]},
     {"id": "ai", "name": "AI agent", "icon": "auto_awesome", "role": "ai", "mimes": [], "cats": [],
      "suggest": []},
     {"id": "files", "name": "File manager", "icon": "folder", "role": "files",
@@ -222,6 +222,31 @@ def write_defaults(mimes, did):
 
 
 # ── roles (terminal, AI agent) ──
+# Suggestions that come from the AUR: package -> (label, its .desktop file).
+# Installed with your AUR helper (Settings → System → AUR helper).
+AUR = {
+    "brave-origin-bin": ("Brave Origin", "brave-origin.desktop"),
+    "google-chrome": ("Google Chrome", "google-chrome.desktop"),
+    "visual-studio-code-bin": ("VS Code", "code.desktop"),
+    "vscodium-bin": ("VSCodium", "codium.desktop"),
+}
+
+
+def suggestions(c, found, all_apps):
+    """What the category offers to install, minus what's already here."""
+    out = []
+    for pkg in c["suggest"]:
+        if pkg in AUR:
+            name, desktop = AUR[pkg]
+            if desktop not in all_apps:
+                out.append({"pkg": pkg, "name": name, "aur": True})
+            continue
+        key = pkg.split("-")[0]
+        if not any(key in a["id"].lower() or key in a["name"].lower() for a in found):
+            out.append({"pkg": pkg, "name": pkg.replace("-pdf-mupdf", ""), "aur": False})
+    return out
+
+
 def roles():
     try:
         return json.load(open(ROLES))
@@ -264,6 +289,7 @@ def state():
             if item["current"] and not any(a["id"] == item["current"] for a in item["apps"]):
                 a = all_apps[item["current"]]
                 item["apps"].append({"id": a["id"], "name": a["name"], "icon": a["icon"], "terminal": a["terminal"]})
+        item["suggest"] = suggestions(c, item["apps"], all_apps)
         names = {a["id"]: a["name"] for a in item["apps"]}
         item["currentName"] = names.get(item["current"], item["current"])
         out.append(item)
