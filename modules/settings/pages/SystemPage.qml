@@ -7,7 +7,7 @@ import "../../../services"
 import "../parts"
 
 // System: keep NullRoot and Arch up to date, snapshots to roll back a bad
-// update, developer tools, fingerprint.
+// update, an AUR helper and popular apps, developer tools, fingerprint.
 Page {
     id: page
     title: "System"
@@ -31,7 +31,7 @@ Page {
     property string nrMsg: ""
 
     function refresh() {
-        snapStatus.running = true; devStatus.running = true; fingerStatus.running = true; hwCheck.running = true
+        snapStatus.running = true; devStatus.running = true; Updates.findHelpers(); appsCheck.running = true; fingerStatus.running = true; hwCheck.running = true
     }
     Component.onCompleted: { nrCheck.running = true; refresh() }
     Timer { id: recheck; interval: 5000; repeat: true; property int n: 0
@@ -57,6 +57,20 @@ Page {
         id: devCmd
         property string label
         stdout: StdioCollector { onStreamFinished: if (text.trim()) page.inTerminal(text.trim(), "installing " + devCmd.label) }
+    }
+    // popular apps from the AUR: installed if the package or its command is there
+    readonly property var apps: [
+        { id: "brave-origin-bin", cmd: "brave-origin", name: "Brave Origin", icon: "shield" },
+        { id: "google-chrome", cmd: "google-chrome-stable", name: "Google Chrome", icon: "public" },
+        { id: "visual-studio-code-bin", cmd: "", name: "VS Code", icon: "code" },
+        { id: "vscodium-bin", cmd: "codium", name: "VSCodium", icon: "code_blocks" }
+    ]
+    property var appsHave: ({})
+    Process {
+        id: appsCheck
+        command: ["sh", "-c", page.apps.map(a => "{ pacman -Qq " + a.id + " >/dev/null 2>&1"
+            + (a.cmd ? " || command -v " + a.cmd + " >/dev/null" : "") + "; } && echo " + a.id).join("; ")]
+        stdout: StdioCollector { onStreamFinished: { const h = {}; text.split("\n").filter(Boolean).forEach(i => h[i] = true); page.appsHave = h } }
     }
     Process { id: hwCheck; command: ["python3", "-I", page.dir + "hwcheck.py"]
         stdout: StdioCollector { onStreamFinished: { try { page.hw = JSON.parse(text) } catch (e) {} } } }
@@ -134,12 +148,61 @@ Page {
             }
         }
         SettingRow {
+            icon: "package_2"
+            title: Updates.helper ? "AUR helper: " + Object.keys(Updates.helperFound).join(" and ") : "No AUR helper yet"
+            sub: Updates.helper ? "Apps and updates from the AUR go through " + Updates.helper + "."
+                                : "Install paru or yay to get apps from the AUR and keep them updated. Opens a terminal for your password."
+            Row {
+                spacing: 8
+                Repeater {
+                    model: [{ id: "paru", name: "Paru" }, { id: "yay", name: "Yay" }]
+                    Chip {
+                        required property var modelData
+                        readonly property bool have: Updates.helperFound[modelData.id] === true
+                        icon: have ? "check_circle" : "download"
+                        text: modelData.name
+                        filled: have
+                        onClicked: if (!have) page.inTerminal("bash '" + page.dir + "aurhelper.sh' install " + modelData.id, "installing " + modelData.id)
+                    }
+                }
+            }
+        }
+        SettingRow {
             icon: "apps"
             title: "Install or remove apps"
             sub: "Search the Arch repos and the AUR (Super + Shift + I)."
             clickable: true
             onClicked: { Ui.settingsOpen = false; Ui.open("packages") }
             MaterialIcon { text: "chevron_right"; color: Theme.colOnSurfaceVariant }
+        }
+    }
+
+    // ── Popular apps ──
+    SettingGroup {
+        title: "Popular apps"
+        SettingRow {
+            icon: "download"
+            title: "Browsers and code editors"
+            sub: Updates.helper ? "One click installs it from the AUR with " + Updates.helper + " in a terminal. Green ones are already here."
+                                : "These come from the AUR: install paru or yay above first."
+            wide: true
+            Flow {
+                width: parent.width
+                spacing: 8
+                Repeater {
+                    model: page.apps
+                    Chip {
+                        required property var modelData
+                        readonly property bool have: page.appsHave[modelData.id] === true
+                        icon: have ? "check_circle" : modelData.icon
+                        text: modelData.name
+                        filled: have
+                        enabled: have || Updates.helper !== ""
+                        opacity: enabled ? 1 : 0.5
+                        onClicked: if (!have) page.inTerminal(Updates.helper + " -S --needed " + modelData.id, "installing " + modelData.name)
+                    }
+                }
+            }
         }
     }
 

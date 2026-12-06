@@ -49,7 +49,10 @@ Singleton {
         id: run
         onExited: { root.updating = false; root.list = []; later.restart() }
     }
+    // which AUR helpers are installed (Settings → System can install one)
+    function findHelpers() { helperCheck.running = true }
     Process {
+        id: helperCheck
         running: true
         command: ["sh", "-c", "for h in paru yay; do command -v $h >/dev/null && echo $h; done"]
         stdout: StdioCollector { onStreamFinished: { const f = {}; text.split("\n").filter(Boolean).forEach(h => f[h] = true); root.helperFound = f } }

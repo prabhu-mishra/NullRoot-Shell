@@ -295,7 +295,7 @@ def cmd_pkg(pkg, aur):
         sys.exit("not in the catalogue")
     helper = shutil.which("yay") or shutil.which("paru")
     if aur:
-        print(f"{helper} -S --needed {pkg}" if helper else f"echo 'This one is in the AUR: install yay first (Settings → System)'; false")
+        print(f"{helper} -S --needed {pkg}" if helper else f"echo 'This one is in the AUR: install paru or yay first (Settings → System)'; false")
     else:
         print(f"sudo pacman -S --needed {pkg}")
 

@@ -155,7 +155,7 @@ Page {
                 required property var modelData
                 icon: modelData.kind === "icons" ? "apps" : "arrow_selector_tool"
                 title: modelData.name + (modelData.kind === "icons" ? "  ·  icons" : "  ·  cursor") + (modelData.aur ? "  ·  AUR" : "")
-                sub: modelData.about + (modelData.aur && !Looks.helper ? ". Needs yay (Settings → System)." : "")
+                sub: modelData.about + (modelData.aur && !Looks.helper ? ". Needs an AUR helper (Settings → System)." : "")
                 Chip {
                     visible: !modelData.installed
                     icon: "download"; text: "Install"
