@@ -12,8 +12,8 @@ Item {
     readonly property var player: Mpris.players.values.find(p => p.isPlaying)
                                   ?? Mpris.players.values[0] ?? null
     readonly property bool playing: player?.isPlaying ?? false
-    implicitWidth: style === "disc" ? 220 : 320
-    implicitHeight: style === "disc" ? 268 : 120
+    implicitWidth: style === "disc" ? 220 : style === "pill" ? 400 : 320
+    implicitHeight: style === "disc" ? 268 : style === "pill" ? 76 : 120
 
     Timer {
         interval: 1000; repeat: true
@@ -46,7 +46,7 @@ Item {
 
     // ── card ──
     Card {
-        visible: root.style !== "disc"
+        visible: root.style === "card"
         width: parent.width; height: parent.height
         padding: 14
         Art { id: art; width: 92; height: 92; radius: Theme.r(20) }
@@ -113,6 +113,41 @@ Item {
                     color: Theme.colOnSurfaceVariant; elide: Text.ElideRight
                 }
             }
+        }
+    }
+
+    // ── pill: a long pill, round turning cover, wavy progress ──
+    Rectangle {
+        visible: root.style === "pill"
+        anchors.fill: parent
+        radius: height / 2
+        color: Theme.withAlpha(Theme.surfaceContainer, Theme.panelOpacity * 0.92)
+        border.width: 1
+        border.color: Theme.withAlpha(Theme.outlineVariant, 0.45)
+        Art {
+            id: pillArt
+            x: 10; anchors.verticalCenter: parent.verticalCenter
+            width: 56; height: 56; radius: 28
+            RotationAnimation on rotation { running: root.playing && root.style === "pill" && Theme.animate; from: 0; to: 360; duration: 12000; loops: Animation.Infinite }
+        }
+        Column {
+            x: 78; width: parent.width - 78 - 60
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            StyledText { width: parent.width; text: root.player ? (root.player.trackTitle || "Unknown title") : "Nothing playing"; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
+            StyledText { width: parent.width; text: root.player ? (root.player.trackArtist || root.player.identity || "") : ""; font.pixelSize: 11; color: Theme.colOnSurfaceVariant; elide: Text.ElideRight }
+            WavyProgress {
+                width: parent.width; thickness: 3; amplitude: 2
+                wavy: root.playing
+                value: root.player && root.player.length > 0 ? root.player.position / root.player.length : 0
+            }
+        }
+        IconButton {
+            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+            size: 44; style: "filled"
+            icon: root.playing ? "pause" : "play_arrow"
+            enabled_: root.player !== null
+            onClicked: root.player.togglePlaying()
         }
     }
 }

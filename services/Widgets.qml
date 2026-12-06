@@ -14,13 +14,28 @@ Singleton {
         type: "plugin:" + p.id, name: p.name, icon: p.icon ?? "extension", styles: ["default"], plugin: p.id
     })))
     readonly property var builtinKinds: [
-        { type: "clock",    name: "Clock",        icon: "schedule",       styles: ["digital", "stacked", "analog"] },
-        { type: "calendar", name: "Calendar",     icon: "calendar_month", styles: ["month"] },
-        { type: "media",    name: "Now playing",  icon: "music_note",     styles: ["card", "disc"] },
-        { type: "system",   name: "System",       icon: "monitoring",     styles: ["rings", "bars"] },
-        { type: "progress", name: "Day progress", icon: "hourglass_top",  styles: ["bars"] },
-        { type: "battery",  name: "Battery",      icon: "battery_full",   styles: ["ring"] },
-        { type: "note",     name: "Sticky note",  icon: "sticky_note_2",  styles: ["yellow", "primary", "tertiary"] }
+        { type: "clock",      name: "Clock",        icon: "schedule",        styles: ["digital", "stacked", "analog", "shape", "world"] },
+        { type: "calendar",   name: "Calendar",     icon: "calendar_month",  styles: ["month", "week", "today"] },
+        { type: "media",      name: "Now playing",  icon: "music_note",      styles: ["card", "disc", "pill"] },
+        { type: "system",     name: "System",       icon: "monitoring",      styles: ["rings", "bars", "graph"] },
+        { type: "progress",   name: "Day progress", icon: "hourglass_top",   styles: ["bars", "rings", "year"] },
+        { type: "battery",    name: "Battery",      icon: "battery_full",    styles: ["ring", "bar"] },
+        { type: "note",       name: "Sticky note",  icon: "sticky_note_2",   styles: ["yellow", "primary", "tertiary"] },
+        { type: "weather",    name: "Weather",      icon: "partly_cloudy_day", styles: ["now", "hourly", "week"] },
+        { type: "sun",        name: "Sun",          icon: "wb_twilight",     styles: ["arc", "times"] },
+        { type: "timer",      name: "Timer",        icon: "timer",           styles: ["ring", "cookie"] },
+        { type: "todo",       name: "To-do",        icon: "checklist",       styles: ["list", "focus"] },
+        { type: "network",    name: "Network",      icon: "network_check",   styles: ["graph", "compact"] },
+        { type: "thermal",    name: "Temperature",  icon: "device_thermostat", styles: ["rings", "detail"] },
+        { type: "photo",      name: "Photo",        icon: "photo",           styles: ["card", "polaroid", "shape"] },
+        { type: "palette",    name: "Colours",      icon: "palette",         styles: ["shapes", "tones"] },
+        { type: "lyrics",     name: "Lyrics",       icon: "lyrics",          styles: ["karaoke", "list"] },
+        { type: "visualiser", name: "Visualiser",   icon: "graphic_eq",      styles: ["bars", "mirror", "wave"] },
+        { type: "github",     name: "GitHub",       icon: "commit",          styles: ["graph", "streak"] },
+        { type: "fetch",      name: "System info",  icon: "terminal",        styles: ["card", "terminal"] },
+        { type: "games",      name: "Games",        icon: "sports_esports",  styles: ["shelf", "hero"] },
+        { type: "phone",      name: "Phone",        icon: "smartphone",      styles: ["card"] },
+        { type: "toggles",    name: "Toggles",      icon: "toggle_on",       styles: ["shapes", "tiles"] }
     ]
     function kind(type) { return kinds.find(k => k.type === type) }
 

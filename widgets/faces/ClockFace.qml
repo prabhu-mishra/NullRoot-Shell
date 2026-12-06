@@ -19,7 +19,7 @@ Item {
 
     Loader {
         id: loader
-        sourceComponent: root.style === "stacked" ? stacked : root.style === "analog" ? analog : digital
+        sourceComponent: root.style === "stacked" ? stacked : root.style === "analog" ? analog : root.style === "shape" ? shaped : root.style === "world" ? world : digital
     }
 
     Component {
@@ -111,6 +111,73 @@ Item {
                 transform: Rotation { origin.x: 3; origin.y: 69; angle: parent.m * 6 }
             }
             Rectangle { width: 14; height: 14; radius: 7; anchors.centerIn: parent; color: Theme.colOnSurface }
+        }
+    }
+
+    // shape: the time inside a big expressive shape that changes every minute
+    Component {
+        id: shaped
+        Item {
+            implicitWidth: 230; implicitHeight: 230
+            readonly property var shapes: ["cookie9", "clover4", "sunny", "flower", "softburst", "cookie12", "gem", "pentagon"]
+            M3Shape {
+                anchors.fill: parent
+                shape: parent.shapes[clock.date.getMinutes() % parent.shapes.length]
+                color: Theme.primaryContainer
+                RotationAnimation on rotation { from: 0; to: 360; duration: 90000; loops: Animation.Infinite }
+            }
+            Column {
+                anchors.centerIn: parent
+                spacing: -18
+                StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: root.hh; font.pixelSize: 78; font.weight: Font.Black; color: Theme.colOnPrimaryContainer }
+                StyledText { anchors.horizontalCenter: parent.horizontalCenter; text: root.mm; font.pixelSize: 78; font.weight: Font.Black; color: Theme.primary }
+            }
+        }
+    }
+
+    // world: here and the cities from Settings → Language & region
+    Component {
+        id: world
+        Card {
+            padding: 18
+            Column {
+                spacing: 10
+                Row {
+                    spacing: 10
+                    StyledText { text: Fmt.time(clock.date); font.pixelSize: 34; font.weight: Font.Black; color: Theme.primary }
+                    Column {
+                        anchors.verticalCenter: parent.verticalCenter
+                        StyledText { text: "Here"; font.pixelSize: 12; font.weight: Font.Bold }
+                        StyledText { text: Fmt.short(clock.date); font.pixelSize: 11; color: Theme.colOnSurfaceVariant }
+                    }
+                }
+                Repeater {
+                    model: WorldClock.zones.slice(0, 4)
+                    Row {
+                        required property string modelData
+                        spacing: 10
+                        Rectangle {
+                            width: 34; height: 34; radius: 17
+                            anchors.verticalCenter: parent.verticalCenter
+                            readonly property int h: WorldClock.at(modelData)?.getUTCHours() ?? 12
+                            color: h >= 7 && h < 19 ? Theme.primaryContainer : Theme.surfaceContainerHighest
+                            MaterialIcon { anchors.centerIn: parent; size: 18; text: parent.h >= 7 && parent.h < 19 ? "light_mode" : "dark_mode"
+                                color: parent.h >= 7 && parent.h < 19 ? Theme.colOnPrimaryContainer : Theme.colOnSurfaceVariant }
+                        }
+                        Column {
+                            width: 130
+                            StyledText { text: WorldClock.city(modelData); font.pixelSize: 13; font.weight: Font.DemiBold }
+                            StyledText { text: WorldClock.diff(modelData); font.pixelSize: 10; color: Theme.colOnSurfaceVariant }
+                        }
+                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: WorldClock.label(modelData); font.pixelSize: 18; font.weight: Font.Bold }
+                    }
+                }
+                Chip {
+                    visible: WorldClock.zones.length === 0
+                    size: 30; icon: "add"; text: "Add cities"
+                    onClicked: Ui.openSettings("region")
+                }
+            }
         }
     }
 }

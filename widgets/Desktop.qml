@@ -25,6 +25,11 @@ PanelWindow {
     visible: primary && Config.o.widgetsEnabled
 
     readonly property int grid: 8
+    readonly property var faceFiles: ({
+        weather: "WeatherFace", sun: "SunFace", timer: "TimerFace", todo: "TodoFace", network: "NetworkFace",
+        thermal: "ThermalFace", photo: "PhotoFace", palette: "PaletteFace", lyrics: "LyricsFace", visualiser: "VisualiserFace",
+        github: "GithubFace", fetch: "FetchFace", games: "GamesFace", phone: "PhoneFace", toggles: "TogglesFace"
+    })
 
     // Shade + grid while editing
     Rectangle {
@@ -84,16 +89,28 @@ PanelWindow {
                     case "battery": return batteryC
                     case "note": return noteC
                     }
+                    if (win.faceFiles[holder.w.type]) return fileC
                     return holder.w.type.startsWith("plugin:") && Plugins.isEnabled(holder.pluginId) ? pluginC : null
                 }
             }
             Component { id: clockC;    ClockFace { style: holder.w.style } }
-            Component { id: calendarC; CalendarFace {} }
+            Component { id: calendarC; CalendarFace { style: holder.w.style } }
             Component { id: mediaC;    MediaFace { style: holder.w.style } }
             Component { id: systemC;   SystemFace { style: holder.w.style } }
-            Component { id: progressC; ProgressFace {} }
-            Component { id: batteryC;  BatteryFace {} }
+            Component { id: progressC; ProgressFace { style: holder.w.style } }
+            Component { id: batteryC;  BatteryFace { style: holder.w.style } }
             Component { id: noteC;     NoteFace { widget: holder.w; style: holder.w.style } }
+            // the newer widgets: one file each, given their look and their saved data
+            Component {
+                id: fileC
+                Loader {
+                    source: "faces/" + win.faceFiles[holder.w.type] + ".qml"
+                    onLoaded: {
+                        item.style = Qt.binding(() => holder.w.style)
+                        if (item.hasOwnProperty("widget")) item.widget = Qt.binding(() => holder.w)
+                    }
+                }
+            }
             readonly property string pluginId: w.type.startsWith("plugin:") ? w.type.slice(7) : ""
             Component {
                 id: pluginC

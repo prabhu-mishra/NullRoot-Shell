@@ -10,6 +10,8 @@ Singleton {
     readonly property bool active: Ui.panel === "cc" || Ui.panel === "session" || Ui.settingsOpen
         || (Config.o.widgetsEnabled && Widgets.has("system"))
     property real cpu: 0
+    property var cpuHist: []           // last 60 samples (2 min), for the System widget graph
+    property var memHist: []
     property real mem: 0
     property real disk: 0
     property string memText: ""
@@ -41,12 +43,14 @@ Singleton {
                 if (root.lastCpu) {
                     const dt = total - root.lastCpu.total
                     root.cpu = dt > 0 ? 1 - (idle - root.lastCpu.idle) / dt : 0
+                    root.cpuHist = root.cpuHist.concat([root.cpu]).slice(-60)
                 }
                 root.lastCpu = { idle, total }
 
                 const memTotal = parseInt(l[1].split(/\s+/)[1])
                 const memAvail = parseInt(l[2].split(/\s+/)[1])
                 root.mem = 1 - memAvail / memTotal
+                root.memHist = root.memHist.concat([root.mem]).slice(-60)
                 root.memText = root.gib(memTotal - memAvail) + " / " + root.gib(memTotal) + " GiB"
 
                 const d = l[3].trim().split(/\s+/)
