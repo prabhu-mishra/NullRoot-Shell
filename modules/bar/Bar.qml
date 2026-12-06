@@ -57,10 +57,9 @@ PanelWindow {
         // start of the bar: left end, or the top of a side bar
         Grid {
             id: startGroup
-            rows: bar.vertical ? Math.max(1, startGroup.shown) : 1
-            columns: bar.vertical ? 1 : Math.max(1, startGroup.shown)
-            // parts showing right now (a Grid leaves room for every row it's told about)
-            readonly property int shown: [...children].filter(c => c.visible && !String(c).startsWith("QQuickRepeater")).length
+            // one row (or column); -1 lets the Grid count the parts showing right now
+            rows: bar.vertical ? -1 : 1
+            columns: bar.vertical ? 1 : -1
             spacing: 6
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter
@@ -81,10 +80,9 @@ PanelWindow {
         // end of the bar: right end, or the bottom of a side bar
         Grid {
             id: endGroup
-            rows: bar.vertical ? Math.max(1, endGroup.shown) : 1
-            columns: bar.vertical ? 1 : Math.max(1, endGroup.shown)
-            // parts showing right now (a Grid leaves room for every row it's told about)
-            readonly property int shown: [...children].filter(c => c.visible && !String(c).startsWith("QQuickRepeater")).length
+            // one row (or column); -1 lets the Grid count the parts showing right now
+            rows: bar.vertical ? -1 : 1
+            columns: bar.vertical ? 1 : -1
             spacing: 6
             horizontalItemAlignment: Grid.AlignHCenter
             verticalItemAlignment: Grid.AlignVCenter

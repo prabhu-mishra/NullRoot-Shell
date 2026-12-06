@@ -125,7 +125,7 @@ Island {
         Rectangle {
             anchors.fill: parent
             radius: 13
-            color: minMouse.containsMouse || minPop.visible ? Theme.secondaryContainer : Theme.withAlpha(Theme.colOnSurface, 0.06)
+            color: minMouse.containsMouse || minPop.open ? Theme.secondaryContainer : Theme.withAlpha(Theme.colOnSurface, 0.06)
         }
         Row {
             id: minRow
@@ -140,15 +140,13 @@ Island {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-            onClicked: m => { if (m.button === Qt.MiddleButton) Wins.restoreLast(); else minPop.visible = !minPop.visible }
+            onClicked: m => { if (m.button === Qt.MiddleButton) Wins.restoreLast(); else minPop.open = !minPop.open }
         }
-        PopupWindow {
+        BarPopup {
             id: minPop
-            anchor.item: parent
-            anchor.rect.y: Theme.barPosition === "bottom" ? -implicitHeight - 8 : parent.height + 10
-            implicitWidth: 300
-            implicitHeight: minCol.implicitHeight + 16
-            color: "transparent"
+            anchorItem: parent
+            cardWidth: 300
+            cardHeight: minCol.implicitHeight + 16
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.r(20)
@@ -179,7 +177,7 @@ Island {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: { Wins.restore(modelData); if (Wins.minimized.length <= 1) minPop.visible = false }
+                                onClicked: { Wins.restore(modelData); if (Wins.minimized.length <= 1) minPop.open = false }
                             }
                         }
                     }

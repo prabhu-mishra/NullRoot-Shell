@@ -29,6 +29,10 @@ PanelWindow {
     WlrLayershell.namespace: "nullroot-barpopup"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+    // counted in Ui.barPopups, so the notch doesn't fold away under an open popup
+    onOpenChanged: Ui.barPopups = Math.max(0, Ui.barPopups + (open ? 1 : -1))
+    Component.onDestruction: if (open) Ui.barPopups = Math.max(0, Ui.barPopups - 1)
+
     // another panel (launcher, control centre, …) took over
     Connections {
         target: Ui
@@ -41,15 +45,17 @@ PanelWindow {
         onOpenChanged: if (open) { win.place(); card.forceActiveFocus() }
     }
 
-    // where the island is on this screen; the bar window sits at its screen edge
+    // where the island is on this screen. Its window sits on the bar's edge and is
+    // centred along it (the full-width bar, or the notch hanging in the middle)
     property point at: Qt.point(0, 0)
     function place() {
         const it = win.anchorItem
         const bw = it.QsWindow.window
         if (!bw) return
         const p = it.mapToItem(null, 0, 0)
-        const ox = Theme.barPosition === "right" ? win.width - bw.width : 0
-        const oy = Theme.barPosition === "bottom" ? win.height - bw.height : 0
+        const pos = Theme.barPosition
+        const ox = pos === "right" ? win.width - bw.width : pos === "left" ? 0 : (win.width - bw.width) / 2
+        const oy = pos === "bottom" ? win.height - bw.height : pos === "top" ? 0 : (win.height - bw.height) / 2
         win.at = Qt.point(ox + p.x, oy + p.y)
     }
     onWidthChanged: if (open) place()

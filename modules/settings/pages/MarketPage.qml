@@ -168,7 +168,7 @@ Page {
                             width: parent.width; topPadding: 6
                             text: "A " + (card.it.kind === "widget" ? "widget" : "plugin") + " runs code on your computer, with your permissions. Only install ones you trust. Click again to install."
                             wrapMode: Text.WordWrap
-                            font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.error
+                            font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.errorColor
                         }
                     }
                     Row {

@@ -12,6 +12,7 @@ Singleton {
     function close() { panel = "" }
     property string ccPage: "main"        // control centre page: main | wifi | bluetooth | sound | speedtest
     property bool ccEdit: false
+    property int barPopups: 0             // bar popups open right now (components/BarPopup.qml); the notch stays open for them
     property string pkgQuery: ""        // text for the Install / remove apps panel when it opens           // control centre quick-toggle edit mode
 
     // NullRoot Settings window

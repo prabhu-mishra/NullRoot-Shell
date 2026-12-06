@@ -54,10 +54,10 @@ Rectangle {
     Grid {
         id: box
         anchors.centerIn: parent
-        rows: root.vertical ? Math.max(1, box.shown) : 1
-        columns: root.vertical ? 1 : Math.max(1, box.shown)
-        // parts showing right now (a Grid leaves room for every row it's told about)
-        readonly property int shown: [...children].filter(c => c.visible && !String(c).startsWith("QQuickRepeater")).length
+        // one row (or one column on a side bar); -1 lets the Grid count the parts
+        // showing right now itself, so there's no gap and no "more items" warning
+        rows: root.vertical ? -1 : 1
+        columns: root.vertical ? 1 : -1
         spacing: 8
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter

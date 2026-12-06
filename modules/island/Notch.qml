@@ -72,12 +72,14 @@ PanelWindow {
     property bool hovered: false
     onOpenedChanged: if (opened) leave.stop()
     onVisibleChanged: if (!visible) opened = false
-    Timer { id: leave; interval: 1500; onTriggered: win.opened = false }
+    // a popup from the open notch (calendar, minimized windows) keeps it open; it folds once they close
+    Timer { id: leave; interval: 1500; onTriggered: if (Ui.barPopups === 0) win.opened = false }
     // another panel (launcher, control centre, notifications) took over
     Connections {
         target: Ui
         function onPanelChanged() { if (Ui.panel !== "") win.opened = false }
         function onNotchTab(t) { if (win.visible && win.screen?.name === Hyprland.focusedMonitor?.name) { win.tab = t; win.opened = true } }
+        function onBarPopupsChanged() { if (Ui.barPopups === 0 && win.opened && !win.hovered && !win.asking) leave.restart() }
         function onNotchToggle() { if (win.visible && win.screen?.name === Hyprland.focusedMonitor?.name) win.opened = !win.opened }
     }
 
@@ -334,12 +336,19 @@ PanelWindow {
                         Start { visible: Config.o.barStart }
                         Workspaces { barScreen: win.screen }
                     }
+                    // the time: click for the calendar and weather, like the clock island
                     Column {
                         id: timeCol
                         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         StyledText { anchors.right: parent.right; text: Fmt.time(clock.date); color: win.ink; font.pixelSize: 22; font.weight: Font.Bold; font.features: { "tnum": 1 } }
                         StyledText { anchors.right: parent.right; text: Fmt.full(clock.date); color: win.inkSoft; font.pixelSize: 11 }
                     }
+                    MouseArea {
+                        anchors.fill: timeCol; anchors.margins: -6
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: notchCal.open = !notchCal.open
+                    }
+                    CalendarPopup { id: notchCal; anchorItem: timeCol }
                 }
 
                 // battery and notifications
