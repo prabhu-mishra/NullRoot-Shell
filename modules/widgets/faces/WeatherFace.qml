@@ -40,11 +40,11 @@ Card {
             Column {
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
-                StyledText { text: Math.round(root.n.temp) + root.u; font.pixelSize: 46; font.weight: Font.Black; color: Theme.primary }
-                StyledText { text: Weather.words(root.n.code) + " · feels " + Math.round(root.n.feels) + root.u; font.pixelSize: 13; font.weight: Font.DemiBold }
+                StyledText { text: Math.round((root.n?.temp ?? 0)) + root.u; font.pixelSize: 46; font.weight: Font.Black; color: Theme.primary }
+                StyledText { text: Weather.words((root.n?.code ?? 0)) + " · feels " + Math.round((root.n?.feels ?? 0)) + root.u; font.pixelSize: 13; font.weight: Font.DemiBold }
                 StyledText {
                     text: (Weather.days[0] ? "↑" + Math.round(Weather.days[0].max) + "  ↓" + Math.round(Weather.days[0].min) + "  ·  " : "")
-                          + Math.round(root.n.humidity) + "% · " + Math.round(root.n.wind) + (Config.o.weatherUnit === "f" ? " mph" : " km/h")
+                          + Math.round((root.n?.humidity ?? 0)) + "% · " + Math.round((root.n?.wind ?? 0)) + (Config.o.weatherUnit === "f" ? " mph" : " km/h")
                     font.pixelSize: 12; color: Theme.colOnSurfaceVariant
                 }
                 StyledText { text: Config.o.weatherPlace; font.pixelSize: 11; color: Theme.colOnSurfaceVariant }

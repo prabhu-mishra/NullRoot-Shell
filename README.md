@@ -6,6 +6,12 @@ A Material 3 Expressive desktop shell for **Hyprland**, built with **Quickshell*
 Everything takes its colours from your wallpaper and moves with springy, slightly
 bouncy animations.
 
+## See it move
+
+<p align="center"><a href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2"><img src="assets/showcase.jpg" alt="NullRoot-Shell showcase video (2:51)" width="85%"></a></p>
+
+A tour at 2x speed: widgets, Settings, themes, the control centre, the lock screen and more. The video is attached to the [v1.18.2 release](https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2), so it doesn't add to the size of the repo.
+
 ## Features
 
 | | |

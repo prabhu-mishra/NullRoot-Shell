@@ -263,6 +263,9 @@ ShellRoot {
         function edit(): void { Ui.widgetEdit = !Ui.widgetEdit }
         // the add-widgets panel
         function add(): void { Ui.widgetGallery = !Ui.widgetGallery }
+        // put one on the desktop: widgets place clock analog 400 200  → its id
+        function place(type: string, style: string, x: int, y: int): string { return Widgets.add(type, x, y, style) }
+        function remove(id: string): void { Widgets.remove(id) }
         // open it on a category: time weather music system work you connect
         function gallery(category: string): void { Ui.galleryCat = category; Ui.widgetGallery = true }
     }
