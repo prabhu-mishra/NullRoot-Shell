@@ -26,6 +26,7 @@ PanelWindow {
 
     readonly property int grid: 8
     readonly property var faceFiles: ({
+        text: "TextFace", sticker: "StickerFace", user: "UserFace",
         weather: "WeatherFace", sun: "SunFace", timer: "TimerFace", todo: "TodoFace", network: "NetworkFace",
         thermal: "ThermalFace", photo: "PhotoFace", palette: "PaletteFace", lyrics: "LyricsFace", visualiser: "VisualiserFace",
         github: "GithubFace", fetch: "FetchFace", games: "GamesFace", phone: "PhoneFace", toggles: "TogglesFace"
@@ -62,8 +63,10 @@ PanelWindow {
             id: holder
             required property string modelData
             readonly property var w: Widgets.get(modelData) ?? ({ id: modelData, type: "", style: "", x: 0, y: 0 })
-            width: face.item ? face.item.implicitWidth : 0
-            height: face.item ? face.item.implicitHeight : 0
+            // size, from the −/+ buttons in edit mode
+            readonly property real sc: Math.max(0.5, Math.min(2.5, w.size ?? 1))
+            width: face.item ? face.item.implicitWidth * sc : 0
+            height: face.item ? face.item.implicitHeight * sc : 0
             function posX() { return w.x < 0 ? win.width - width + w.x * 60 : Math.min(w.x, Math.max(0, win.width - width)) }
             function posY() { return Math.min(w.y, Math.max(0, win.height - height)) }
             x: posX()
@@ -79,6 +82,8 @@ PanelWindow {
 
             Loader {
                 id: face
+                scale: holder.sc
+                transformOrigin: Item.TopLeft
                 sourceComponent: {
                     switch (holder.w.type) {
                     case "clock": return clockC
@@ -93,7 +98,7 @@ PanelWindow {
                     return holder.w.type.startsWith("plugin:") && Plugins.isEnabled(holder.pluginId) ? pluginC : null
                 }
             }
-            Component { id: clockC;    ClockFace { style: holder.w.style } }
+            Component { id: clockC;    ClockFace { style: holder.w.style; widget: holder.w } }
             Component { id: calendarC; CalendarFace { style: holder.w.style } }
             Component { id: mediaC;    MediaFace { style: holder.w.style } }
             Component { id: systemC;   SystemFace { style: holder.w.style } }
@@ -117,6 +122,48 @@ PanelWindow {
                 Loader {
                     Component.onCompleted: setSource(Plugins.file(Plugins.find(holder.pluginId), "desktop"), { plugin: Plugins.api(holder.pluginId) })
                     onStatusChanged: if (status === Loader.Error) Plugins.markFailed(holder.pluginId, "desktop")
+                }
+            }
+
+            // options this widget has for its current look (Widgets.kinds[].options)
+            readonly property var opts: (Widgets.kind(w.type)?.options ?? []).filter(o => !o.styles || o.styles.includes(w.style))
+            Rectangle {
+                id: optsBox
+                visible: false
+                z: 20
+                x: 0; y: holder.height + 10
+                width: Math.max(240, optsCol.implicitWidth + 24)
+                height: optsCol.implicitHeight + 20
+                radius: Theme.r(18)
+                color: Theme.surfaceContainerHigh
+                border.width: 1
+                border.color: Theme.withAlpha(Theme.outlineVariant, 0.7)
+                Connections { target: Ui; function onWidgetEditChanged() { if (!Ui.widgetEdit) optsBox.visible = false } }
+                Column {
+                    id: optsCol
+                    x: 12; y: 10
+                    spacing: 8
+                    Repeater {
+                        model: holder.opts
+                        Column {
+                            id: opt
+                            required property var modelData
+                            spacing: 4
+                            StyledText { text: opt.modelData.name; font.pixelSize: 11; font.weight: Font.Bold; color: Theme.primary }
+                            Flow {
+                                width: 320; spacing: 4
+                                Repeater {
+                                    model: opt.modelData.values
+                                    Chip {
+                                        required property var modelData
+                                        size: 28; text: modelData.label
+                                        selected: (holder.w[opt.modelData.key] ?? opt.modelData.values[0].v) === modelData.v
+                                        onClicked: { const c = {}; c[opt.modelData.key] = modelData.v; Widgets.update(holder.w.id, c) }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -151,6 +198,13 @@ PanelWindow {
                 anchors { right: parent.right; top: parent.top; margins: -14 }
                 spacing: 4
                 z: 5
+                IconButton { size: 30; style: "tonal"; icon: "remove"; onClicked: Widgets.update(holder.w.id, { size: Math.max(0.5, Math.round((holder.sc - 0.1) * 10) / 10) }) }
+                IconButton { size: 30; style: "tonal"; icon: "add"; onClicked: Widgets.update(holder.w.id, { size: Math.min(2.5, Math.round((holder.sc + 0.1) * 10) / 10) }) }
+                IconButton {
+                    size: 30; style: "tonal"; icon: "tune"
+                    visible: holder.opts.length > 0
+                    onClicked: optsBox.visible = !optsBox.visible
+                }
                 IconButton {
                     size: 30; style: "tonal"; icon: "palette"
                     visible: (Widgets.kind(holder.w.type)?.styles.length ?? 0) > 1

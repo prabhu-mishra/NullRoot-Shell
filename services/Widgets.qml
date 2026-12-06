@@ -14,7 +14,12 @@ Singleton {
         type: "plugin:" + p.id, name: p.name, icon: p.icon ?? "extension", styles: ["default"], plugin: p.id
     })))
     readonly property var builtinKinds: [
-        { type: "clock",      name: "Clock",        icon: "schedule",        styles: ["digital", "stacked", "analog", "shape", "world"] },
+        { type: "clock",      name: "Clock",        icon: "schedule",        styles: ["digital", "stacked", "analog", "shape", "world", "pixel", "quote"],
+          options: [
+            { key: "marks", name: "Dial", styles: ["analog", "quote"], values: [{ v: "dots", label: "Dots" }, { v: "numbers", label: "Numbers" }, { v: "lines", label: "Lines" }, { v: "none", label: "Plain" }] },
+            { key: "date", name: "Date", styles: ["analog", "quote", "shape"], values: [{ v: "none", label: "None" }, { v: "bubble", label: "Bubble" }, { v: "badge", label: "Turning badge" }] },
+            { key: "seconds", name: "Seconds", styles: ["analog", "quote"], values: [{ v: false, label: "Off" }, { v: true, label: "On" }] }
+          ] },
         { type: "calendar",   name: "Calendar",     icon: "calendar_month",  styles: ["month", "week", "today"] },
         { type: "media",      name: "Now playing",  icon: "music_note",      styles: ["card", "disc", "pill"] },
         { type: "system",     name: "System",       icon: "monitoring",      styles: ["rings", "bars", "graph"] },
@@ -30,12 +35,20 @@ Singleton {
         { type: "photo",      name: "Photo",        icon: "photo",           styles: ["card", "polaroid", "shape"] },
         { type: "palette",    name: "Colours",      icon: "palette",         styles: ["shapes", "tones"] },
         { type: "lyrics",     name: "Lyrics",       icon: "lyrics",          styles: ["karaoke", "list"] },
-        { type: "visualiser", name: "Visualiser",   icon: "graphic_eq",      styles: ["bars", "mirror", "wave"] },
+        { type: "visualiser", name: "Visualiser",   icon: "graphic_eq",      styles: ["bars", "mirror", "wave", "ring", "dots", "aurora"] },
         { type: "github",     name: "GitHub",       icon: "commit",          styles: ["graph", "streak"] },
         { type: "fetch",      name: "System info",  icon: "terminal",        styles: ["card", "terminal"] },
         { type: "games",      name: "Games",        icon: "sports_esports",  styles: ["shelf", "hero"] },
         { type: "phone",      name: "Phone",        icon: "smartphone",      styles: ["card"] },
-        { type: "toggles",    name: "Toggles",      icon: "toggle_on",       styles: ["shapes", "tiles"] }
+        { type: "toggles",    name: "Toggles",      icon: "toggle_on",       styles: ["shapes", "tiles"] },
+        { type: "text",       name: "Text",         icon: "title",           styles: ["plain", "outline", "card"],
+          options: [
+            { key: "font", name: "Font", values: [{ v: "display", label: "Display" }, { v: "sans", label: "Sans" }, { v: "serif", label: "Serif" }, { v: "mono", label: "Mono" }, { v: "hand", label: "Hand" }] },
+            { key: "tint", name: "Colour", values: [{ v: "primary", label: "Primary" }, { v: "tertiary", label: "Tertiary" }, { v: "white", label: "White" }, { v: "surface", label: "Text" }] },
+            { key: "align", name: "Align", values: [{ v: "left", label: "Left" }, { v: "center", label: "Centre" }, { v: "right", label: "Right" }] }
+          ] },
+        { type: "sticker",    name: "Sticker",      icon: "add_reaction",    styles: ["plain", "round", "tilted"] },
+        { type: "user",       name: "User card",    icon: "account_circle",  styles: ["card", "minimal"] }
     ]
     function kind(type) { return kinds.find(k => k.type === type) }
 
