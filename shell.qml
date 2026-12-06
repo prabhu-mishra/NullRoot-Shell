@@ -18,6 +18,7 @@ import "lock"
 import "session"
 import "widgets"
 import "settings"
+import "config"
 import "keybinds"
 import "packages"
 import "screensaver"
@@ -45,6 +46,7 @@ ShellRoot {
     NotifCenter {}
     Popups {}
     Osd {}
+    Variants { model: Quickshell.screens; Notch {} }
     DynamicIsland {}
     MomoPanel {}
     MomoPeek {}
@@ -143,8 +145,10 @@ ShellRoot {
     }
     IpcHandler {
         target: "bar"
-        // qs -p ~/NullRoot-Shell ipc call bar style strip   (or islands)
+        // qs -p ~/NullRoot-Shell ipc call bar style strip   (islands, strip, notch, island)
         function style(name: string): void { Settings.setBarStyle(name) }
+        // notch / island types: open or close it (bind it to a key)
+        function open(): void { Ui.notchToggle() }
     }
     IpcHandler {
         target: "settings"
@@ -200,6 +204,13 @@ ShellRoot {
         // qs -p ~/NullRoot-Shell ipc call nightlight toggle | temp 3500
         function toggle(): void { NightLight.toggle() }
         function temp(kelvin: int): void { Config.set("nightTemp", kelvin) }
+    }
+    // Normal or Developer mode (services/Modes.qml)
+    IpcHandler {
+        target: "mode"
+        function set(mode: string): void { Modes.set(mode) }
+        function toggle(): void { Modes.toggle() }
+        function get(): string { return Config.o.mode }
     }
     IpcHandler {
         target: "caffeine"

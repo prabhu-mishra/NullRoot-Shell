@@ -36,6 +36,13 @@ Island {
 
     PwObjectTracker { objects: [root.sink, root.source] }
 
+    // Developer mode is on (services/Modes.qml)
+    MaterialIcon {
+        visible: Modes.dev
+        text: "code"
+        fill: 1; size: 17
+        color: Theme.tertiary
+    }
     MaterialIcon {
         text: Net.icon
         fill: 1; size: 17

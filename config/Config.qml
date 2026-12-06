@@ -81,6 +81,7 @@ Singleton {
         floatBar: true,
         // a short reveal when you pick a theme (wallpaper/ThemeIntro.qml)
         themeIntro: true,
+        mode: "normal", modeSaved: {},
         wsPerMonitor: false,
         // Language & region
         dateOrder: "dmy", weekStart: 1,
@@ -200,6 +201,8 @@ Singleton {
             property var wsLayouts: ({})
             property bool floatBar: true
             property bool themeIntro: true
+            property string mode: "normal"      // normal | developer (services/Modes.qml)
+            property var modeSaved: ({})        // your settings from before Developer mode
             property bool wsPerMonitor: false
             property string dateOrder: "dmy"
             property int weekStart: 1

@@ -41,6 +41,8 @@ bouncy animations.
 | **Live wallpapers** | Put a video (mp4, webm, mkv, mov) in `~/Pictures/Wallpapers`: it loops, muted, and pauses while something is fullscreen. Colours come from a frame of it. Picking a theme plays a short intro |
 | **Language & region** | Date order, week start, 24 h clock, °C/°F, your time zone, clocks for other cities in the clock popup, and the language your apps use |
 | **Hardware check** | Settings → System: CPU microcode, GPU drivers, memory and swap, drive space and health, battery wear, temperature, Wi-Fi, Bluetooth, sound, firmware, each with a Fix button when there is one |
+| **Developer mode** | One switch (Control centre → Developer, Settings → System → Mode, or `qs -p ~/NullRoot-Shell ipc call mode toggle`) for when you work: animations off in the shell and Hyprland, no blur, shadows or dimming, a plain window border, desktop widgets and their background polling off, a live wallpaper stops. Your IDE, emulator and browser get the GPU and CPU, and the laptop runs cooler. A `<>` in the bar shows it's on; *Normal* puts every setting back the way you had it. |
+| **Notch & Island** | Two more bar types in Settings → Bar → Style (next to Islands and Strip), with no bar at all. *Notch*: a black notch hangs from the top edge; *Island*: a floating pill in your colours. Resting it shows the time, a dot for unread notifications and the battery; while music plays the cover and a live cava visualiser. Click it (or `qs -p ~/NullRoot-Shell ipc call bar open`) and it opens into the whole bar: workspaces, battery, notifications, the player with controls, tray, Wi-Fi / sound and power. Dynamic-island pop-ups grow out of the notch; it hides for fullscreen apps. |
 | **Welcome** | A short tour on first start (look, keys, extras); again with `qs -p ~/NullRoot-Shell ipc call welcome open` |
 
 ## Install (Arch Linux)
@@ -127,6 +129,9 @@ qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a pa
 qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
 qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
 qs -p ~/NullRoot-Shell ipc call widgets gallery time     # the add-widgets gallery on a category
+qs -p ~/NullRoot-Shell ipc call mode toggle              # Normal <-> Developer mode
+qs -p ~/NullRoot-Shell ipc call bar style notch          # bar type: islands, strip, notch, island
+qs -p ~/NullRoot-Shell ipc call bar open                 # open the notch / island
 qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"   # talk to Momo
 qs -p ~/NullRoot-Shell ipc call notifications snooze Discord 60   # quiet one app (minutes or "tomorrow")
 qs -p ~/NullRoot-Shell ipc call layouts set scroll       # the focused workspace scrolls (tile, scroll, float)

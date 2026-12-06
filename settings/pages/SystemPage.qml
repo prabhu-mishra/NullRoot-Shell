@@ -11,7 +11,7 @@ import "../parts"
 Page {
     id: page
     title: "System"
-    sub: "Updates for NullRoot and your system, snapshots to go back when an update breaks something, developer tools and fingerprint."
+    sub: "Normal or Developer mode, updates for NullRoot and your system, snapshots to go back when an update breaks something, developer tools and fingerprint."
 
     readonly property string dir: Quickshell.shellDir + "/scripts/"
     readonly property string nrOpen: dir + "nr-open"
@@ -62,6 +62,29 @@ Page {
         stdout: StdioCollector { onStreamFinished: { try { page.hw = JSON.parse(text) } catch (e) {} } } }
     Process { id: fingerStatus; command: ["bash", page.dir + "fingerprint.sh", "status"]
         stdout: StdioCollector { onStreamFinished: { try { page.finger = JSON.parse(text) } catch (e) {} } } }
+
+    // ── Mode ──
+    SettingGroup {
+        title: "Mode"
+        ChoiceRow {
+            icon: Modes.dev ? "code" : "auto_awesome"
+            title: Modes.dev ? "Developer mode is on" : "Normal mode"
+            sub: Modes.dev ? "Lighter on the GPU and CPU, so your IDE, emulator and browser run smoother and the laptop stays cooler. Normal puts everything back the way you had it."
+                           : "Everything on. Developer mode turns off what costs power just for looks, and Normal brings it all back."
+            current: Config.o.mode
+            options: [{ label: "Normal", value: "normal", icon: "auto_awesome" }, { label: "Developer", value: "developer", icon: "code" }]
+            onChosen: v => Modes.set(v)
+        }
+        Repeater {
+            model: Modes.summary
+            Row {
+                required property var modelData
+                x: 56; spacing: 10
+                MaterialIcon { text: modelData.icon; size: 16; color: Modes.dev ? Theme.tertiary : Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                StyledText { text: modelData.text; font.pixelSize: 12; color: Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+            }
+        }
+    }
 
     // ── NullRoot ──
     SettingGroup {

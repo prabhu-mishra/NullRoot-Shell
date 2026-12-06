@@ -148,10 +148,12 @@ Singleton {
     // ── audio visualiser via cava ──
     property var bars: []                // 0..1 each
     property bool cavaMissing: false
+    // the notch shows bars while something plays (not in Developer mode)
+    readonly property bool notchWants: Theme.barless && !Modes.dev && Mpris.players.values.some(p => p.isPlaying)
     readonly property int barCount: 32
     Process {
         id: cavaP
-        running: root.has("visualiser") && !root.cavaMissing
+        running: (root.has("visualiser") || root.notchWants) && !root.cavaMissing
         command: ["sh", "-c", 'command -v cava >/dev/null || { echo MISSING; exit 0; }; '
             + 'f=$(mktemp); printf "[general]\\nbars = ' + root.barCount + '\\nframerate = 40\\n[output]\\nmethod = raw\\nraw_target = /dev/stdout\\ndata_format = ascii\\nascii_max_range = 100\\n" > "$f"; exec cava -p "$f"']
         stdout: SplitParser {

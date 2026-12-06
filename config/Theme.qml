@@ -144,7 +144,9 @@ Singleton {
     function barR(px) { return px * barRound }
     readonly property int screenCorner: Math.round(18 * barRound)    // strip style: curve into the screen corners
     // which screen edge the bar sits on: top | bottom | left | right
-    readonly property string barPosition: ["top", "bottom", "left", "right"].includes(Config.o.barPosition) ? Config.o.barPosition : "top"
+    // notch / island: no bar, just the notch at the top (island/Notch.qml)
+    readonly property bool barless: Config.o.barStyle === "notch" || Config.o.barStyle === "island"
+    readonly property string barPosition: barless ? "top" : ["top", "bottom", "left", "right"].includes(Config.o.barPosition) ? Config.o.barPosition : "top"
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     // room a panel leaves on a screen edge so it doesn't cover the bar
     function edgeInset(edge) { return edge === barPosition ? barHeight + 6 : 12 }

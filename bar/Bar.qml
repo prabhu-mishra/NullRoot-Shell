@@ -15,6 +15,7 @@ PanelWindow {
     id: bar
     required property var modelData
     screen: modelData
+    visible: !Theme.barless                       // notch / island types: island/Notch.qml instead
 
     readonly property bool strip: !Settings.islands
     readonly property int r: Theme.screenCorner

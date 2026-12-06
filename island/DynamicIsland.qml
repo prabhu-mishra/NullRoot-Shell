@@ -19,6 +19,9 @@ PanelWindow {
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
     readonly property bool enabled_: Config.o.dynIsland && !Theme.barVertical
     readonly property bool atTop: Theme.barPosition === "top"
+    readonly property bool notch: Config.o.barStyle === "notch"       // black, hanging from the edge like the notch
+    readonly property color ink: notch ? "white" : Theme.colOnSurface
+    readonly property color inkSoft: notch ? "#b8b8b8" : Theme.colOnSurfaceVariant
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "nullroot-island"
     anchors { top: win.atTop; bottom: !win.atTop }
@@ -121,7 +124,7 @@ PanelWindow {
     Springy { id: spring; overshoot: 1.4 }
     readonly property real v: spring.value
     readonly property size big: kind === "media" ? Qt.size(440, 76) : kind === "level" ? Qt.size(340, 48) : Qt.size(280, 48)
-    readonly property size small: Qt.size(150, Theme.barHeight - 8)
+    readonly property size small: notch ? Qt.size(190, Theme.barHeight - 6) : Qt.size(150, Theme.barHeight - 8)
     // a small bounce when it updates while already open
     property real pop: 0
     SequentialAnimation { id: bump; NumberAnimation { target: win; property: "pop"; to: 1; duration: 90 } NumberAnimation { target: win; property: "pop"; to: 0; duration: 260; easing.type: Easing.OutBack } }
@@ -131,11 +134,13 @@ PanelWindow {
         width: win.small.width + (win.big.width - win.small.width) * win.v + win.pop * 10
         height: win.small.height + (win.big.height - win.small.height) * win.v
         x: (win.width - width) / 2
-        y: win.atTop ? 4 : win.height - height - 4
+        y: win.notch ? 0 : win.atTop ? 4 : win.height - height - 4
         radius: Math.min(height / 2, Theme.r(28))
-        color: Theme.surfaceContainer
+        topLeftRadius: win.notch ? 0 : radius
+        topRightRadius: win.notch ? 0 : radius
+        color: win.notch ? "black" : Theme.surfaceContainer
         opacity: Math.min(1, win.v * 3)
-        border.width: 1
+        border.width: win.notch ? 0 : 1
         border.color: Theme.withAlpha(win.warn ? Theme.errorColor : Theme.primary, 0.35)
         clip: true
 
@@ -184,7 +189,7 @@ PanelWindow {
                 anchors.left: lead.right; anchors.leftMargin: 14; anchors.right: pct.left; anchors.rightMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 height: 8; radius: 4
-                color: Theme.surfaceContainerHighest
+                color: win.notch ? Qt.rgba(1, 1, 1, 0.15) : Theme.surfaceContainerHighest
                 Rectangle {
                     width: parent.width * Math.max(0, Math.min(1, win.level))
                     height: parent.height; radius: 4
@@ -200,6 +205,7 @@ PanelWindow {
                 text: win.warn ? "Off" : Math.round(win.level * 100) + "%"
                 font.pixelSize: 13; font.weight: Font.DemiBold
                 font.features: { "tnum": 1 }
+                color: win.ink
             }
 
             // media / info: title + subtitle
@@ -208,8 +214,8 @@ PanelWindow {
                 anchors.left: lead.right; anchors.leftMargin: 12; anchors.right: tail.left; anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
-                StyledText { width: parent.width; text: win.title; elide: Text.ElideRight; font.pixelSize: win.kind === "media" ? 15 : 13; font.weight: Font.DemiBold }
-                StyledText { width: parent.width; text: win.sub; elide: Text.ElideRight; font.pixelSize: 12; font.weight: Font.Normal; color: Theme.colOnSurfaceVariant; visible: text !== "" }
+                StyledText { width: parent.width; text: win.title; elide: Text.ElideRight; font.pixelSize: win.kind === "media" ? 15 : 13; font.weight: Font.DemiBold; color: win.ink }
+                StyledText { width: parent.width; text: win.sub; elide: Text.ElideRight; font.pixelSize: 12; font.weight: Font.Normal; color: win.inkSoft; visible: text !== "" }
             }
             Item {
                 id: tail
