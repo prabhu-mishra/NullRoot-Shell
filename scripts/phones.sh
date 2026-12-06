@@ -29,17 +29,19 @@ browse)
         --method org.kde.kdeconnect.device.sftp.getMountPoint 2>/dev/null | sed "s/^('\(.*\)',)$/\1/")
     [ -d "$dir" ] || { notify-send -a "Phones" "Couldn't open the phone's files" "Allow storage access in the KDE Connect app, and install sshfs."; exit 1; }
     exec "$(dirname "$0")/nr-open" files "$dir" ;;
-pick)
+pick|pickdir)
+    # pickdir: one folder (Settings → Accounts uses it too)
+    if [ "$1" = pickdir ]; then opts="'directory': <true>"; else opts="'multiple': <true>"; fi
     tmp=$(mktemp); tok="nr$$"
     gdbus monitor --session --dest org.freedesktop.portal.Desktop >"$tmp" 2>/dev/null & mon=$!
     sleep 0.2
     h=$(gdbus call --session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop \
         --method org.freedesktop.portal.FileChooser.OpenFile "" "${2:-Send to phone}" \
-        "{'multiple': <true>, 'handle_token': <'$tok'>}" | sed "s/^(objectpath '\(.*\)',)$/\1/")
+        "{$opts, 'handle_token': <'$tok'>}" | sed "s/^(objectpath '\(.*\)',)$/\1/")
     for _ in $(seq 1 1200); do grep -q "^$h: org.freedesktop.portal.Request.Response" "$tmp" && break; sleep 0.25; done
     kill $mon 2>/dev/null
     grep "^$h: org.freedesktop.portal.Request.Response" "$tmp" | grep -o "file://[^']*" |
         python3 -c "import sys,urllib.parse;[print(urllib.parse.unquote(l.strip()[7:])) for l in sys.stdin]"
     rm -f "$tmp" ;;
-*) echo "usage: phones.sh list|browse <id>|pick" >&2; exit 1 ;;
+*) echo "usage: phones.sh list|browse <id>|pick|pickdir" >&2; exit 1 ;;
 esac

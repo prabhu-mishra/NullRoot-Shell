@@ -47,3 +47,4 @@ singleton WidgetData 1.0 WidgetData.qml
 singleton Modes 1.0 Modes.qml
 singleton Palettes 1.0 Palettes.qml
 singleton Android 1.0 Android.qml
+singleton Accounts 1.0 Accounts.qml
