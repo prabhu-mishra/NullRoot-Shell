@@ -187,7 +187,7 @@ Page {
         SettingRow {
             icon: "terminal"
             title: "nr-open"
-            sub: "~/NullRoot-Shell/scripts/nr-open terminal | browser | files | editor | ai | video | music | images | pdf | mail\nUse it in your own keybinds or scripts; it always starts what you picked here."
+            sub: Quickshell.shellDir.replace(Quickshell.env("HOME"), "~") + "/scripts/nr-open terminal | browser | files | editor | ai | video | music | images | pdf | mail\nUse it in your own keybinds or scripts; it always starts what you picked here."
         }
     }
 }

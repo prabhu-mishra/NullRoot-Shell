@@ -45,7 +45,7 @@ alias clear="printf '\033[2J\033[3J\033[1;1H'"   # also clears kitty's scrollbac
 alias pamcan=pacman
 [ "$TERM" = "xterm-kitty" ] && alias ssh='kitten ssh'   # remote side gets kitty's terminfo
 [ -x "$HOME/.config/fastfetch/fetch.sh" ] && alias fastfetch="$HOME/.config/fastfetch/fetch.sh"
-alias nr='qs -p "$HOME/NullRoot-Shell"'                 # nr ipc call settings toggle …
+alias nr="qs -p \"${NR_TERM%/terminal}\""                 # nr ipc call settings toggle …
 
 # ── git shortcuts (zsh turns these into the full command when you press space) ──
 NR_GIT_ABBRS=(

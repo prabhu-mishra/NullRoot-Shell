@@ -1,17 +1,7 @@
--- NullRoot-Shell: add these to ~/.config/hypr/hyprland.lua (Hyprland 0.55+ Lua config)
+-- NullRoot-Shell keys. Loaded by nullroot.lua; they come before your own keys,
+-- so a key here wins over the same key in your hyprland.lua.
 
-local nr = "qs -p " .. os.getenv("HOME") .. "/NullRoot-Shell"
-
--- start the shell with Hyprland
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- Qt apps take NullRoot colours
-
-hl.on("hyprland.start", function ()
-  hl.exec_cmd(nr)
-  hl.exec_cmd("command -v kdeconnectd >/dev/null && kdeconnectd")   -- phones (KDE Connect)
-end)
-
--- lets a restarted shell take the lock screen back over if it ever crashes
-hl.config({ misc = { allow_session_lock_restore = true } })
+local nr = NR_QS                  -- set by nullroot.lua
 
 local mainMod = "SUPER"
 hl.bind(mainMod .. " + A",      hl.dsp.exec_cmd(nr .. " ipc call launcher toggle"))
@@ -34,9 +24,9 @@ hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd(nr .. " ipc call layouts back")
 hl.bind(mainMod .. " + ALT + M", hl.dsp.exec_cmd(nr .. " ipc call windows minimize"))   -- minimize the window
 hl.bind(mainMod .. " + SHIFT + ALT + M", hl.dsp.exec_cmd(nr .. " ipc call windows restore")) -- bring the last minimized back
 hl.bind(mainMod .. " + CTRL + X", hl.dsp.exec_cmd(nr .. " ipc call agents toggle"))      -- coding agents
-hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dropdown.sh"))  -- drop-down agent console
-hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dictate.sh start"))                     -- dictation: hold and talk
-hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(os.getenv("HOME") .. "/NullRoot-Shell/scripts/dictate.sh stop"), { release = true })  -- … let go to type
+hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(NR_HOME .. "/scripts/dropdown.sh"))  -- drop-down agent console
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(NR_HOME .. "/scripts/dictate.sh start"))                     -- dictation: hold and talk
+hl.bind(mainMod .. " + ALT + D", hl.dsp.exec_cmd(NR_HOME .. "/scripts/dictate.sh stop"), { release = true })  -- … let go to type
 -- more than one screen
 hl.bind(mainMod .. " + CTRL + comma", hl.dsp.focus({ monitor = "-1" }))                 -- focus the previous screen
 hl.bind(mainMod .. " + CTRL + period", hl.dsp.focus({ monitor = "+1" }))                -- focus the next screen
@@ -46,7 +36,7 @@ hl.bind(mainMod .. " + ALT + period", hl.dsp.workspace.move({ monitor = "+1" }))
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd(nr .. " ipc call lock lock"))
 hl.bind(mainMod .. " + escape", hl.dsp.exec_cmd(nr .. " ipc call session toggle"))
 -- Default apps (NullRoot Settings → Default apps decides which app each one starts)
-local open = os.getenv("HOME") .. "/NullRoot-Shell/scripts/nr-open"
+local open = NR_HOME .. "/scripts/nr-open"
 hl.bind(mainMod .. " + W",      hl.dsp.exec_cmd(open .. " terminal"))
 hl.bind(mainMod .. " + Q",      hl.dsp.window.close())
 hl.bind(mainMod .. " + F",      hl.dsp.window.fullscreen({ mode = "fullscreen" }))   -- full screen ↔ normal

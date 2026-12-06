@@ -4,9 +4,11 @@ For people who want to change the shell, script it or write plugins.
 
 ## Run it from the source
 
+An installed NullRoot lives in `~/.config/quickshell/nullroot` (a git checkout, so you can work in it directly). To work on a separate copy, clone it anywhere and run it with `qs -p <that folder>` instead of `qs -c nullroot`; the installer leaves a copy alone when your Hyprland config already starts it from its own folder.
+
 ```sh
-qs -p ~/NullRoot-Shell        # hot-reloads when you edit files
-qs log -p ~/NullRoot-Shell    # its log
+qs -c nullroot        # hot-reloads when you edit files
+qs log -c nullroot            # its log
 ```
 
 ## Scripting (IPC)
@@ -14,21 +16,21 @@ qs log -p ~/NullRoot-Shell    # its log
 Everything can be done from a terminal or a script:
 
 ```sh
-qs -p ~/NullRoot-Shell ipc show                          # list all targets
-qs -p ~/NullRoot-Shell ipc call wallpaper set ~/pic.jpg
-qs -p ~/NullRoot-Shell ipc call notifications dnd
-qs -p ~/NullRoot-Shell ipc call bar style strip          # or: islands
-qs -p ~/NullRoot-Shell ipc call settings open windows    # open Settings on a page
-qs -p ~/NullRoot-Shell ipc call controlcenter page wifi  # or: bluetooth
-qs -p ~/NullRoot-Shell ipc call widgets edit             # arrange desktop widgets
-qs -p ~/NullRoot-Shell ipc call widgets gallery time     # the add-widgets gallery on a category
-qs -p ~/NullRoot-Shell ipc call mode toggle              # Normal <-> Developer mode
-qs -p ~/NullRoot-Shell ipc call bar style notch          # bar type: islands, strip, notch, island
-qs -p ~/NullRoot-Shell ipc call bar open                 # open the notch / island
-qs -p ~/NullRoot-Shell ipc call shell reload             # reload the shell (Super + Ctrl + R)
-qs -p ~/NullRoot-Shell ipc call momo ask "25 min focus"   # talk to Momo
-qs -p ~/NullRoot-Shell ipc call notifications snooze Discord 60   # quiet one app (minutes or "tomorrow")
-qs -p ~/NullRoot-Shell ipc call layouts set scroll       # the focused workspace scrolls (tile, scroll, float)
+qs -c nullroot ipc show                          # list all targets
+qs -c nullroot ipc call wallpaper set ~/pic.jpg
+qs -c nullroot ipc call notifications dnd
+qs -c nullroot ipc call bar style strip          # or: islands
+qs -c nullroot ipc call settings open windows    # open Settings on a page
+qs -c nullroot ipc call controlcenter page wifi  # or: bluetooth
+qs -c nullroot ipc call widgets edit             # arrange desktop widgets
+qs -c nullroot ipc call widgets gallery time     # the add-widgets gallery on a category
+qs -c nullroot ipc call mode toggle              # Normal <-> Developer mode
+qs -c nullroot ipc call bar style notch          # bar type: islands, strip, notch, island
+qs -c nullroot ipc call bar open                 # open the notch / island
+qs -c nullroot ipc call shell reload             # reload the shell (Super + Ctrl + R)
+qs -c nullroot ipc call momo ask "25 min focus"   # talk to Momo
+qs -c nullroot ipc call notifications snooze Discord 60   # quiet one app (minutes or "tomorrow")
+qs -c nullroot ipc call layouts set scroll       # the focused workspace scrolls (tile, scroll, float)
 ```
 
 One more for scripts and demos: `ipc call widgets place clock analog 600 200` puts a widget on the desktop and prints its id; `widgets remove <id>` takes it off.
@@ -40,9 +42,9 @@ file per part (`bar`, `desktop`, `controlCenter`, `launcher`, `daemon`, `setting
 Plugins can use NullRoot's theme and components (`import qs.config`, `import qs.components`).
 
 ```sh
-~/NullRoot-Shell/scripts/plugin.py new "Pomodoro" bar cc settings   # working starter
-~/NullRoot-Shell/scripts/plugin.py install https://github.com/you/plugin
-qs -p ~/NullRoot-Shell ipc call plugins enable pomodoro
+~/.config/quickshell/nullroot/scripts/plugin.py new "Pomodoro" bar cc settings   # working starter
+~/.config/quickshell/nullroot/scripts/plugin.py install https://github.com/you/plugin
+qs -c nullroot ipc call plugins enable pomodoro
 ```
 
 Or do it all from **NullRoot Settings → Plugins**. The full guide is in
@@ -75,7 +77,7 @@ config file.
 ## The terminal setup
 
 ```sh
-~/NullRoot-Shell/terminal/setup.sh     # zsh, starship, plugins, Nerd Font; offers to make zsh your shell
+~/.config/quickshell/nullroot/terminal/setup.sh     # zsh, starship, plugins, Nerd Font; offers to make zsh your shell
 ```
 
 Ideas borrowed (as fresh code) from Caelestia and illogical-impulse, made for zsh and bash

@@ -199,7 +199,7 @@ Page {
                             font.pixelSize: 12; font.weight: Font.Normal
                             color: card.broken ? Theme.errorColor : Theme.colOnSurfaceVariant
                             text: card.p.error ? "plugin.json has a mistake: " + card.p.error
-                                : Plugins.failed[card.p.id] ? "Failed to load. Details: qs log -p ~/NullRoot-Shell"
+                                : Plugins.failed[card.p.id] ? "Failed to load. Details: qs log -p " + Quickshell.shellDir.replace(Quickshell.env("HOME"), "~")
                                 : (card.p.description || card.p.id)
                         }
                     }
@@ -305,7 +305,7 @@ Page {
         SettingRow {
             icon: "terminal"
             title: "From the terminal"
-            sub: "~/NullRoot-Shell/scripts/plugin.py new \"Name\" bar desktop · install <url> · list · remove <id>\nqs -p ~/NullRoot-Shell ipc call plugins enable <id>"
+            sub: Quickshell.shellDir.replace(Quickshell.env("HOME"), "~") + "/scripts/plugin.py new \"Name\" bar desktop · install <url> · list · remove <id>\nqs -p " + Quickshell.shellDir.replace(Quickshell.env("HOME"), "~") + " ipc call plugins enable <id>"
         }
     }
 }

@@ -91,7 +91,7 @@ Page {
         SettingRow {
             icon: "folder_open"
             title: "Edit the files yourself"
-            sub: "~/NullRoot-Shell/terminal: starship.toml, starship-minimal.toml, zshrc, bashrc, kitty.conf"
+            sub: Quickshell.shellDir.replace(Quickshell.env("HOME"), "~") + "/terminal: starship.toml, starship-minimal.toml, zshrc, bashrc, kitty.conf"
             clickable: true
             onClicked: Quickshell.execDetached(["xdg-open", Terminal.repo])
         }

@@ -20,24 +20,22 @@ all in one, all in the colours of your wallpaper.
 
 ## Install
 
-You need **Arch Linux** (or an Arch-based distro) and **Hyprland 0.57 or newer** with a Lua config (`hyprland.lua`).
+You need **Arch Linux** (or an Arch-based distro). Two commands:
 
 ```sh
-git clone https://github.com/prabhu-mishra/NullRoot-Shell ~/NullRoot-Shell
-~/NullRoot-Shell/install.sh
+git clone https://github.com/prabhu-mishra/NullRoot-Shell
+NullRoot-Shell/install.sh
 ```
 
-The installer gets everything NullRoot needs (Quickshell, fonts, colour tools) and adds NullRoot Settings to your apps. Then:
+The installer does the rest by itself. It asks only for your password, once, to install packages:
 
-1. **Add NullRoot to Hyprland.** Copy the lines from [`system/hyprland/hyprland.lua`](system/hyprland/hyprland.lua) into your `~/.config/hypr/hyprland.lua`. They start the shell and add the keyboard shortcuts.
-2. **Turn off your old notification app,** because NullRoot shows notifications itself. For dunst: `systemctl --user mask --now dunst` (mako: `pkill mako`, and remove it from your autostart).
-3. **Log out and back in.** A short welcome tour opens the first time.
+- installs what NullRoot needs (and Hyprland, if you don't have it yet)
+- adds **one line** to the top of `~/.config/hypr/hyprland.lua`, after making a backup. NullRoot's keys come first; the rest of your config stays as it is. With no config yet, it starts from Hyprland's default one.
+- stops other notification apps (dunst, mako, swaync), since NullRoot shows notifications itself
+- sets up the terminal: zsh and bash prompt, colours, a fastfetch greeting (`--no-terminal` skips this)
+- starts NullRoot right away if Hyprland is running; otherwise it starts the next time you log in
 
-**Optional:** a nicer terminal (zsh with a coloured prompt, autosuggestions, a fastfetch greeting):
-
-```sh
-~/NullRoot-Shell/terminal/setup.sh
-```
+NullRoot is moved to `~/.config/quickshell/nullroot` (where Quickshell keeps its shells), so the folder you cloned is gone and there's nothing to clean up. Running it again is safe: it only adds what's missing. A short welcome tour opens the first time.
 
 ## Your first five minutes
 
@@ -114,7 +112,7 @@ In panels: arrow keys to move, `Enter` to pick, `Esc` to close.
 Settings → System → **NullRoot updates** checks and updates in one click, and restarts the shell safely. Or from a terminal:
 
 ```sh
-~/NullRoot-Shell/scripts/selfupdate.sh apply
+~/.config/quickshell/nullroot/scripts/selfupdate.sh apply
 ```
 
 ## What goes online
@@ -130,14 +128,14 @@ Nothing else is sent anywhere, and there is no tracking.
 
 ## If something goes wrong
 
-- **Restart the shell:** `SUPER + CTRL + R`, or run `qs -p ~/NullRoot-Shell` in a terminal to see its messages.
-- **No NullRoot notifications (or they look different):** another notification app is still running. See step 2 of Install.
+- **Restart the shell:** `SUPER + CTRL + R`, or run `qs -c nullroot` in a terminal to see its messages.
+- **No NullRoot notifications (or they look different):** another notification app is still running. Run `install.sh` again; it stops it.
 - **New icon theme only half applied:** press *Restart NullRoot* on the Icons & cursor page.
 - **Weather shows the wrong city:** you're probably on a VPN. Pick your city in Settings → Language & region.
 - **The lock screen crashed (red screen):** press `Ctrl + Alt + F3`, log in, and run:
 
   ```sh
-  hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -p ~/NullRoot-Shell")'
+  hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -c nullroot")'
   ```
 
   Then go back with `Ctrl + Alt + F1` (or `F2`) and unlock as usual.
@@ -146,9 +144,9 @@ Still stuck? [Open an issue](https://github.com/prabhu-mishra/NullRoot-Shell/iss
 
 ## Uninstall
 
-1. Remove the NullRoot lines from `~/.config/hypr/hyprland.lua` and log out.
+1. Delete the NullRoot line at the top of `~/.config/hypr/hyprland.lua` (the `dofile(… nullroot.lua)` one) and log out.
 2. If you ran the terminal setup, remove the one NullRoot line from `~/.zshrc`, `~/.bashrc` and `~/.config/kitty/kitty.conf`.
-3. Delete `~/NullRoot-Shell`, `~/.config/nullroot` and `~/.local/state/quickshell`.
+3. Delete `~/.config/quickshell/nullroot`, `~/.config/nullroot` and `~/.local/state/quickshell`.
 4. Bring your old notification app back (for example `systemctl --user unmask dunst`).
 
 ## For developers
