@@ -10,19 +10,17 @@ hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(nr .. " ipc call shell reload"
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(nr .. " ipc call clipboard toggle"))   -- clipboard history
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd(nr .. " ipc call momo toggle"))        -- Momo, your companion
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(nr .. " ipc call notifications toggle"))  -- notification panel
--- Switch windows: hold Super (or Alt), tap Tab, let go. It opens the overview on your
--- previous window and turns on the "nullroot-switch" keys below until you let go;
--- the shell turns them off again whenever the overview closes.
-local function switcher(dir, mod)
+-- Switch windows: hold Super, tap Tab, let go. It opens the overview on your previous
+-- window and turns on the "nullroot-switch" keys below until you let go; the shell
+-- turns them off again whenever the overview closes.
+local function switcher(dir)
     return function()
-        hl.exec_cmd(nr .. " ipc call overview switcher " .. dir .. " " .. mod)
+        hl.exec_cmd(nr .. " ipc call overview switcher " .. dir)
         hl.dispatch(hl.dsp.submap("nullroot-switch"))
     end
 end
-hl.bind(mainMod .. " + TAB",         switcher(1, "super"))    -- switch windows: hold Super, tap Tab, let go
-hl.bind(mainMod .. " + SHIFT + TAB", switcher(-1, "super"))   -- switch windows, backwards
-hl.bind("ALT + TAB",                 switcher(1, "alt"))      -- the same with Alt
-hl.bind("ALT + SHIFT + TAB",         switcher(-1, "alt"))
+hl.bind(mainMod .. " + TAB",         switcher(1))    -- switch windows: hold Super, tap Tab, let go
+hl.bind(mainMod .. " + SHIFT + TAB", switcher(-1))   -- switch windows, backwards
 hl.define_submap("nullroot-switch", function()
     local step = function(dir) return hl.dsp.exec_cmd(nr .. " ipc call overview step " .. dir) end
     local done = function(what) return function()
@@ -30,9 +28,8 @@ hl.define_submap("nullroot-switch", function()
         hl.dispatch(hl.dsp.submap("reset"))
     end end
     hl.bind(mainMod .. " + TAB", step(1));  hl.bind(mainMod .. " + SHIFT + TAB", step(-1))
-    hl.bind("ALT + TAB", step(1));          hl.bind("ALT + SHIFT + TAB", step(-1))
-    -- letting go of Super / Alt goes to the picked window
-    for _, k in ipairs({ "SUPER_L", "SUPER_R", "ALT_L", "ALT_R" }) do
+    -- letting go of Super goes to the picked window
+    for _, k in ipairs({ "SUPER_L", "SUPER_R" }) do
         hl.bind(k, done("pick"), { release = true, ignore_mods = true })
     end
     hl.bind("ESCAPE", done("cancel"))

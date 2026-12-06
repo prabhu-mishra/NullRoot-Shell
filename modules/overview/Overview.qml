@@ -10,7 +10,7 @@ import "../../services"
 import "../launcher"
 
 // Workspace overview: every workspace with live previews, over your blurred wallpaper.
-//   Super+Tab (or Alt+Tab): the window switcher. Opens on your previous window; keep
+//   Super+Tab: the window switcher. Opens on your previous window; keep
 //              Super held and tap Tab (Shift+Tab back), use the arrows or the mouse,
 //              let go of Super to go there. Windows are in the order you last used them.
 //              Hyprland's "nullroot-switch" keys (system/hyprland/keys.lua) send the
@@ -37,6 +37,7 @@ PanelWindow {
             if (open) {
                 Hyprland.refreshToplevels(); Hyprland.refreshWorkspaces()
                 search.text = ""
+                win.mouseStart = null; win.mouseLive = false
                 // Alt+Tab starts on the window you used before this one
                 win.sel = win.switching ? (Ui.overviewFirst < 0 ? win.picks.length - 1 : Math.min(1, win.picks.length - 1)) : -1
                 search.forceActiveFocus()
@@ -72,8 +73,18 @@ PanelWindow {
     }
     readonly property var picks: recent.filter(t => matches(t))
 
-    // ── the picked window (Tab, arrows, Alt+Tab, or typing) ──
+    // ── the picked window (Tab, arrows, the mouse, or typing) ──
     property int sel: -1
+    // hover picks a window only after the mouse really moves, so a pointer that
+    // happens to rest on a window when this opens doesn't change the pick
+    property var mouseStart: null
+    property bool mouseLive: false
+    function mouseMoved(p) {
+        if (mouseLive) return true
+        if (!mouseStart) { mouseStart = p; return false }
+        mouseLive = Math.hypot(p.x - mouseStart.x, p.y - mouseStart.y) > 8
+        return mouseLive
+    }
     readonly property var selected: sel >= 0 && sel < picks.length ? picks[sel] : null
     function step(d) {
         if (!picks.length) return
@@ -169,10 +180,10 @@ PanelWindow {
                     else if (!search.text && e.key === Qt.Key_Right) { win.step(1); e.accepted = true }
                     else if (!search.text && e.key === Qt.Key_Left) { win.step(-1); e.accepted = true }
                 }
-                // letting go of Super / Alt goes to the picked window (Hyprland tells us too,
+                // letting go of Super goes to the picked window (Hyprland tells us too,
                 // through "overview pick"; whichever comes first wins)
                 Keys.onReleased: e => {
-                    if (win.switching && [Qt.Key_Alt, Qt.Key_AltGr, Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R].includes(e.key)) { win.commit(); e.accepted = true }
+                    if (win.switching && [Qt.Key_Meta, Qt.Key_Super_L, Qt.Key_Super_R].includes(e.key)) { win.commit(); e.accepted = true }
                 }
             }
         }
@@ -237,9 +248,9 @@ PanelWindow {
                                         width: Math.max(28, (o.size?.[0] ?? 100) * win.scaleF)
                                         height: Math.max(28, (o.size?.[1] ?? 100) * win.scaleF)
                                         z: picked ? 3 : o.floating ? 2 : 1
-                                        opacity: hit ? 1 : 0.25
-                                        scale: picked ? 1.03 : 1
-                                        Behavior on scale { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutBack } }
+                                        // the picked one stands out: the others fade back
+                                        opacity: !hit ? 0.25 : win.selected && !picked ? 0.45 : 1
+                                        Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
 
                                         ClippingRectangle {
                                             anchors.fill: parent
@@ -260,14 +271,32 @@ PanelWindow {
                                                 opacity: 0.9
                                             }
                                         }
-                                        // ring: picked, hovered or found
+                                        // ring, drawn inside: picked, hovered or found
                                         Rectangle {
-                                            anchors.fill: parent; anchors.margins: -3
-                                            radius: Theme.r(10) + 3
-                                            color: "transparent"
-                                            border.width: tile.picked ? 3 : 2
+                                            anchors.fill: parent
+                                            radius: Theme.r(10)
+                                            color: tile.picked ? Theme.withAlpha(Theme.primary, 0.12) : "transparent"
+                                            border.width: tile.picked ? 4 : 2
                                             border.color: Theme.primary
                                             visible: tile.picked || tileMouse.containsMouse || (win.q !== "" && tile.hit)
+                                        }
+                                        // the picked window's name, on it
+                                        Rectangle {
+                                            visible: tile.picked && tile.width > 90
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            anchors.top: parent.top; anchors.topMargin: 10
+                                            width: Math.min(tile.width - 20, pickName.implicitWidth + 24); height: 26
+                                            radius: 13
+                                            color: Theme.primary
+                                            StyledText {
+                                                id: pickName
+                                                anchors.centerIn: parent
+                                                width: Math.min(implicitWidth, parent.width - 24)
+                                                elide: Text.ElideRight
+                                                text: win.nameOf(tile.o)
+                                                font.pixelSize: 12; font.weight: Font.Bold
+                                                color: Theme.colOnPrimary
+                                            }
                                         }
                                         // app icon badge
                                         AppIcon {
@@ -288,7 +317,10 @@ PanelWindow {
                                                 ghost.x = p.x; ghost.y = p.y
                                                 ghost.width = tile.width; ghost.height = tile.height
                                             }
-                                            onPositionChanged: m => { if (drag.active) { dragArea.dragging = true; dragArea.track(mapToItem(win.contentItem, m.x, m.y)) } }
+                                            onPositionChanged: m => {
+                                                if (drag.active) { dragArea.dragging = true; dragArea.track(mapToItem(win.contentItem, m.x, m.y)); return }
+                                                if (win.mouseMoved(mapToItem(win.contentItem, m.x, m.y)) && tile.hit) win.sel = win.picks.indexOf(tile.modelData)
+                                            }
                                             onReleased: {
                                                 if (dragArea.dragging) {
                                                     if (dragArea.overWs > 0 && dragArea.overWs !== tile.o.workspace.id) win.moveTo(tile.modelData, dragArea.overWs)
@@ -327,8 +359,10 @@ PanelWindow {
                                 anchors.fill: parent
                                 radius: Theme.r(18)
                                 color: "transparent"
-                                border.width: cell.dropHere ? 3 : cell.active ? 2 : 1
-                                border.color: cell.dropHere || cell.active ? Theme.primary : Theme.withAlpha(Theme.outlineVariant, 0.5)
+                                readonly property bool holdsPick: win.selected !== null && win.selected.lastIpcObject?.workspace?.id === cell.wsId
+                                // a dragged window landing here, or the picked window's workspace; else where you are
+                                border.width: cell.dropHere || holdsPick ? 3 : cell.active && !win.selected ? 2 : 1
+                                border.color: cell.dropHere || holdsPick || (cell.active && !win.selected) ? Theme.primary : Theme.withAlpha(Theme.outlineVariant, 0.5)
                                 z: 4
                             }
                         }
@@ -378,7 +412,7 @@ PanelWindow {
                 // keys
                 Repeater {
                     model: win.selected !== null
-                        ? (win.switching ? [["Tab", "next"], [Ui.overviewMod === "alt" ? "Alt" : "Super", "let go to switch"], ["Esc", "cancel"]] : [["Enter", "go"], ["Esc", "close"]])
+                        ? (win.switching ? [["Tab", "next"], ["Super", "let go to switch"], ["Esc", "cancel"]] : [["Enter", "go"], ["Esc", "close"]])
                         : [["Tab", "pick a window"], ["Enter", "go"], ["Drag", "move to a workspace"], ["Esc", "close"]]
                     Row {
                         required property var modelData
