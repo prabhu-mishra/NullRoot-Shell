@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import "../../../config"
 import "../../../components"
 import "../../../services"
@@ -12,7 +11,7 @@ Island {
     interactive: true
     padding: 8
     spacing: 4
-    onClicked: list.visible = !list.visible
+    onClicked: list.open = !list.open
 
     MaterialIcon {
         text: Updates.updating ? "sync" : "system_update_alt"
@@ -22,16 +21,11 @@ Island {
     }
     StyledText { visible: !Theme.barVertical || Updates.count < 100; text: Updates.count; font.pixelSize: 12 }
 
-    PopupWindow {
+    BarPopup {
         id: list
-        visible: false
-        color: "transparent"
-        implicitWidth: 340
-        implicitHeight: Math.min(480, body.implicitHeight + 24)
-        anchor.item: root
-        anchor.rect.x: Theme.barPosition === "left" ? root.width + 8 : Theme.barPosition === "right" ? -implicitWidth - 8 : root.width / 2 - implicitWidth / 2
-        anchor.rect.y: Theme.barPosition === "top" ? root.height + 10 : Theme.barPosition === "bottom" ? -implicitHeight - 10 : 0
-        HyprlandFocusGrab { windows: [list]; active: list.visible; onCleared: list.visible = false }
+        anchorItem: root
+        cardWidth: 340
+        cardHeight: Math.min(480, body.implicitHeight + 24)
 
         Rectangle {
             anchors.fill: parent
@@ -96,7 +90,7 @@ Island {
                     anchors.horizontalCenter: parent.horizontalCenter
                     icon: "download"; text: Updates.updating ? "Updating…" : "Update now"; filled: true
                     enabled: !Updates.updating
-                    onClicked: { list.visible = false; Updates.update() }
+                    onClicked: { list.open = false; Updates.update() }
                 }
             }
         }

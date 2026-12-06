@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import "../../widgets/faces"
 import "../../../config"
 import "../../../components"
@@ -12,7 +11,7 @@ Island {
     padding: 4
     spacing: 6
     interactive: true
-    onClicked: m => { if (m.button === Qt.RightButton) Ui.toggle("cc"); else panel.visible = !panel.visible }
+    onClicked: m => { if (m.button === Qt.RightButton) Ui.toggle("cc"); else panel.open = !panel.open }
 
     SystemClock { id: clock; precision: Config.o.clockSeconds ? SystemClock.Seconds : SystemClock.Minutes }
 
@@ -50,17 +49,12 @@ Island {
     }
 
     // ── calendar + weather panel ──
-    PopupWindow {
+    BarPopup {
         id: panel
-        visible: false
-        color: "transparent"
-        implicitWidth: 372
-        implicitHeight: Math.min(760, body.implicitHeight + 28)
-        anchor.item: root
-        anchor.rect.x: Theme.barPosition === "left" ? root.width + 8 : Theme.barPosition === "right" ? -implicitWidth - 8 : root.width / 2 - implicitWidth / 2
-        anchor.rect.y: Theme.barPosition === "top" ? root.height + 10 : Theme.barPosition === "bottom" ? -implicitHeight - 10 : 0
-        onVisibleChanged: if (visible) Weather.refresh()
-        HyprlandFocusGrab { windows: [panel]; active: panel.visible; onCleared: panel.visible = false }
+        anchorItem: root
+        cardWidth: 372
+        cardHeight: Math.min(760, body.implicitHeight + 28)
+        onOpenChanged: if (open) Weather.refresh()
 
         Rectangle {
             anchors.fill: parent
@@ -127,7 +121,7 @@ Island {
                             visible: !Weather.hasPlace
                             width: parent.width; height: 44
                             StyledText { anchors.verticalCenter: parent.verticalCenter; text: "Add your place to see the weather"; font.pixelSize: 13; color: Theme.colOnSurfaceVariant }
-                            Chip { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 32; icon: "add_location"; text: "Set"; onClicked: { panel.visible = false; Ui.openSettings("display") } }
+                            Chip { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 32; icon: "add_location"; text: "Set"; onClicked: { panel.open = false; Ui.openSettings("display") } }
                         }
                         // now
                         Item {
@@ -232,7 +226,7 @@ Island {
                         StyledText {
                             text: "Open Momo's tasks ›"
                             font.pixelSize: 12; color: Theme.primary
-                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { panel.visible = false; Momo.openPanel("tasks") } }
+                            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { panel.open = false; Momo.openPanel("tasks") } }
                         }
                     }
                 }
