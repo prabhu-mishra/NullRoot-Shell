@@ -4,8 +4,9 @@
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 
-sudo pacman -S --needed --noconfirm zsh starship zsh-autosuggestions zsh-syntax-highlighting \
-    zsh-completions fzf eza bat zoxide fastfetch ttf-jetbrains-mono-nerd
+pk=(zsh starship zsh-autosuggestions zsh-syntax-highlighting zsh-completions fzf eza bat zoxide fastfetch ttf-jetbrains-mono-nerd)
+# install.sh already got them; asks for sudo only if something is missing
+if [ -n "$(pacman -T "${pk[@]}" 2>/dev/null)" ]; then sudo pacman -S --needed --noconfirm "${pk[@]}"; fi
 fc-cache -f >/dev/null
 
 line_zsh="[ -r \"$here/zshrc\" ] && source \"$here/zshrc\""

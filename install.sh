@@ -25,7 +25,12 @@ PKGS=(
     networkmanager pipewire wireplumber upower
     matugen brightnessctl bluez bluez-utils libnotify python
     grim slurp ffmpeg qt6-multimedia-ffmpeg
+    kitty wl-clipboard cliphist curl xdg-utils glib2
+    cava satty wf-recorder qrencode playerctl
 )
+# the terminal setup's packages come in the same (single) pacman run
+TERM_PKGS=(zsh starship zsh-autosuggestions zsh-syntax-highlighting zsh-completions
+           fzf eza bat zoxide fastfetch ttf-jetbrains-mono-nerd)
 
 # ── looks ──────────────────────────────────────────────────────────────
 if [[ -t 1 && -z "${NO_COLOR:-}" && "${TERM:-dumb}" != dumb ]]; then
@@ -154,6 +159,7 @@ fi
 nap 0.15
 
 head_ "Getting packages"
+[[ $DO_TERMINAL == 1 ]] && PKGS+=("${TERM_PKGS[@]}")
 mapfile -t missing < <(pacman -T "${PKGS[@]}" 2>/dev/null || true)
 have=$(( ${#PKGS[@]} - ${#missing[@]} ))
 ok "$have of ${#PKGS[@]} already installed"
@@ -162,6 +168,15 @@ if (( ${#missing[@]} )); then
     printf '   %spacman asks for your password (sudo):%s\n\n' "$D" "$R"
     sudo pacman -S --needed --noconfirm "${missing[@]}"
     printf '\n'; ok "packages installed"
+fi
+
+# Bluetooth and Wi-Fi panels need their services running
+if systemctl list-unit-files bluetooth.service >/dev/null 2>&1 && ! systemctl is-enabled -q bluetooth.service 2>/dev/null; then
+    sudo systemctl enable --now bluetooth.service >/dev/null 2>&1 && ok "Bluetooth service turned on" || warn "couldn't turn on Bluetooth (sudo systemctl enable --now bluetooth)"
+fi
+if ! systemctl is-active -q NetworkManager.service 2>/dev/null; then
+    warn "NetworkManager isn't running, so the Wi-Fi panel stays empty."
+    warn "If you use it: sudo systemctl enable --now NetworkManager (turn off iwd / systemd-networkd first)"
 fi
 
 head_ "Fonts and icons"
