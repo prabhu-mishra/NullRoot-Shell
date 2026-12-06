@@ -222,6 +222,7 @@ Item {
                             if (drag.active) drag.follow(mapToItem(root, m.x, m.y))
                         }
                         onReleased: m => { if (drag.active) root.drop(mapToItem(root, m.x, m.y)) }
+                        onCanceled: root.cancel()
                         onClicked: if (!drag.active && !drag.justDropped) root.addHere(tile.modelData, -1, -1)
                     }
                 }
@@ -253,9 +254,11 @@ Item {
         z: 100
         opacity: 0.9
         smooth: true
-        scale: overPanel ? 0.6 : 1
-        transformOrigin: Item.TopLeft
-        Behavior on scale { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        // smaller while over the panel, shrinking around the point you're
+        // holding so it stays under the pointer
+        property real s: overPanel ? 0.6 : 1
+        Behavior on s { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        transform: Scale { origin.x: drag.grab.x; origin.y: drag.grab.y; xScale: ghost.s; yScale: ghost.s }
         readonly property bool overPanel: drag.at.x < panel.x + panel.width
     }
     // where it'll land
@@ -281,6 +284,7 @@ Item {
         prev.item.grabToImage(r => ghost.source = r.url, Qt.size(prev.natW, prev.natH))
         drag.active = true
     }
+    function cancel() { drag.active = false; ghost.source = "" }
     function drop(p) {
         drag.active = false
         drag.justDropped = true; unblock.restart()
