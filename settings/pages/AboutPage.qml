@@ -40,12 +40,13 @@ Page {
         height: 150
         radius: Theme.r(28)
         color: Theme.primaryContainer
-        Item {
+        NullLogo {
             id: logo
-            x: 28; anchors.verticalCenter: parent.verticalCenter
-            width: 92; height: 92
-            LoadingIndicator { anchors.fill: parent; interval: 1100 }
-            StyledText { anchors.centerIn: parent; text: "N"; font.pixelSize: 44; font.weight: Font.Black; color: Theme.colOnPrimary }
+            x: 24; anchors.verticalCenter: parent.verticalCenter
+            size: 112
+            hovered: logoHover.hovered
+            HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: logo.play() }
         }
         Column {
             anchors { left: logo.right; leftMargin: 24; verticalCenter: parent.verticalCenter }

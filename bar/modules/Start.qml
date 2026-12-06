@@ -3,16 +3,19 @@ import "../../config"
 import "../../components"
 import "../../services"
 
-// Start button: opens the launcher.
+// Start button: the NullRoot logo; opens the launcher.
 Island {
     interactive: true
     padding: 6
     onClicked: Ui.toggle("launcher")
-    Rectangle {
-        width: 22; height: 22
-        radius: Theme.barR(Ui.panel === "launcher" ? 7 : 11)
-        color: Theme.primary
-        Behavior on radius { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutBack } }
-        MaterialIcon { anchors.centerIn: parent; text: "grid_view"; fill: 1; size: 14; color: Theme.colOnPrimary }
+    // the NullRoot logo: wiggles when you point at it, builds itself again when the launcher opens
+    NullLogo {
+        id: logo
+        size: 26
+        tile: true
+        blink: Ui.panel === "launcher"
+        hovered: hover.hovered || Ui.panel === "launcher"
+        HoverHandler { id: hover }
+        Connections { target: Ui; function onPanelChanged() { if (Ui.panel === "launcher") logo.play() } }
     }
 }

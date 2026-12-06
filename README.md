@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/banner.png" alt="NullRoot-Shell" width="100%"></p>
+
 # NullRoot-Shell
 
 A Material 3 Expressive desktop shell for **Hyprland**, built with **Quickshell**.
@@ -8,7 +10,7 @@ bouncy animations.
 
 | | |
 |---|---|
-| **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button, cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
+| **Bar** | Two styles: floating **islands** (default) or one full-width **strip** that curves into the screen corners. Start button (the NullRoot logo, it wiggles when you point at it), cookie-shaped active workspace, now playing with spinning album art, tray, date/time, notifications, Wi-Fi / Bluetooth / volume / mic / battery, power |
 | **Wallpaper colours** | Pick a wallpaper and the whole shell, kitty and Hyprland borders recolour (via matugen). Or pick a ready-made theme instead (Settings → Appearance → Colours → *Colours from*): Nord, Gruvbox, Nightfox / Dayfox, Tokyo Night, Catppuccin (Mocha / Latte), Dracula, Rosé Pine, Everforest, Kanagawa, each in dark and light where it has one, with its own accent colours to lead with; the shell, terminal, borders and apps all follow. |
 | **App colours** | Your other apps follow too: GTK 3/4 (libadwaita), Qt/KDE (Dolphin, KDE Connect via a KDE colour scheme + qt6ct), Firefox (rounded Material tabs and toolbar), Discord (Vesktop/Vencord), VS Code and Spotify (spicetify). Each group has its own switch in Settings → Appearance → App colours |
 | **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
@@ -198,3 +200,11 @@ Momo (art, sounds, dialogue and the companion idea) comes from
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+## Logo
+
+<img src="assets/logo.svg" alt="NullRoot-Shell logo" width="96" align="left">
+
+The NullRoot-Shell logo is the root prompt **`#`** with a cursor `_` waiting for you: a shell that's yours. It lives in `assets/`: `logo.svg`, `logo.png` (512 px), `logo-mono.svg` (one colour, `currentColor`) and `banner.png`. In the shell it's drawn live (`components/NullLogo.qml`) in your theme's colours: it builds itself stroke by stroke when Settings or the launcher opens, the cursor blinks, and it wiggles under the pointer. Click it in Settings → About to watch it again.
+<br clear="left">
+

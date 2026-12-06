@@ -69,10 +69,14 @@ FloatingWindow {
                 id: brand
                 x: 20; y: 22
                 spacing: 12
-                Item {
-                    width: 40; height: 40
-                    LoadingIndicator { anchors.fill: parent; running: win.visible; interval: 900 }
-                    StyledText { anchors.centerIn: parent; text: "N"; font.pixelSize: 16; font.weight: Font.Black; color: Theme.colOnPrimary }
+                NullLogo {
+                    id: railLogo
+                    size: 44
+                    blink: win.visible
+                    hovered: railHover.hovered
+                    HoverHandler { id: railHover }
+                    TapHandler { onTapped: railLogo.play() }
+                    Connections { target: win; function onVisibleChanged() { if (win.visible) railLogo.play() } }
                 }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter

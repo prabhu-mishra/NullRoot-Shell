@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- NullRoot-Shell: the root prompt (#) with a waiting cursor, on a dark tile -->
+  <defs>
+    <linearGradient id="nr-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e221c"/><stop offset="1" stop-color="#140d0a"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="132" fill="url(#nr-bg)"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#ffb68b" stroke-opacity="0.13" stroke-width="26"/>
+  <g transform="rotate(-12 236 256)">
+    <rect x="186" y="132" width="34" height="248" rx="17" fill="#ffb68b"/>
+    <rect x="266" y="132" width="34" height="248" rx="17" fill="#ffb68b"/>
+    <rect x="128" y="198" width="230" height="34" rx="17" fill="#c8ca94"/>
+    <rect x="118" y="280" width="230" height="34" rx="17" fill="#c8ca94"/>
+  </g>
+  <rect x="352" y="318" width="64" height="30" rx="9" fill="#ffb68b"/>
+</svg>
