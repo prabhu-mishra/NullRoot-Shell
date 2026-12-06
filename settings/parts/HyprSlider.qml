@@ -22,6 +22,7 @@ SettingRow {
             from: HyprOpts.options[root.option]?.min ?? 0
             to: HyprOpts.options[root.option]?.max ?? 1
             stepSize: root.stepSize
+            format: root.format
             value: Number(HyprOpts.value(root.option, 0))
             onCommitted: v => HyprOpts.set(root.option, v)
         }

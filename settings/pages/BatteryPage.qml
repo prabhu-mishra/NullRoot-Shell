@@ -140,6 +140,22 @@ Page {
     SettingGroup {
         title: "When you're away"
         SliderRow {
+            key: "idleSaver"
+            icon: "animation"
+            title: "Screensaver after"
+            sub: "Expressive shapes and a wandering clock. Any key or mouse move ends it."
+            from: 0; to: 30; stepSize: 1
+            format: v => v <= 0 ? "Never" : Math.round(v) + " min"
+        }
+        SettingRow {
+            icon: "play_circle"
+            title: "Preview the screensaver"
+            sub: "Move the mouse or press a key to come back."
+            clickable: true
+            onClicked: { Ui.settingsOpen = false; Idle.showSaver() }
+            MaterialIcon { text: "chevron_right"; color: Theme.colOnSurfaceVariant }
+        }
+        SliderRow {
             key: "idleLock"
             icon: "lock_clock"
             title: "Lock after"

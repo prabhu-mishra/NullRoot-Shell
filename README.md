@@ -25,6 +25,13 @@ bouncy animations.
 | **Momo, your companion** | Peeks from a screen corner and comes out on `SUPER + M` or a click. Talk to her in Hinglish or English: reminders ("5 baje mummy ko call yaad dilana"), timers and Pomodoro, tasks, a journal, volume/brightness, night light, themes, screenshots, apps, weather, system status, music, maths. She speaks up only when it helps: task due, timer done, low battery, PC hot, time for a break. Hides in fullscreen. Optional AI (any OpenAI-compatible API, Ollama, or Anthropic) for free chat; Settings → Companion |
 | **Phones (KDE Connect)** | Your phone and tablet in Control centre → Phones: battery (also in the bar), ring to find it, send files or the clipboard, browse its storage, SMS. Phone notifications, clipboard and media sync on their own. Screenshots get a *Phone* button. Momo knows too: "phone kahan hai". Set up: install the KDE Connect app on the device, same Wi-Fi, tap it to pair |
 | **Session screen** | Lock, sleep, log out, restart, shut down on M3 Expressive shaped buttons |
+| **Keyboard shortcuts** | `SUPER + K` shows every bind from your `hyprland.lua`, grouped and searchable (`scripts/keybinds.py` names them from your comments or what they run) |
+| **Install / remove apps** | `SUPER + SHIFT + I`: search the Arch repos and the AUR, or browse what you installed; Install / Remove runs pacman or yay in a terminal |
+| **Web apps** | Any website as its own app window with its own icon in the launcher (Brave, Chromium, Chrome, Vivaldi, Edge `--app` windows); quick-add WhatsApp, ChatGPT, YouTube… Settings → Web apps |
+| **System** | Settings → System: NullRoot updates itself from git (runs `scripts/migrations/` and restarts safely), system updates, btrfs snapshots with snapper + snap-pac that boot from Limine, one-click developer tools (Node, Rust, Go, Python + uv, Docker, PostgreSQL…), fingerprint for sudo |
+| **Themes from a URL** | Paste a git URL in Settings → Appearance; NullRoot themes (`theme.json`) and themes made for other Hyprland setups (colour files + `backgrounds/`) both work |
+| **Screensaver** | After a few idle minutes: expressive shapes drifting in your colours and a wandering clock |
+| **Welcome** | A short tour on first start (look, keys, extras); again with `qs -p ~/NullRoot-Shell ipc call welcome open` |
 
 ## Install (Arch Linux)
 
@@ -82,6 +89,8 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 | `SUPER + C` | Control centre |
 | `SUPER + SHIFT + W` | Wallpaper dock |
 | `SUPER + I` | NullRoot Settings |
+| `SUPER + K` | Every shortcut, searchable |
+| `SUPER + SHIFT + I` | Install / remove apps |
 | `SUPER + M` | Momo (`SUPER + SHIFT + M` logs out) |
 | `SUPER + SHIFT + N` | Notification panel |
 | `SUPER + L` | Lock |

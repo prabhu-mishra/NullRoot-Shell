@@ -12,12 +12,14 @@ line that loads it, and takes both away again when switched off.
            Firefox on its "System theme" follows these too.
   qt       KDE colour scheme (Dolphin, KDE Connect…) + qt6ct / qt5ct palettes
   firefox  userChrome.css: rounded M3 tabs and toolbar in the palette
+  browser  Brave / Chromium / Chrome / Vivaldi / Edge theme colour and light/dark
   extra    Discord (Vesktop / Vencord), VS Code, Spotify (spicetify)
 """
 import configparser
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -371,6 +373,79 @@ def firefox_off():
         remove(os.path.join(chrome, "nullroot.css"))
 
 
+# ── Brave / Chromium ──
+# Chromium-based browsers take a theme colour on the command line. NullRoot
+# keeps it in the browser's own flags file (read on every start) and pushes it
+# to a running browser at once.
+CHROMIUMS = {  # binary: flags file in ~/.config
+    "brave-origin": "brave-origin-flags.conf", "brave": "brave-flags.conf", "chromium": "chromium-flags.conf",
+    "google-chrome-stable": "chrome-flags.conf", "vivaldi-stable": "vivaldi-stable.conf",
+    "microsoft-edge-stable": "microsoft-edge-stable-flags.conf", "helium-browser": "helium-browser-flags.conf",
+}
+FLAG_MARK = "# NullRoot-Shell colours (Settings → Appearance → App colours)"
+
+
+def _flag_lines(path):
+    if not os.path.exists(path):
+        return []
+    lines = open(path).read().split("\n")
+    out, skip = [], False
+    for l in lines:
+        if l.strip() == FLAG_MARK:
+            skip = True
+            continue
+        if skip and l.startswith("--set-"):
+            continue
+        skip = False
+        out.append(l)
+    while out and not out[-1].strip():
+        out.pop()
+    return out
+
+
+def running(exe):
+    """Is this browser open? Looks at each process's own program path only."""
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            argv0 = open(f"/proc/{pid}/cmdline", "rb").read().split(b"\0")[0].decode(errors="replace")
+        except OSError:
+            continue
+        if exe in argv0 and not argv0.endswith((".py", "sh")):
+            return True
+    return False
+
+
+def browser_apply(c, mode):
+    r, g, b = rgb(c["primary_container"] if mode == "dark" else c["primary"])
+    scheme = "dark" if mode == "dark" else "light"
+    flags = [f"--set-theme-color={r},{g},{b}", f"--set-color-scheme={scheme}"]
+    for exe, conf in CHROMIUMS.items():
+        if not shutil.which(exe):
+            continue
+        path = os.path.join(HOME, ".config", conf)
+        keep = _flag_lines(path)
+        write(path, "\n".join(keep + ([""] if keep else []) + [FLAG_MARK] + flags) + "\n")
+        # running? hand it the colour now (no new window)
+        if running(exe):
+            subprocess.Popen([exe, "--no-startup-window", *flags], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def browser_off():
+    for exe, conf in CHROMIUMS.items():
+        path = os.path.join(HOME, ".config", conf)
+        if not os.path.exists(path):
+            continue
+        keep = _flag_lines(path)
+        if any(l.strip() for l in keep):
+            write(path, "\n".join(keep) + "\n")
+        else:
+            os.remove(path)
+        if shutil.which(exe) and running(exe):
+            subprocess.Popen([exe, "--no-startup-window", "--set-default-theme"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 # ── Discord, VS Code, Spotify ──
 def discord_css(c):
     return f"""/**
@@ -486,10 +561,70 @@ EXTRA_PATHS = {
                 os.path.join(HOME, ".config", "Vencord", "themes", "nullroot.theme.css")],
     "vscode": [os.path.join(HOME, d, "extensions", "nullroot.nullroot-theme-1.0.0") for d in (".vscode", ".vscode-oss")],
     "spotify": [os.path.join(HOME, ".config", "spicetify", "Themes", "NullRoot")],
+    "btop": [os.path.join(HOME, ".config", "btop", "themes", "nullroot.theme")],
+    "nvim": [os.path.join(HOME, ".config", "nvim", "colors", "nullroot.lua")],
 }
 
 
+def btop_theme(c):
+    g = lambda k: c[k]
+    pairs = {
+        "main_bg": "", "main_fg": g("on_surface"), "title": g("on_surface"), "hi_fg": g("primary"),
+        "selected_bg": g("secondary_container"), "selected_fg": g("on_secondary_container"), "inactive_fg": g("outline"),
+        "graph_text": g("on_surface_variant"), "meter_bg": g("surface_container_highest"), "proc_misc": g("tertiary"),
+        "cpu_box": g("primary"), "mem_box": g("tertiary"), "net_box": g("secondary"), "proc_box": g("outline"),
+        "div_line": g("outline_variant"),
+        "temp_start": g("primary"), "temp_mid": g("tertiary"), "temp_end": g("error"),
+        "cpu_start": g("primary"), "cpu_mid": g("tertiary"), "cpu_end": g("error"),
+        "free_start": g("secondary"), "free_mid": g("secondary"), "free_end": g("primary"),
+        "cached_start": g("tertiary"), "cached_mid": g("tertiary"), "cached_end": g("primary"),
+        "available_start": g("primary"), "available_mid": g("primary"), "available_end": g("tertiary"),
+        "used_start": g("primary"), "used_mid": g("tertiary"), "used_end": g("error"),
+        "download_start": g("secondary"), "download_mid": g("primary"), "download_end": g("tertiary"),
+        "upload_start": g("tertiary"), "upload_mid": g("primary"), "upload_end": g("error"),
+        "process_start": g("primary"), "process_mid": g("tertiary"), "process_end": g("error"),
+    }
+    return f"# {MARK}: btop in your wallpaper colours\n" + "".join(f'theme[{k}]="{v}"\n' for k, v in pairs.items())
+
+
+def nvim_scheme(c, mode):
+    """A small Neovim colorscheme: :colorscheme nullroot"""
+    hl = {
+        "Normal": (c["on_surface"], c["surface"]), "NormalFloat": (c["on_surface"], c["surface_container_high"]),
+        "FloatBorder": (c["outline"], c["surface_container_high"]), "CursorLine": (None, c["surface_container_low"]),
+        "LineNr": (c["outline"], None), "CursorLineNr": (c["primary"], None), "Visual": (None, c["secondary_container"]),
+        "Pmenu": (c["on_surface"], c["surface_container_high"]), "PmenuSel": (c["on_primary"], c["primary"]),
+        "StatusLine": (c["on_surface"], c["surface_container"]), "StatusLineNC": (c["outline"], c["surface_container_low"]),
+        "WinSeparator": (c["outline_variant"], None), "Search": (c["on_tertiary"], c["tertiary"]),
+        "Comment": (c["outline"], None), "String": (c["tertiary"], None), "Number": (c["secondary"], None),
+        "Constant": (c["secondary"], None), "Keyword": (c["primary"], None), "Statement": (c["primary"], None),
+        "Function": (mix(c["primary"], c["on_surface"], 0.35), None), "Type": (mix(c["tertiary"], c["on_surface"], 0.3), None),
+        "Identifier": (c["on_surface"], None), "Special": (c["tertiary"], None), "PreProc": (c["secondary"], None),
+        "Error": (c["error"], None), "DiagnosticError": (c["error"], None), "DiagnosticWarn": (c["secondary"], None),
+        "DiagnosticInfo": (c["primary"], None), "DiagnosticHint": (c["tertiary"], None),
+        "SignColumn": (None, c["surface"]), "EndOfBuffer": (c["surface"], None), "MatchParen": (c["primary"], c["surface_container_highest"]),
+    }
+    lines = [f"-- {MARK}: Neovim in your wallpaper colours. Regenerated on every change.",
+             "vim.cmd('hi clear')", "vim.g.colors_name = 'nullroot'", f"vim.o.background = '{mode}'"]
+    for name, (fg, bg) in hl.items():
+        parts = ([f"fg = '{fg}'"] if fg else []) + ([f"bg = '{bg}'"] if bg else [])
+        lines.append(f"vim.api.nvim_set_hl(0, '{name}', {{ {', '.join(parts)} }})")
+    return "\n".join(lines) + "\n"
+
+
 def extra_apply(c, mode):
+    # btop: own theme file, picked in btop.conf only if btop is set up already
+    bdir = os.path.join(HOME, ".config", "btop")
+    write(os.path.join(bdir, "themes", "nullroot.theme"), btop_theme(c))
+    bconf = os.path.join(bdir, "btop.conf")
+    if os.path.exists(bconf):
+        txt = open(bconf).read()
+        if "nullroot.theme" not in txt:
+            txt = re.sub(r'^color_theme\s*=.*$', f'color_theme = "{os.path.join(bdir, "themes", "nullroot.theme")}"', txt, flags=re.M)
+            write(bconf, txt)
+    # Neovim: a colorscheme you can pick (:colorscheme nullroot)
+    if shutil.which("nvim") or os.path.isdir(os.path.join(HOME, ".config", "nvim")):
+        write(os.path.join(HOME, ".config", "nvim", "colors", "nullroot.lua"), nvim_scheme(c, mode))
     css = discord_css(c)
     for p in EXTRA_PATHS["discord"]:
         write(p, css)
@@ -518,7 +653,8 @@ def extra_off():
 
 
 GROUPS = {"gtk": (gtk_apply, gtk_off), "qt": (qt_apply, qt_off),
-          "firefox": (firefox_apply, firefox_off), "extra": (extra_apply, extra_off)}
+          "firefox": (firefox_apply, firefox_off), "browser": (browser_apply, browser_off),
+          "extra": (extra_apply, extra_off)}
 
 
 def apply(groups, c=None, mode=None):

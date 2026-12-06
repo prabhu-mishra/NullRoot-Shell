@@ -26,6 +26,8 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd(nr .. " ipc call capture reco
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(nr .. " ipc call wallpaper toggle"))
 hl.bind(mainMod .. " + C",      hl.dsp.exec_cmd(nr .. " ipc call controlcenter toggle"))
 hl.bind(mainMod .. " + I",      hl.dsp.exec_cmd(nr .. " ipc call settings toggle"))
+hl.bind(mainMod .. " + K",      hl.dsp.exec_cmd(nr .. " ipc call keybinds toggle"))      -- keyboard shortcuts
+hl.bind(mainMod .. " + SHIFT + I", hl.dsp.exec_cmd(nr .. " ipc call packages toggle"))  -- install / remove apps
 hl.bind(mainMod .. " + L",      hl.dsp.exec_cmd(nr .. " ipc call lock lock"))
 hl.bind(mainMod .. " + escape", hl.dsp.exec_cmd(nr .. " ipc call session toggle"))
 -- Default apps (NullRoot Settings → Default apps decides which app each one starts)

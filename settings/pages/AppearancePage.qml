@@ -48,7 +48,7 @@ Page {
                             asynchronous: true
                             sourceSize.width: 480
                             source: card.own ? "file://" + (Config.o.themeBackup?.wallpaper ?? Wallpapers.current)
-                                  : Themes.ready ? "file://" + Themes.wall(card.modelData.id) : ""
+                                  : (Themes.ready || card.modelData.user) ? "file://" + Themes.wall(card.modelData.id) : ""
                         }
                         Rectangle {
                             visible: card.current
@@ -80,6 +80,12 @@ Page {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: card.own ? Themes.reset() : Themes.apply(card.modelData.id)
                     }
+                    IconButton {
+                        visible: !!card.modelData.user
+                        anchors { right: parent.right; bottom: parent.bottom; margins: 8 }
+                        size: 32; icon: "delete"
+                        onClicked: Themes.removeUser(card.modelData.id)
+                    }
                 }
             }
         }
@@ -90,6 +96,24 @@ Page {
             text: Themes.pending ? "Drawing the theme wallpapers…"
                 : "A theme sets the wallpaper, colours, font, corners and focus border. Change anything afterwards as you like; “Your wallpaper” puts your own look back."
             font.pixelSize: 12; color: Theme.colOnSurfaceVariant
+        }
+        // add a theme from a git URL (or a folder)
+        Row {
+            width: parent.width
+            spacing: 10
+            TextBox {
+                id: themeUrl
+                width: parent.width - addTheme.width - 10
+                placeholderText: "Add a theme: paste its git URL (NullRoot or other Hyprland themes)"
+                onAccepted: Themes.install(text)
+            }
+            Chip { id: addTheme; anchors.verticalCenter: parent.verticalCenter; icon: "add"; text: "Add"; filled: true; onClicked: Themes.install(themeUrl.text) }
+        }
+        StyledText {
+            visible: Themes.installMsg !== ""
+            leftPadding: 8
+            text: Themes.installMsg
+            font.pixelSize: 12; color: Themes.installMsg.startsWith("Added") || Themes.installMsg.startsWith("Down") ? Theme.primary : Theme.errorColor
         }
     }
 
@@ -166,8 +190,13 @@ Page {
             onToggled: on => ColorGen.setApps("firefox", on)
         }
         SwitchRow {
-            key: "appExtra"; icon: "extension"; title: "Discord, VS Code, Spotify"
-            sub: "Vesktop/Vencord: pick the NullRoot theme. VS Code: pick the NullRoot colour theme. Spotify: spicetify config current_theme NullRoot."
+            key: "appBrowser"; icon: "travel_explore"; title: "Brave and Chromium browsers"
+            sub: "Brave, Chromium, Chrome, Vivaldi, Edge: toolbar colour and light/dark, right away and on every start."
+            onToggled: on => ColorGen.setApps("browser", on)
+        }
+        SwitchRow {
+            key: "appExtra"; icon: "extension"; title: "Discord, VS Code, Spotify, btop, Neovim"
+            sub: "Vesktop/Vencord: pick the NullRoot theme. VS Code: the NullRoot colour theme. Spotify: spicetify config current_theme NullRoot. btop picks it by itself. Neovim: :colorscheme nullroot"
             onToggled: on => ColorGen.setApps("extra", on)
         }
     }

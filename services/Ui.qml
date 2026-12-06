@@ -11,7 +11,8 @@ Singleton {
     function open(name) { panel = name }
     function close() { panel = "" }
     property string ccPage: "main"        // control centre page: main | wifi | bluetooth | sound | speedtest
-    property bool ccEdit: false           // control centre quick-toggle edit mode
+    property bool ccEdit: false
+    property string pkgQuery: ""        // text for the Install / remove apps panel when it opens           // control centre quick-toggle edit mode
 
     // NullRoot Settings window
     property bool settingsOpen: false

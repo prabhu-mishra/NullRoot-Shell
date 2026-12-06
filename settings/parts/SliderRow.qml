@@ -25,6 +25,7 @@ SettingRow {
             width: parent.width - 64
             from: root.from; to: root.to; stepSize: root.stepSize
             value: root.value
+            format: root.format
             onMoved: v => { if (root.live && root.key) Config.set(root.key, v) }
             onCommitted: v => { if (root.key) Config.set(root.key, v); root.committed(v) }
         }

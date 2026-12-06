@@ -15,6 +15,24 @@ Singleton {
     readonly property bool held: caffeine || mediaPlaying
     function toggleCaffeine() { caffeine = !caffeine }
 
+    // screensaver (screensaver/Screensaver.qml): shown while idle, gone on any input
+    property bool saver: false
+    function showSaver() { saver = true }
+    IdleMonitor {
+        id: saverIdle
+        enabled: !root.held && Config.o.idleSaver > 0 && !LockState.locked
+        timeout: Config.o.idleSaver * 60
+        onIsIdleChanged: root.saver = isIdle
+    }
+    // a preview from Settings / IPC: any input ends it (shortly after it starts)
+    IdleMonitor {
+        enabled: root.saver && !saverIdle.isIdle
+        timeout: 1
+        respectInhibitors: false
+        onIsIdleChanged: if (!isIdle) root.saver = false
+    }
+    Connections { target: LockState; function onLockedChanged() { if (LockState.locked) root.saver = false } }
+
     IdleMonitor {
         enabled: !root.held && Config.o.idleLock > 0
         timeout: Config.o.idleLock * 60

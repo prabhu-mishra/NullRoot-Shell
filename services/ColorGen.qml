@@ -16,7 +16,7 @@ Singleton {
     function init() {}
     // Settings → Appearance → App colours
     function appGroups() {
-        return [Config.o.appGtk ? "gtk" : "", Config.o.appQt ? "qt" : "", Config.o.appFirefox ? "firefox" : "", Config.o.appExtra ? "extra" : ""].filter(g => g)
+        return [Config.o.appGtk ? "gtk" : "", Config.o.appQt ? "qt" : "", Config.o.appFirefox ? "firefox" : "", Config.o.appBrowser ? "browser" : "", Config.o.appExtra ? "extra" : ""].filter(g => g)
     }
     readonly property string appsScript: decodeURIComponent(Qt.resolvedUrl("../scripts/apps_theme.py").toString().replace(/^file:\/\//, ""))
     function setApps(group, on) { Quickshell.execDetached(["python3", "-I", appsScript, on ? "apply" : "off", group]) }   // referenced from shell.qml so the singleton is created

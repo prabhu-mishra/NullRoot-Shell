@@ -91,6 +91,7 @@ Page {
                 { k: "SUPER + I", v: "NullRoot Settings" }, { k: "SUPER + SHIFT + W", v: "Wallpaper dock" },
                 { k: "SUPER + M", v: "Momo" }, { k: "SUPER + SHIFT + N", v: "Notifications" },
                 { k: "SUPER + L", v: "Lock" }, { k: "SUPER + Esc", v: "Session screen" },
+                { k: "SUPER + K", v: "All shortcuts" }, { k: "SUPER + SHIFT + I", v: "Install apps" },
                 { k: "Right-click desktop", v: "Edit widgets" }
             ]
             SettingRow {

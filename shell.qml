@@ -18,6 +18,10 @@ import "lock"
 import "session"
 import "widgets"
 import "settings"
+import "keybinds"
+import "packages"
+import "screensaver"
+import "welcome"
 import "services"
 
 ShellRoot {
@@ -42,6 +46,10 @@ ShellRoot {
     Session {}
     Lock {}
     SettingsWindow {}
+    Cheatsheet {}
+    PackagesPanel {}
+    Screensaver {}
+    Welcome {}
 
     // ── IPC: qs -p ~/NullRoot-Shell ipc call <target> <function> ──
     IpcHandler {
@@ -66,6 +74,25 @@ ShellRoot {
         function page(name: string): void { Ui.ccPage = name; Ui.open("cc") }
         // edit the quick toggles
         function edit(): void { Ui.ccPage = "main"; Ui.open("cc"); Ui.ccEdit = true }
+    }
+    IpcHandler {
+        target: "keybinds"
+        function toggle(): void { Ui.toggle("keybinds") }
+    }
+    IpcHandler {
+        target: "packages"
+        function toggle(): void { Ui.toggle("packages") }
+        // qs -p ~/NullRoot-Shell ipc call packages search obsidian
+        function search(text: string): void { Ui.pkgQuery = text; Ui.open("packages") }
+    }
+    IpcHandler {
+        target: "screensaver"
+        function start(): void { Idle.showSaver() }
+        function stop(): void { Idle.saver = false }
+    }
+    IpcHandler {
+        target: "welcome"
+        function open(): void { Ui.open("welcome") }
     }
     IpcHandler {
         target: "session"

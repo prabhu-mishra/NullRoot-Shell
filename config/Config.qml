@@ -51,7 +51,7 @@ Singleton {
         // night light: manual on, colour temperature (K), schedule none | custom | sun
         nightLight: false, nightTemp: 4000, nightSchedule: "none", nightFrom: "21:00", nightTo: "07:00",
         // idle: minutes until lock / screen off / sleep (0 = never); stay awake while media plays
-        idleLock: 5, idleScreenOff: 10, idleSuspend: 0, idleMedia: true,
+        welcomeDone: false, idleSaver: 3, idleLock: 5, idleScreenOff: 10, idleSuspend: 0, idleMedia: true,
         // weather + clock panel; place found by name, stored as coordinates
         weatherPlace: "", weatherLat: 0, weatherLon: 0, weatherUnit: "c",
         // updates badge, clipboard history, screen capture
@@ -71,7 +71,7 @@ Singleton {
         // theme preset id ("" = colours from your wallpaper) and what it replaced
         theme: "", themeBackup: null,
         // other apps in the shell's colours (scripts/apps_theme.py)
-        appGtk: true, appQt: true, appFirefox: true, appExtra: true,
+        appGtk: true, appQt: true, appFirefox: true, appBrowser: true, appExtra: true,
         pipMode: "follow", pipSize: "small", pipCorner: "br",
         updatesCheck: true, clipHistory: true, clipMax: 200, recordAudio: false, captureDir: "",
         // windows / input (hyprland) overrides: { "general:gaps_in": 5, ... }
@@ -138,6 +138,8 @@ Singleton {
             property string nightSchedule: "none"
             property string nightFrom: "21:00"
             property string nightTo: "07:00"
+            property bool welcomeDone: false
+            property int idleSaver: 3
             property int idleLock: 5
             property int idleScreenOff: 10
             property int idleSuspend: 0
@@ -172,6 +174,7 @@ Singleton {
             property bool appGtk: true
             property bool appQt: true
             property bool appFirefox: true
+            property bool appBrowser: true
             property bool appExtra: true
             property string pipMode: "follow"
             property string pipSize: "small"

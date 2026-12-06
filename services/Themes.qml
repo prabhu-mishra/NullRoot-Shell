@@ -13,7 +13,34 @@ Singleton {
     readonly property string script: Quickshell.shellDir + "/scripts/themes.py"
     readonly property string mono: "JetBrainsMono Nerd Font"
 
-    readonly property var list: [
+    readonly property var list: builtins.concat(userThemes)
+    // themes you added (scripts/usertheme.py, ~/.config/nullroot/themes)
+    property var userThemes: []
+    readonly property string userScript: Quickshell.shellDir + "/scripts/usertheme.py"
+    property string installMsg: ""
+    function loadUser() { userLister.running = true }
+    function install(url) {
+        if (installer.running || !url.trim()) return
+        installMsg = "Downloading…"
+        installer.command = ["python3", "-I", userScript, "install", url.trim()]
+        installer.running = true
+    }
+    function removeUser(id) {
+        if (Config.o.theme === id) reset()
+        remover.command = ["python3", "-I", userScript, "remove", id]
+        remover.running = true
+    }
+    Process { id: userLister; running: true; command: ["python3", "-I", root.userScript, "list"]
+        stdout: StdioCollector { onStreamFinished: { try { root.userThemes = JSON.parse(text) } catch (e) {} } } }
+    Process {
+        id: installer
+        property string err: ""
+        stdout: StdioCollector { onStreamFinished: { try { const t = JSON.parse(text); root.installMsg = "Added " + t.name; root.loadUser() } catch (e) {} } }
+        stderr: StdioCollector { onStreamFinished: if (text.trim()) root.installMsg = text.trim().split("\n").pop() }
+    }
+    Process { id: remover; onExited: root.loadUser() }
+
+    readonly property var builtins: [
         { id: "battleground", name: "Battleground", icon: "paragliding", desc: "Airdrop at dusk",
           seed: "#e0a040", dark: true, scheme: "scheme-vibrant", font: "Roboto Condensed", rounding: 0.6, barRadius: 8, border: "comet" },
         { id: "tactical", name: "Tactical", icon: "my_location", desc: "Radar, callouts, two teams",
@@ -29,7 +56,7 @@ Singleton {
     ]
     readonly property var keys: ["darkMode", "scheme", "fontFamily", "rounding", "barRadius", "borderStyle"]
     function find(id) { return list.find(t => t.id === id) ?? null }
-    function wall(id) { return dir + "/" + id + ".png" }
+    function wall(id) { const u = userThemes.find(t => t.id === id); return u ? u.wallpaper : dir + "/" + id + ".png" }
     readonly property var active: find(Config.o.theme)
 
     // what the colour generator should start from
@@ -45,7 +72,7 @@ Singleton {
     function apply(id) {
         const t = find(id)
         if (!t) return
-        if (drawer.running || !ready) { pending = id; ensure(); return }
+        if (!t.user && (drawer.running || !ready)) { pending = id; ensure(); return }
         if (!Config.o.theme) {
             const b = { wallpaper: Wallpapers.current }
             for (const k of keys) b[k] = Config.o[k]

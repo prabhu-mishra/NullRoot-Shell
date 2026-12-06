@@ -13,7 +13,7 @@ Page {
 
     Component.onCompleted: DefaultApps.scan()
 
-    readonly property var keys: ({ terminal: "Super + Q", files: "Super + E", browser: "Super + B", editor: "Super + N", ai: "Super + G" })
+    readonly property var keys: ({ terminal: "Super + W", files: "Super + E", browser: "Super + B", editor: "Super + N", ai: "Super + G" })
 
     StyledText {
         visible: !DefaultApps.loaded
