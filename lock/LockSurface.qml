@@ -236,10 +236,15 @@ Item {
                     scale: slot.sc
                     transformOrigin: Item.TopLeft
                     enabled: false                  // to look at; nothing to press while locked
-                    Component.onCompleted: setSource("../widgets/faces/" + Widgets.faceFiles[slot.w.type] + ".qml")
+                    readonly property string pluginId: slot.w.type.startsWith("plugin:") ? slot.w.type.slice(7) : ""
+                    Component.onCompleted: {
+                        if (pluginId) { if (Plugins.isEnabled(pluginId)) setSource(Plugins.file(Plugins.find(pluginId), "desktop"), { plugin: Plugins.api(pluginId) }) }
+                        else if (Widgets.faceFiles[slot.w.type]) setSource("../widgets/faces/" + Widgets.faceFiles[slot.w.type] + ".qml", { widget: Widgets.lockData(slot.w), style: slot.w.style })
+                    }
                     onLoaded: {
+                        if (pluginId) return
                         if (item.hasOwnProperty("style")) item.style = Qt.binding(() => slot.w.style)
-                        if (item.hasOwnProperty("widget")) item.widget = { id: "lock-" + slot.w.type, type: slot.w.type, style: slot.w.style, text: "" }
+                        if (item.hasOwnProperty("widget")) item.widget = Qt.binding(() => Widgets.lockData(slot.w))
                     }
                 }
 

@@ -99,8 +99,13 @@ Singleton {
 
     // ── lock screen widgets (lock/LockSurface.qml, Settings → Battery & lock) ──
     // just to look at: nothing private (notes, photos) and nothing that changes the system
-    readonly property var lockKinds: ["calendar", "weather", "sun", "progress", "battery", "phone", "timer", "todo",
-                                      "system", "thermal", "network", "lyrics", "visualiser", "palette", "fetch"]
+    // every widget there is, plugins too (the clock is already the big one in the middle, but you may want another)
+    readonly property var lockKinds: kinds.map(k => k.type)
+    // the one on the desktop of the same kind: a note, photo, text or sticker shows what you gave it there
+    function lockData(w) {
+        const d = items.find(x => x.type === w.type)
+        return Object.assign({}, d ?? { id: "lock-" + w.type, text: "" }, { type: w.type, style: w.style })
+    }
     readonly property var lockItems: lockPlace((Config.o.lockWidgetsOn ? (Config.o.lockWidgets ?? []) : []).filter(w => lockKinds.includes(w.type)))
     function lockHas(type) { return (LockState.locked || Ui.lockPreview) && lockItems.some(w => w.type === type) }
     // each one: { type, style, x, y, size }. x and y are where its middle sits, as a

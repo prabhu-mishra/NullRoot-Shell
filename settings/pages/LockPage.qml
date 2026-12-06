@@ -59,7 +59,7 @@ Page {
         SwitchRow { key: "lockMedia";   icon: "music_note";    title: "Music controls"; sub: "Play, pause and skip without unlocking" }
         SwitchRow { key: "lockWeather"; icon: "partly_cloudy_day"; title: "Weather";     sub: "Under the clock. Needs a place in Settings → Display" }
         SwitchRow { key: "lockNotifs";  icon: "notifications"; title: "Waiting notifications"; sub: "How many, and from which apps. Never what they say." }
-        SwitchRow { key: "lockWidgetsOn"; icon: "widgets"; title: "Widgets"; sub: "Only to look at: nothing private, nothing to press." }
+        SwitchRow { key: "lockWidgetsOn"; icon: "widgets"; title: "Widgets"; sub: "Only to look at, nothing to press. Notes, photos and to-dos show to anyone at your screen." }
     }
 
     SettingGroup {
@@ -100,7 +100,7 @@ Page {
         SettingRow {
             icon: "add_box"
             title: "Add"
-            sub: "Each goes on the emptier side; move it with Edit layout"
+            sub: "Every widget, plugins too. A note, photo, text or sticker shows what you gave it on the desktop. Move them with Edit layout."
             wide: true
             Flow {
                 width: parent.width
