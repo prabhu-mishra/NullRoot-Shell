@@ -168,7 +168,6 @@ Page {
 
     SettingGroup {
         title: "Clock"
-        SwitchRow { key: "clock24h";     icon: "schedule";       title: "24-hour time" }
         SwitchRow { key: "clockSeconds"; icon: "timer";          title: "Show seconds" }
         SwitchRow { key: "clockDate";    icon: "calendar_today"; title: "Show the date" }
     }

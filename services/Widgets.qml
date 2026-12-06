@@ -97,7 +97,7 @@ Singleton {
     function has(type) { return items.some(w => w.type === type) || lockHas(type) }
     function onDesktop(type) { return items.some(w => w.type === type) }
 
-    // ── lock screen widgets (modules/lock/LockSurface.qml, Settings → Battery & lock) ──
+    // ── lock screen widgets (modules/lock/LockSurface.qml, Settings → Lock screen) ──
     // just to look at: nothing private (notes, photos) and nothing that changes the system
     // every widget there is, plugins too (the clock is already the big one in the middle, but you may want another)
     readonly property var lockKinds: kinds.map(k => k.type)

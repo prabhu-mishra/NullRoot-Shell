@@ -6,7 +6,7 @@ import Quickshell.Services.Mpris
 import "../config"
 
 // Idle: lock, turn the screen off and sleep after the minutes set in
-// Settings → Battery. Caffeine keeps everything awake. While music or a
+// Settings → Power & battery. Caffeine keeps everything awake. While music or a
 // video plays (and "stay awake while media plays" is on) nothing happens.
 Singleton {
     id: root

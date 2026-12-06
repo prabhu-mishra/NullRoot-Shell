@@ -85,28 +85,11 @@ Page {
 
     SettingGroup {
         title: "Shortcuts"
-        Repeater {
-            model: [
-                { k: "SUPER + A", v: "Launcher" }, { k: "SUPER + C", v: "Control centre" },
-                { k: "SUPER + W", v: "Terminal" }, { k: "SUPER + Q", v: "Close window" },
-                { k: "SUPER + I", v: "NullRoot Settings" }, { k: "SUPER + SHIFT + W", v: "Wallpaper dock" },
-                { k: "SUPER + M", v: "Momo" }, { k: "SUPER + SHIFT + N", v: "Notifications" },
-                { k: "SUPER + L", v: "Lock" }, { k: "SUPER + Esc", v: "Session screen" },
-                { k: "SUPER + K", v: "All shortcuts" }, { k: "SUPER + SHIFT + I", v: "Install apps" },
-                { k: "SUPER + SHIFT + L", v: "Workspace layout" }, { k: "SUPER + ALT + M", v: "Minimize" },
-                { k: "SUPER + CTRL + X", v: "Agents" }, { k: "SUPER + `", v: "Drop-down console" },
-                { k: "SUPER + ALT + D (hold)", v: "Dictation" }, { k: "SUPER + CTRL + , / .", v: "Other screen" },
-                { k: "Right-click desktop", v: "Edit widgets" }
-            ]
-            SettingRow {
-                required property var modelData
-                title: modelData.v
-                Rectangle {
-                    height: 30; width: keyText.implicitWidth + 20; radius: 8
-                    color: Theme.surfaceContainerHighest
-                    StyledText { id: keyText; anchors.centerIn: parent; text: modelData.k; font.family: "monospace"; font.pixelSize: 12 }
-                }
-            }
+        SettingRow {
+            icon: "keyboard"
+            title: "Every shortcut, searchable"
+            sub: "Read from your hyprland.lua, so it's always up to date. Super + K from anywhere."
+            Chip { icon: "open_in_new"; text: "Show"; filled: true; onClicked: { Ui.settingsOpen = false; Ui.toggle("keybinds") } }
         }
     }
 

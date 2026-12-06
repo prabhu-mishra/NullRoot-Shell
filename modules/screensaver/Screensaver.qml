@@ -5,7 +5,7 @@ import "../../config"
 import "../../components"
 import "../../services"
 
-// Screensaver: after a few idle minutes (Settings → Battery) every screen
+// Screensaver: after a few idle minutes (Settings → Power & battery) every screen
 // goes dark with big expressive shapes slowly drifting and morphing in your
 // colours, and a clock that wanders so nothing burns in. Any key or mouse
 // move brings the desktop back.

@@ -15,6 +15,7 @@ bouncy animations.
 | **App colours** | Your other apps follow too: GTK 3/4 (libadwaita), Qt/KDE (Dolphin, KDE Connect via a KDE colour scheme + qt6ct), Firefox (rounded Material tabs and toolbar), Discord (Vesktop/Vencord), VS Code and Spotify (spicetify). Each group has its own switch in Settings → Appearance → App colours |
 | **Wallpaper dock** | Endless bottom carousel; the shell draws the wallpaper itself with a crossfade (no hyprpaper/swww needed) |
 | **Wallpaper check** | Settings → *Wallpaper* → **Check wallpapers** (or `ipc call wallpaper check`, or `scripts/wallcheck.py`) finds pictures that are broken (empty, not a picture, won't open), damaged (cut off, corrupt), carry junk after the picture, or have the wrong extension. Shows what it found first; **Fix them** puts broken ones in the Trash, trims the junk (the original goes to the Trash) and renames mislabelled ones. Your current wallpaper is never touched, and nothing is deleted for good. |
+| **Icons & cursor** | Settings → *Icons & cursor*: every installed icon theme and cursor theme with a preview (cursor pictures are read straight from the theme's Xcursor files), pick one and it's used everywhere: GTK and Qt apps, Dolphin, X apps, Hyprland and NullRoot itself (the cursor changes right away and comes back after each login; the launcher, tray and notifications show new icons after *Restart NullRoot*). Pointer size 24–48. *Get more themes* installs Papirus, Dracula, Tela Circle Dracula, Bibata, Catppuccin, Capitaine and more in a terminal; they show up by themselves when done. |
 | **Launcher** | M3 search: fuzzy matching, most-used apps first, terminal apps open in kitty |
 | **Control centre** | Wi-Fi and Bluetooth tiles that open their own pages (join networks, pair devices), round toggles (silent, mic, dark mode, screenshot, widgets), tall volume + brightness sliders beside the music, CPU/RAM/disk/battery gauges, notification history |
 | **Desktop widgets** | 25 kinds, most with several looks. Right-click the desktop → *Add widgets*: a gallery slides in from the left with categories and a live preview of every look; click one, or hold it and drag it onto the desktop. *Edit widgets* to move, resize (−/+), set options (⚙), restyle (🎨) or remove. Clock (digital, stacked, analog with numbers / dots / lines, seconds and a date bubble or turning badge, shape, world, pixel, quote), calendar (month, week + agenda, today), now playing (card, disc, pill), system (rings, bars, graph), day progress (bars, rings, year dots), battery (ring, bar with your phone), sticky notes, weather (now, hourly curve, week), sun arc, timer / Pomodoro, to-do (Momo's tasks), network speed graph, temperatures with power profile, photo frame (card, polaroid, shape), your colours, synced lyrics (lrclib.net), audio visualiser (bars, mirror, wave, ring, dots, aurora; needs cava), GitHub contributions, fetch card, Steam games, phone (KDE Connect), quick toggles, your own text (font, colour, alignment), stickers (pictures and GIFs, drop a file on it), a user card with a greeting |
@@ -151,6 +152,18 @@ qs -p ~/NullRoot-Shell ipc call layouts set scroll       # the focused workspace
 
 Everything in **NullRoot Settings** applies instantly and is saved in
 `~/.local/state/quickshell/by-shell/<id>/config.json` (widgets in `widgets.json`).
+
+The pages are grouped the way you'd look for them:
+
+| Section | Pages |
+|---|---|
+| **Look & feel** | Appearance, Wallpaper, Icons & cursor, Lock screen (and the login screen) |
+| **Desktop** | Bar, Control centre, Widgets, Notifications, Windows, Companion |
+| **Devices** | Display, Keyboard & mouse, Power & battery |
+| **Apps** | Default apps, Web apps, Terminal, Accounts, Plugins |
+| **System** | Language & region (with the weather place), System, About |
+
+Each setting lives in one place only.
 
 The *Windows* and *Keyboard & mouse* pages change Hyprland live through `hyprctl eval`.
 Your `hyprland.lua` is never edited: the shell re-applies only the options you changed

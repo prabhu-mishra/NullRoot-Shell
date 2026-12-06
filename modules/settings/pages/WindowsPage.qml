@@ -27,6 +27,11 @@ Page {
         HyprSlider { option: "general:gaps_in";  icon: "padding";      title: "Gaps between windows"; unit: "px" }
         HyprSlider { option: "general:gaps_out"; icon: "fit_screen";   title: "Gaps at the screen edge"; unit: "px" }
         HyprSwitch { option: "general:resize_on_border"; icon: "drag_pan"; title: "Resize by dragging borders" }
+        SwitchRow {
+            key: "floatBar"; icon: "web_asset"
+            title: "Titlebar on floating windows"
+            sub: "Minimize, maximize, tile and close above the window you're using."
+        }
     }
 
     SettingGroup {

@@ -8,7 +8,7 @@ import "../parts"
 
 Page {
     id: page
-    title: "Battery"
+    title: "Power & battery"
     sub: "How healthy your battery is, and a charge limit that keeps it healthy for longer."
 
     readonly property string setupScript: decodeURIComponent(

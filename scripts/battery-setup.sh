@@ -14,4 +14,4 @@ udevadm control --reload-rules
 udevadm trigger --subsystem-match=power_supply --action=change
 sleep 1
 ls -l /sys/class/power_supply/BAT*/charge_control_end_threshold
-echo "Done. Set the limit in NullRoot Settings → Battery."
+echo "Done. Set the limit in NullRoot Settings → Power & battery."

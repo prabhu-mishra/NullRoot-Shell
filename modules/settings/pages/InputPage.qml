@@ -70,11 +70,6 @@ Page {
             title: "Gestures"
             sub: "3 fingers: ← → workspaces, ↑ overview, ↓ control centre.  4 fingers: ← → take the window along, ↑ launcher, ↓ fullscreen."
         }
-        SwitchRow {
-            key: "floatBar"; icon: "web_asset"
-            title: "Titlebar on floating windows"
-            sub: "Minimize, maximize, tile and close above the window you're using."
-        }
     }
 
     SettingGroup {

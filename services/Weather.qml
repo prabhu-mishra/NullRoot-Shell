@@ -5,7 +5,7 @@ import Quickshell.Io
 import "../config"
 
 // Weather from Open-Meteo (free, no key). Your place is set by name in
-// Settings → Display → Weather; only its coordinates are sent.
+// Settings → Language & region → Weather; only its coordinates are sent.
 // Also gives today's sunrise/sunset to Night light.
 Singleton {
     id: root

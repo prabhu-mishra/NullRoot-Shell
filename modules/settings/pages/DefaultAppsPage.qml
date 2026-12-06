@@ -182,7 +182,7 @@ Page {
         SettingRow {
             icon: "keyboard"
             title: "Shortcuts"
-            sub: "Super + Q terminal · Super + E files · Super + B browser · Super + N code editor · Super + G AI agent"
+            sub: "Super + W terminal · Super + E files · Super + B browser · Super + N code editor · Super + G AI agent"
         }
         SettingRow {
             icon: "terminal"

@@ -30,28 +30,6 @@ Page {
         }
     }
 
-    SettingGroup {
-        title: "Add a widget"
-        Item {
-            width: parent.width
-            height: addFlow.implicitHeight + 28
-            Flow {
-                id: addFlow
-                x: 16; y: 14
-                width: parent.width - 32
-                spacing: 8
-                Repeater {
-                    model: Widgets.kinds
-                    Chip {
-                        required property var modelData
-                        icon: modelData.icon
-                        text: modelData.name
-                        onClicked: Widgets.add(modelData.type, 80 + Math.round(Math.random() * 30) * 8, 60 + Math.round(Math.random() * 20) * 8)
-                    }
-                }
-            }
-        }
-    }
 
     SettingGroup {
         title: "On your desktop"

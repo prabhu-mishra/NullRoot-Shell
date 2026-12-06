@@ -18,7 +18,8 @@ Variants {
         screen: modelData
         readonly property var mon: Hyprland.monitorFor(modelData)
         readonly property var w: Wins.activeIpc
-        readonly property bool here: Wins.activeFloating && Config.o.floatBar && (w.monitor === mon?.id)
+        // NullRoot's own windows (Settings…) have their own controls
+        readonly property bool here: Wins.activeFloating && Config.o.floatBar && (w.monitor === mon?.id) && w.class !== "org.quickshell"
         visible: here || pill.opacity > 0
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "nullroot-floatbar"

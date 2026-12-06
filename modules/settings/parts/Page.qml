@@ -14,9 +14,10 @@ Flickable {
 
     Column {
         id: col
-        x: 28
+        // readable width, centred when the window is wide; full width when it's narrow
+        width: Math.min(root.width - (root.width < 700 ? 40 : 56), 960)
+        x: Math.max(root.width < 700 ? 20 : 28, (root.width - width) / 2)
         y: 24
-        width: Math.min(root.width - 56, 720)
         spacing: 20
         Column {
             width: parent.width
