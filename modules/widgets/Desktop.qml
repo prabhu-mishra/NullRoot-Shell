@@ -120,7 +120,12 @@ PanelWindow {
             Component {
                 id: pluginC
                 Loader {
-                    Component.onCompleted: setSource(Plugins.file(Plugins.find(holder.pluginId), "desktop"), { plugin: Plugins.api(holder.pluginId) })
+                    // the plugin list is scanned in the background, so at startup the file may not
+                    // be known yet: load it as soon as it is (and again if it changes)
+                    readonly property string url: Plugins.file(Plugins.find(holder.pluginId), "desktop")
+                    function load() { if (url) setSource(url, { plugin: Plugins.api(holder.pluginId) }) }
+                    onUrlChanged: load()
+                    Component.onCompleted: load()
                     onStatusChanged: if (status === Loader.Error) Plugins.markFailed(holder.pluginId, "desktop")
                 }
             }
