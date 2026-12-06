@@ -188,6 +188,66 @@ Page {
         }
     }
 
+    // ── Claude: tell me when it's done or needs me ──
+    SettingGroup {
+        title: "Claude Code in the notch"
+        visible: Accounts.claude.installed
+        SettingRow {
+            icon: ClaudeWatch.asksHooked ? "notifications_active" : "notification_add"
+            title: ClaudeWatch.asksHooked ? "Claude talks to NullRoot" : ClaudeWatch.hooked ? "Update the lines" : "Set it up once"
+            sub: ClaudeWatch.asksHooked
+                 ? "When Claude asks for permission, the notch opens with Allow, Always, Deny, Deny & stop or In terminal. Open the notch → Claude tab for Bit and your sessions. (With a bar instead of the notch or island, Claude asks in the terminal and you get a notification.)"
+                 : ClaudeWatch.hooked
+                 ? "You have the older lines. The new ones also let you answer Claude's permission requests from the notch."
+                 : "Copy the lines below into ~/.claude/settings.json (and each extra account's settings.json). If that file already has \"hooks\", put these inside it. Then restart Claude."
+            wide: true
+            Column {
+                width: parent.width
+                spacing: 8
+                Rectangle {
+                    visible: !ClaudeWatch.asksHooked
+                    width: parent.width; height: Math.min(snip.implicitHeight, 220) + 20
+                    clip: true
+                    radius: Theme.r(14)
+                    color: Theme.surfaceContainerHighest
+                    StyledText {
+                        id: snip
+                        x: 12; y: 10; width: parent.width - 24
+                        text: ClaudeWatch.snippet
+                        font.family: "monospace"; font.pixelSize: 11
+                        wrapMode: Text.WrapAnywhere
+                        color: Theme.colOnSurfaceVariant
+                    }
+                }
+                Flow {
+                    width: parent.width
+                    spacing: 6
+                    Chip { icon: "content_copy"; text: copied.running ? "Copied" : "Copy the lines"; filled: !ClaudeWatch.asksHooked; onClicked: { ClaudeWatch.copySnippet(); copied.restart() }
+                           Timer { id: copied; interval: 2000 } }
+                    Chip { icon: "refresh"; text: "Check again"; visible: !ClaudeWatch.asksHooked; onClicked: ClaudeWatch.check() }
+                    Chip { icon: "science"; text: "Try it"; onClicked: { Ui.settingsOpen = false; ClaudeWatch.test() } }
+                }
+            }
+        }
+        SliderRow {
+            key: "claudeAskWait"; icon: "hourglass_top"; title: "Wait for my answer"
+            from: 10; to: 590; stepSize: 10
+            format: v => Math.round(v) < 60 ? Math.round(v) + " s" : Math.floor(v / 60) + " min" + (Math.round(v) % 60 ? " " + Math.round(v) % 60 + " s" : "")
+        }
+        SwitchRow { key: "claudeNotifyDone"; icon: "task_alt"; title: "When it finishes"; sub: "Its answer is ready" }
+        SwitchRow { key: "claudeNotifyAsk"; icon: "front_hand"; title: "When it needs you"; sub: "A permission to give, or it's waiting for you" }
+        SwitchRow { key: "claudeQuietFocused"; icon: "visibility_off"; title: "Not while I'm looking at it"; sub: "Quiet when its terminal is the window you're on" }
+        Repeater {
+            model: ClaudeWatch.recent.slice(0, 3)
+            SettingRow {
+                required property var modelData
+                icon: modelData.kind === "done" ? "task_alt" : "front_hand"
+                title: modelData.project + " · " + modelData.message
+                sub: Qt.formatTime(new Date(modelData.time), "hh:mm")
+            }
+        }
+    }
+
     // ── GitHub ──
     SettingGroup {
         title: "GitHub"

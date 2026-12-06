@@ -32,7 +32,7 @@ PanelWindow {
     readonly property var battery: UPower.displayDevice
     readonly property string user: Quickshell.env("USER") ?? "user"
 
-    // "main" | "wifi" | "bluetooth" | "phones" | "android" | "sound" | "speedtest"  (Ui.ccPage so IPC can open a page)
+    // "main" | "wifi" | "bluetooth" | "phones" | "android" | "ports" | "sound" | "speedtest"  (Ui.ccPage so IPC can open a page)
     readonly property string page: Ui.ccPage
 
     PwObjectTracker { objects: [win.sink, win.source] }
@@ -426,6 +426,14 @@ PanelWindow {
                 width: parent.width
                 height: parent.height
                 x: win.page === "android" ? 0 : width
+                visible: x < width
+                Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
+                onBack: Ui.ccPage = "main"
+            }
+            PortsPage {
+                width: parent.width
+                height: parent.height
+                x: win.page === "ports" ? 0 : width
                 visible: x < width
                 Behavior on x { NumberAnimation { duration: Theme.dur(420); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
                 onBack: Ui.ccPage = "main"

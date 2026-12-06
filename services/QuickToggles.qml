@@ -27,9 +27,10 @@ Singleton {
         { id: "momo",       name: "Momo",        icon: "pets" },
         { id: "phones",     name: "Phones",      icon: "phonelink_ring" },
         { id: "devmode",    name: "Developer",   icon: "code" },
-        { id: "android",    name: "Android",     icon: "adb" }
+        { id: "android",    name: "Android",     icon: "adb" },
+        { id: "ports",      name: "Ports",       icon: "lan" }
     ]
-    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets", "momo", "phones", "devmode", "android"]
+    readonly property var defaults: ["silent", "mic", "dark", "nightlight", "caffeine", "screenshot", "record", "clipboard", "overview", "widgets", "momo", "phones", "devmode", "android", "ports"]
     readonly property var order: (Config.o.ccToggles ?? defaults).filter(id => all.some(t => t.id === id))
     readonly property var hidden: all.filter(t => !order.includes(t.id))
     function info(id) { return all.find(t => t.id === id) ?? { id: id, name: id, icon: "help" } }
@@ -63,6 +64,7 @@ Singleton {
         case "record": return Capture.recording ? Capture.clock(Capture.elapsed) : "Record"
         case "phones": return Phones.main && Phones.main.battery >= 0 ? Phones.main.battery + "%" : "Phones"
         case "devmode": return Modes.dev ? "Developer" : "Normal"
+        case "ports": return Ports.dev.length === 1 ? Ports.dev[0].label + " · " + Ports.dev[0].port : Ports.dev.length > 1 ? Ports.dev.length + " servers" : "Ports"
         case "android": return Android.online.length === 1 ? Android.online[0].name : Android.online.length > 1 ? Android.online.length + " devices" : "Android"
         }
         return info(id).name
@@ -80,6 +82,7 @@ Singleton {
         case "phones": return Phones.connected.length > 0
         case "devmode": return Modes.dev
         case "android": return Android.online.length > 0
+        case "ports": return Ports.dev.length > 0
         }
         return false
     }
@@ -103,6 +106,7 @@ Singleton {
         case "momo": Config.set("momoEnabled", !Config.o.momoEnabled); break
         case "devmode": Modes.toggle(); break
         case "android": Ui.ccPage = "android"; break
+        case "ports": Ui.ccPage = "ports"; break
         }
     }
 }

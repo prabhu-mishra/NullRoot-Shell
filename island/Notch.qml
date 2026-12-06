@@ -34,11 +34,11 @@ PanelWindow {
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "nullroot-notch"
-    WlrLayershell.keyboardFocus: opened ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: opened || asking ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     anchors.top: true
     exclusiveZone: Theme.barHeight            // windows keep the same room as with a bar
     implicitWidth: 680
-    implicitHeight: 460
+    implicitHeight: 600
     color: "transparent"
     mask: Region { item: body }
 
@@ -77,13 +77,26 @@ PanelWindow {
     Connections {
         target: Ui
         function onPanelChanged() { if (Ui.panel !== "") win.opened = false }
+        function onNotchTab(t) { if (win.visible && win.screen?.name === Hyprland.focusedMonitor?.name) { win.tab = t; win.opened = true } }
         function onNotchToggle() { if (win.visible && win.screen?.name === Hyprland.focusedMonitor?.name) win.opened = !win.opened }
     }
 
-    readonly property string state_: opened ? "open" : playing ? "music" : "rest"
+    // Claude Code (services/ClaudeWatch.qml): a permission request opens the notch
+    // on the screen you're on; a finished one peeks for a few seconds
+    readonly property bool asking: ClaudeWatch.asks.length > 0 && win.screen?.name === Hyprland.focusedMonitor?.name
+    property var peekEv: null
+    Timer { id: peekTimer; interval: 5000; onTriggered: win.peekEv = null }
+    Connections {
+        target: ClaudeWatch
+        function onPeek(kind, project, message) { win.peekEv = { kind: kind, project: project, message: message }; peekTimer.restart() }
+    }
+    property string tab: "home"                 // in the open notch: home | claude
+
+    readonly property string state_: asking ? "ask" : opened ? "open" : peekEv ? "peek" : playing ? "music" : "rest"
     readonly property real restH: Theme.barHeight - (notch ? 6 : 10)
-    property real w: state_ === "open" ? openBox.width + 28 : (state_ === "music" ? 340 : 210) + (hovered ? 16 : 0)
-    property real h: state_ === "open" ? openBox.implicitHeight + 28 : restH
+    property real w: state_ === "open" ? openBox.width + 28 : state_ === "ask" ? askBox.width + 32
+                   : (state_ === "music" ? 340 : state_ === "peek" ? 330 : ClaudeWatch.busy ? 240 : 210) + (hovered ? 16 : 0)
+    property real h: state_ === "open" ? openBox.implicitHeight + 28 : state_ === "ask" ? askBox.implicitHeight + 32 : restH
     Behavior on w { NumberAnimation { duration: Theme.dur(460); easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
     Behavior on h { NumberAnimation { duration: Theme.dur(460); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
     readonly property real e: notch ? 10 : 0                       // the inward curves where the notch meets the edge
@@ -130,11 +143,11 @@ PanelWindow {
         HoverHandler {
             onHoveredChanged: {
                 win.hovered = hovered
-                if (hovered) leave.stop(); else if (win.opened) leave.restart()
+                if (hovered) leave.stop(); else if (win.opened && !win.asking) leave.restart()
             }
         }
         TapHandler {
-            enabled: !win.opened
+            enabled: !win.opened && !win.asking
             onTapped: win.opened = true
         }
 
@@ -154,6 +167,11 @@ PanelWindow {
                     spacing: 8
                     StyledText { text: Fmt.time(clock.date); color: win.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
                     Rectangle { visible: win.unread > 0; width: 7; height: 7; radius: 4; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                    ClaudePet {
+                        visible: ClaudeWatch.busy
+                        mood: "working"; px: 1.5
+                        anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2
+                    }
                 }
                 Row {
                     visible: win.hasBattery
@@ -189,6 +207,42 @@ PanelWindow {
                 }
             }
 
+            // ── peek: Claude finished / needs you ──
+            Item {
+                anchors.fill: parent
+                opacity: win.state_ === "peek" ? 1 : 0
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(200) } }
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 10
+                    ClaudePet {
+                        mood: win.peekEv?.kind === "done" ? "happy" : "asking"; px: 1.7
+                        anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -3
+                    }
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: (win.peekEv?.kind === "done" ? "Done" : "Needs you") + "  ·  " + (win.peekEv?.project ?? "")
+                        color: win.ink; font.pixelSize: 13; font.weight: Font.DemiBold
+                    }
+                }
+                TapHandler { onTapped: { win.tab = "claude"; win.opened = true } }
+            }
+
+            // ── ask: a Claude Code permission request ──
+            ClaudeAsk {
+                id: askBox
+                x: 16; y: 16
+                width: 540
+                ask: ClaudeWatch.asks[0] ?? ({ rid: "", tool: "", input: {}, rules: [], suggestions: 0, project: "", time: Date.now() })
+                more: Math.max(0, ClaudeWatch.asks.length - 1)
+                ink: win.ink; inkSoft: win.inkSoft; panel: win.glass(0.08)
+                opacity: win.state_ === "ask" ? 1 : 0
+                enabled: win.asking
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(win.asking ? 260 : 120) } }
+            }
+
             // ── open: the whole bar ──
             Column {
                 id: openBox
@@ -199,6 +253,42 @@ PanelWindow {
                 enabled: win.opened
                 visible: opacity > 0
                 Behavior on opacity { NumberAnimation { duration: Theme.dur(win.opened ? 260 : 120) } }
+
+                // tabs
+                Row {
+                    spacing: 6
+                    Repeater {
+                        model: [{ id: "home", icon: "home", name: "Home" }, { id: "claude", icon: "", name: "Claude" }]
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool cur: win.tab === modelData.id
+                            width: tabRow.implicitWidth + 24; height: 32; radius: 16
+                            color: cur ? Theme.primaryContainer : win.glass(tabHover.containsMouse ? 0.12 : 0.06)
+                            Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
+                            Row {
+                                id: tabRow
+                                anchors.centerIn: parent
+                                spacing: 6
+                                MaterialIcon { visible: modelData.icon !== ""; text: modelData.icon; size: 16; fill: cur ? 1 : 0; color: cur ? Theme.colOnPrimaryContainer : win.ink; anchors.verticalCenter: parent.verticalCenter }
+                                ClaudePet { visible: modelData.icon === ""; mood: ClaudeWatch.mood === "idle" ? "idle" : ClaudeWatch.mood; px: 1.3; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2 }
+                                StyledText { text: modelData.name; color: cur ? Theme.colOnPrimaryContainer : win.ink; font.pixelSize: 12; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+                            }
+                            MouseArea { id: tabHover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: win.tab = modelData.id }
+                        }
+                    }
+                }
+
+                ClaudeTab {
+                    visible: win.tab === "claude"
+                    width: parent.width
+                    ink: win.ink; inkSoft: win.inkSoft; panel: win.glass(0.07)
+                }
+
+                Column {
+                    id: homeCol
+                    visible: win.tab === "home"
+                    width: parent.width
+                    spacing: 12
 
                 // workspaces and the time
                 Item {
@@ -328,6 +418,7 @@ PanelWindow {
                         }
                     }
                     Tray { barWindow: win; visible: Config.o.barTray && hasItems }
+                }
                 }
             }
         }

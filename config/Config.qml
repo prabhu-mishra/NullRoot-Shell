@@ -68,6 +68,7 @@ Singleton {
         momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
         dynIsland: true, lockWidgetsOn: true, drivesLockOff: false,
+        claudeNotifyDone: true, claudeNotifyAsk: true, claudeQuietFocused: true, claudeAskWait: 120,
         sddmBackground: "wallpaper", sddmBlur: 0.7, sddmDim: 0.35, sddmClock: "stacked", sddmSeconds: false, sddmGreeting: true, sddmPower: true,
         lockWidgets: [{ type: "calendar", style: "month", x: 0.12, y: 0.4, size: 1 }, { type: "progress", style: "rings", x: 0.12, y: 0.68, size: 1 },
                       { type: "weather", style: "hourly", x: 0.88, y: 0.4, size: 1 }, { type: "sun", style: "arc", x: 0.88, y: 0.68, size: 1 }], lockMedia: true, lockWeather: true, lockNotifs: true,
@@ -187,6 +188,11 @@ Singleton {
             property bool dynIsland: true
             property bool lockWidgetsOn: true
             property bool drivesLockOff: false
+            // Claude Code hook (services/ClaudeWatch.qml)
+            property bool claudeNotifyDone: true
+            property bool claudeNotifyAsk: true
+            property bool claudeQuietFocused: true
+            property int claudeAskWait: 120         // seconds the notch waits for your answer before the terminal asks
             // the SDDM login screen (Settings → Lock screen → Login screen)
             property string sddmBackground: "wallpaper"     // or a picture's path
             property real sddmBlur: 0.7

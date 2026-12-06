@@ -80,7 +80,7 @@ ShellRoot {
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { Ui.toggle("cc") }
-        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth | phones | android | sound | speedtest)
+        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth | phones | android | ports | sound | speedtest)
         function page(name: string): void { Ui.ccPage = name; Ui.open("cc") }
         // edit the quick toggles
         function edit(): void { Ui.ccPage = "main"; Ui.open("cc"); Ui.ccEdit = true }
@@ -132,6 +132,20 @@ ShellRoot {
     IpcHandler {
         target: "session"
         function toggle(): void { Ui.toggle("session") }
+    }
+    IpcHandler {
+        target: "claude"
+        // from scripts/claude_hook.py: the hook's JSON (base64), its process tree, a request id
+        function event(b64: string, pids: string, rid: string): void { ClaudeWatch.event(b64, pids) }
+        function ask(b64: string, pids: string, rid: string): void { ClaudeWatch.ask(b64, pids, rid) }
+        function expired(b64: string, pids: string, rid: string): void { ClaudeWatch.expired(b64, pids, rid) }
+        // a pretend session with a permission request, to see the dock
+        function test(): void { ClaudeWatch.test() }
+        // answer the oldest request (or a given one): allow | always | deny | stop | terminal
+        function answer(how: string): void { if (ClaudeWatch.asks.length) ClaudeWatch.answer(ClaudeWatch.asks[0].rid, how) }
+        // the notch's Claude tab: Bit and your sessions
+        function tab(): void { Ui.notchTab("claude") }
+        function pending(): string { return JSON.stringify(ClaudeWatch.asks.map(a => ({ rid: a.rid, project: a.project, tool: a.tool }))) }
     }
     IpcHandler {
         target: "lock"

@@ -114,6 +114,10 @@ PanelWindow {
                                 art: Qt.resolvedUrl("../companion/assets/expressions/happy.png") }, 4500)
         }
     }
+    Connections {
+        target: ClaudeWatch
+        function onAlert(icon, title, sub) { win.show("info", { icon: icon, title: title, sub: sub, warn: icon === "front_hand", level: -1 }, 5000) }
+    }
     function toggled(icon, name, on) { show("info", { icon: icon, title: name, sub: on ? "On" : "Off", warn: false, level: on ? 1 : 0 }, 1500) }
     Connections { target: NightLight; function onActiveChanged() { win.toggled("nightlight", "Night light", NightLight.active) } }
     Connections { target: Idle; function onCaffeineChanged() { win.toggled("coffee", "Caffeine", Idle.caffeine) } }
@@ -246,7 +250,7 @@ PanelWindow {
                 }
                 // on/off dot for toggles
                 Rectangle {
-                    visible: win.kind === "info"
+                    visible: win.kind === "info" && win.level >= 0
                     anchors.centerIn: parent
                     width: 10; height: 10; radius: 5
                     color: win.level > 0 ? Theme.primary : Theme.outline
