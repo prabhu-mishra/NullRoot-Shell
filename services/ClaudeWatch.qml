@@ -27,7 +27,37 @@ Singleton {
 
     // id → { id, project, cwd, state: idle|working|asking|done|denied|waiting, since, pids, prompt }
     property var sessionMap: ({})
-    readonly property var sessions: Object.values(sessionMap).sort((a, b) => b.since - a.since)
+    // Claude processes seen running, hook or not: [{ pid, cwd, started, pids }]
+    property var procs: []
+    // sessions from the hook, plus running Claudes the hook hasn't told us about
+    // (no hook lines yet, or started before them): those only say "Running"
+    readonly property var sessions: {
+        const hooked = Object.values(sessionMap)
+        const extra = procs.filter(p => !hooked.some(s => s.pids.includes(String(p.pid))))
+                           .map(p => ({ id: "pid:" + p.pid, cwd: p.cwd, project: project(p.cwd), state: "running",
+                                        since: p.started, pids: p.pids, prompt: "", fromProcess: true }))
+        return hooked.concat(extra).sort((a, b) => b.since - a.since)
+    }
+    Timer { interval: 8000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!scan.running) scan.running = true }
+    Process {
+        id: scan
+        // every interactive "claude" process: its folder, when it started, and its parents (the terminal)
+        command: ["python3", "-Ic", "import os,json,time\n" +
+            "tick=os.sysconf('SC_CLK_TCK'); boot=time.time()-float(open('/proc/uptime').read().split()[0]); out=[]\n" +
+            "def stat(p):\n  s=open(f'/proc/{p}/stat').read(); a=s.rsplit(')',1)[1].split(); return s[s.index('(')+1:s.rindex(')')], int(a[1]), int(a[4]), int(a[19])\n" +
+            "for p in os.listdir('/proc'):\n" +
+            "  if not p.isdigit(): continue\n" +
+            "  try:\n" +
+            "    comm,pp,tty,st=stat(p)\n" +
+            "    if comm!='claude' or tty==0 or os.stat(f'/proc/{p}').st_uid!=os.getuid(): continue\n" +
+            "    if stat(pp)[0]=='claude': continue\n" +
+            "    chain=[p]; q=pp\n" +
+            "    while q>1 and len(chain)<10: chain.append(str(q)); q=stat(q)[1]\n" +
+            "    out.append({'pid':int(p),'cwd':os.readlink(f'/proc/{p}/cwd'),'started':int((boot+st/tick)*1000),'pids':chain})\n" +
+            "  except Exception: pass\n" +
+            "print(json.dumps(out))"]
+        stdout: StdioCollector { onStreamFinished: { try { root.procs = JSON.parse(text) } catch (e) {} } }
+    }
     // permission requests waiting in the dock
     property var asks: []
     property var recent: []                  // for Settings: the last few things that happened
@@ -46,7 +76,7 @@ Singleton {
 
     // ── from the hook ──
     function decode(b64) { try { return JSON.parse(Qt.atob(b64)) } catch (x) { return null } }
-    function project(cwd) { return (cwd || "").split("/").filter(x => x).pop() || "Claude" }
+    function project(cwd) { return !cwd ? "Claude" : cwd === Quickshell.env("HOME") ? "Home" : (cwd.split("/").filter(x => x).pop() || "Claude") }
     function setSession(e, pids, state) {
         const id = e.session_id || "?"
         const m = Object.assign({}, sessionMap)
@@ -194,7 +224,7 @@ Singleton {
         return keys.length ? keys.map(k => k + ": " + String(i[k]).slice(0, 80)).join("\n") : ""
     }
     function words(state) {
-        return ({ working: "Working", asking: "Needs you", waiting: "Waiting for you", done: "Done", denied: "Stopped", idle: "Resting" })[state] ?? state
+        return ({ working: "Working", asking: "Needs you", waiting: "Waiting for you", done: "Done", denied: "Stopped", idle: "Resting", running: "Running" })[state] ?? state
     }
     function since(ms, now) {
         const s = Math.max(0, Math.round(((now ?? Date.now()) - ms) / 1000))

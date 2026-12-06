@@ -33,7 +33,8 @@ Column {
         if (work.length === 1) return "Working on " + work[0].project + " · " + ClaudeWatch.since(work[0].since, now)
         if (work.length > 1) return work.length + " Claudes working"
         if (s.some(x => x.state === "done")) return "Done! Your turn"
-        if (sleepy) return "zzz"
+        if (sleepy && !s.length) return "zzz"
+        if (s.length && s.every(x => x.fromProcess)) return s.length === 1 ? "Claude is open in " + s[0].project : s.length + " Claudes open"
         return s.length ? "Waiting for you" : "No Claude running"
     }
 
@@ -123,7 +124,7 @@ Column {
                     width: 10; height: 10; radius: 5
                     anchors.verticalCenter: parent.verticalCenter
                     color: row.s.state === "working" ? Theme.primary : row.s.state === "asking" || row.s.state === "waiting" ? Theme.tertiary
-                         : row.s.state === "done" ? "#7bd88f" : row.s.state === "denied" ? Theme.errorColor : Theme.withAlpha(root.ink, 0.3)
+                         : row.s.state === "done" ? "#7bd88f" : row.s.state === "denied" ? Theme.errorColor : row.s.state === "running" ? Theme.withAlpha(Theme.primary, 0.7) : Theme.withAlpha(root.ink, 0.3)
                     SequentialAnimation on opacity { running: row.s.state === "working"; loops: Animation.Infinite
                         NumberAnimation { to: 0.3; duration: 600 } NumberAnimation { to: 1; duration: 600 } }
                 }
@@ -140,6 +141,19 @@ Column {
             MaterialIcon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "open_in_new"; size: 16; color: root.inkSoft }
             MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ClaudeWatch.focusTerminal(row.s.pids) }
         }
+    }
+    // running, but the hook isn't set up: say what it would add
+    Rectangle {
+        visible: ClaudeWatch.sessions.some(x => x.fromProcess) && !ClaudeWatch.asksHooked
+        width: root.width; height: hint.implicitHeight + 16; radius: 14
+        color: Theme.withAlpha(Theme.primary, 0.12)
+        StyledText {
+            id: hint
+            x: 12; width: parent.width - 24 - setBtn.width - 8; anchors.verticalCenter: parent.verticalCenter
+            text: "Add the hook lines to see what Claude is doing, and answer its permission requests here."
+            wrapMode: Text.Wrap; font.pixelSize: 11; color: root.ink
+        }
+        Chip { id: setBtn; anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter; size: 30; text: "Set it up"; onClicked: Ui.openSettings("accounts") }
     }
     // nothing yet
     Row {

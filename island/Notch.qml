@@ -91,11 +91,12 @@ PanelWindow {
         function onPeek(kind, project, message) { win.peekEv = { kind: kind, project: project, message: message }; peekTimer.restart() }
     }
     property string tab: "home"                 // in the open notch: home | claude
+    readonly property bool claudeOn: ClaudeWatch.sessions.length > 0
 
     readonly property string state_: asking ? "ask" : opened ? "open" : peekEv ? "peek" : playing ? "music" : "rest"
     readonly property real restH: Theme.barHeight - (notch ? 6 : 10)
     property real w: state_ === "open" ? openBox.width + 28 : state_ === "ask" ? askBox.width + 32
-                   : (state_ === "music" ? 340 : state_ === "peek" ? 330 : ClaudeWatch.busy ? 240 : 210) + (hovered ? 16 : 0)
+                   : (state_ === "music" ? (claudeOn ? 380 : 340) : state_ === "peek" ? 330 : claudeOn ? 300 : 210) + (hovered ? 16 : 0)
     property real h: state_ === "open" ? openBox.implicitHeight + 28 : state_ === "ask" ? askBox.implicitHeight + 32 : restH
     Behavior on w { NumberAnimation { duration: Theme.dur(460); easing.type: Easing.OutBack; easing.overshoot: 1.1 } }
     Behavior on h { NumberAnimation { duration: Theme.dur(460); easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
@@ -167,10 +168,38 @@ PanelWindow {
                     spacing: 8
                     StyledText { text: Fmt.time(clock.date); color: win.ink; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
                     Rectangle { visible: win.unread > 0; width: 7; height: 7; radius: 4; color: Theme.primary; anchors.verticalCenter: parent.verticalCenter }
+                }
+                // Claude is open: Bit plays between the time and the battery, like the
+                // visualiser does for music
+                Item {
+                    id: yard
+                    visible: win.claudeOn
+                    x: 74; width: parent.width - 74 - (win.hasBattery ? 62 : 16)
+                    height: parent.height
                     ClaudePet {
-                        visible: ClaudeWatch.busy
-                        mood: "working"; px: 1.5
-                        anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2
+                        id: mini
+                        mood: ClaudeWatch.mood
+                        px: 1.6
+                        y: (yard.height - height) / 2 - 1
+                        x: (yard.width - width) / 2
+                        property real facing: 1
+                        transform: Scale { origin.x: mini.width / 2; xScale: mini.facing }
+                        Behavior on x { NumberAnimation { id: stroll; duration: 1400; easing.type: Easing.InOutSine } }
+                    }
+                    // it wanders when Claude is just open; stays put while it works or asks
+                    Timer {
+                        running: yard.visible && win.state_ === "rest" && (ClaudeWatch.mood === "idle" || ClaudeWatch.mood === "happy")
+                        interval: 1800 + Math.random() * 2200; repeat: true
+                        onTriggered: {
+                            const nx = Math.random() * Math.max(0, yard.width - mini.width)
+                            mini.facing = nx < mini.x ? -1 : 1
+                            stroll.duration = 400 + Math.abs(nx - mini.x) * 14
+                            mini.x = nx
+                        }
+                    }
+                    Connections {
+                        target: ClaudeWatch
+                        function onMoodChanged() { if (ClaudeWatch.mood !== "idle" && ClaudeWatch.mood !== "happy") { stroll.duration = 500; mini.x = (yard.width - mini.width) / 2 } }
                     }
                 }
                 Row {
@@ -195,6 +224,11 @@ PanelWindow {
                     color: Theme.primaryContainer
                     Image { anchors.fill: parent; source: win.playing?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(64, 64) }
                     MaterialIcon { anchors.centerIn: parent; visible: !(win.playing?.trackArtUrl); text: "music_note"; size: 15; color: Theme.colOnPrimaryContainer }
+                }
+                ClaudePet {
+                    visible: win.claudeOn
+                    mood: ClaudeWatch.mood; px: 1.4
+                    x: 12 + 24 + 9 + 44; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: -2
                 }
                 StyledText {
                     x: 12 + 24 + 9; anchors.verticalCenter: parent.verticalCenter
