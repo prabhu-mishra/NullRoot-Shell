@@ -33,7 +33,10 @@ Singleton {
         { type: "todo",       name: "To-do",        icon: "checklist",       styles: ["list", "focus"] },
         { type: "network",    name: "Network",      icon: "network_check",   styles: ["graph", "compact"] },
         { type: "thermal",    name: "Temperature",  icon: "device_thermostat", styles: ["rings", "detail"] },
-        { type: "photo",      name: "Photo",        icon: "photo",           styles: ["card", "polaroid", "shape"] },
+        { type: "photo",      name: "Photo",        icon: "photo",           styles: ["card", "polaroid", "shape"],
+          options: [
+            { key: "every", name: "Change the picture", values: [{ v: 10, label: "Every 10 min" }, { v: 5, label: "5 min" }, { v: 30, label: "30 min" }, { v: 60, label: "Every hour" }, { v: 0, label: "Only when I click" }] }
+          ] },
         { type: "palette",    name: "Colours",      icon: "palette",         styles: ["shapes", "tones"] },
         { type: "lyrics",     name: "Lyrics",       icon: "lyrics",          styles: ["karaoke", "list"] },
         { type: "visualiser", name: "Visualiser",   icon: "graphic_eq",      styles: ["bars", "mirror", "wave", "ring", "dots", "aurora"] },

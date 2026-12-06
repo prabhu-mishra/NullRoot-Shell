@@ -4,8 +4,11 @@ import Quickshell
 import Quickshell.Io
 import "../config"
 
-// Weather from Open-Meteo (free, no key). Your place is set by name in
-// Settings → Language & region → Weather; only its coordinates are sent.
+// Weather from Open-Meteo (free, no key). Your place is found from your
+// internet address (ipwho.is, geojs.io as a fallback; no account) and checked
+// again every few hours, so it follows you when you travel. Choosing a city by
+// hand in Settings → Language & region → Weather turns that off. Only the
+// place's coordinates are sent to Open-Meteo.
 // Also gives today's sunrise/sunset to Night light.
 Singleton {
     id: root
@@ -56,6 +59,7 @@ Singleton {
         finder.running = true
     }
     function choose(place) {
+        Config.set("weatherAuto", false)          // picked by hand: keep it
         Config.set("weatherLat", place.latitude)
         Config.set("weatherLon", place.longitude)
         Config.set("weatherPlace", place.name + (place.admin1 ? ", " + place.admin1 : "") + (place.country_code ? ", " + place.country_code : ""))
@@ -63,6 +67,47 @@ Singleton {
         later.restart()
     }
     function forget() { Config.set("weatherPlace", ""); now = null; days = []; hours = [] }
+
+    // ── your place from your internet address ──
+    property bool locating: false
+    function locate() {
+        if (locating) return
+        locating = true
+        locator.running = true
+    }
+    function setAuto(on) {
+        Config.set("weatherAuto", on)
+        if (on) locate()
+    }
+    Process {
+        id: locator
+        command: ["sh", "-c", "curl -sf --max-time 8 https://ipwho.is/ || curl -sf --max-time 8 https://get.geojs.io/v1/ip/geo.json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                root.locating = false
+                let d = null
+                try { d = JSON.parse(text) } catch (e) {}
+                const lat = Number(d?.latitude), lon = Number(d?.longitude)
+                if (!d || d.success === false || !isFinite(lat) || !isFinite(lon) || (lat === 0 && lon === 0)) {
+                    if (!root.hasPlace) root.error = "Couldn't find your place from the internet. Search a city instead."
+                    return
+                }
+                if (!Config.o.weatherAuto) return            // picked by hand meanwhile
+                const name = (d.city || d.region || "Here") + (d.region && d.region !== d.city ? ", " + d.region : "")
+                             + (d.country_code ? ", " + d.country_code : "")
+                // moved less than ~5 km and same name: nothing to do
+                const same = Math.abs(lat - Config.o.weatherLat) < 0.05 && Math.abs(lon - Config.o.weatherLon) < 0.05
+                if (same && Config.o.weatherPlace === name) return
+                Config.set("weatherLat", lat)
+                Config.set("weatherLon", lon)
+                Config.set("weatherPlace", name)
+                later.restart()
+            }
+        }
+        onExited: root.locating = false
+    }
+    // at start, then every 3 hours (you might have moved); not if a city was picked
+    Timer { interval: 3 * 3600 * 1000; repeat: true; running: Config.o.weatherAuto; triggeredOnStart: true; onTriggered: root.locate() }
 
     Process {
         id: fetch

@@ -58,8 +58,10 @@ Page {
         SettingRow {
             icon: "location_on"
             title: Weather.hasPlace ? Config.o.weatherPlace : "Your place"
-            sub: Weather.hasPlace ? (Weather.now ? Math.round(Weather.now.temp) + Weather.unit + " · " + Weather.words(Weather.now.code) : "Loading…")
-                                  : "Type a city for the clock's weather and sunset times. Only its location is sent to Open-Meteo (free, no account)."
+            sub: Weather.locating ? "Finding your place…"
+                 : Weather.hasPlace ? (Weather.now ? Math.round(Weather.now.temp) + Weather.unit + " · " + Weather.words(Weather.now.code) : "Loading…")
+                                      + (Config.o.weatherAuto ? " · found from your internet address" : " · chosen by you")
+                 : Weather.error || "Type a city for the clock's weather and sunset times. Only its location is sent to Open-Meteo (free, no account)."
             wide: true
             Column {
                 width: parent.width
@@ -70,7 +72,7 @@ Page {
                     TextBox {
                         id: city
                         width: parent.width - (forgetPlace.visible ? forgetPlace.width + 8 : 0)
-                        placeholderText: "Search a city…"
+                        placeholderText: Config.o.weatherAuto ? "Somewhere else? Search a city…" : "Search a city…"
                         onTextEdited: searchTimer.restart()
                         Timer { id: searchTimer; interval: 400; onTriggered: Weather.search(city.text) }
                     }
@@ -89,6 +91,18 @@ Page {
                         }
                     }
                 }
+            }
+        }
+        SwitchRow {
+            icon: "my_location"
+            title: "Find my place by itself"
+            sub: "From your internet address (ipwho.is), checked again every few hours so it follows you. A VPN shows the VPN's city. Picking a city above turns this off."
+            checked: Config.o.weatherAuto
+            onToggled: on => Weather.setAuto(on)
+            Chip {
+                visible: Config.o.weatherAuto
+                icon: "refresh"; text: Weather.locating ? "Finding…" : "Find now"
+                onClicked: Weather.locate()
             }
         }
     }

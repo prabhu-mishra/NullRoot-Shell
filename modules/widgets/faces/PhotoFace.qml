@@ -6,14 +6,18 @@ import "../../../config"
 import "../../../components"
 import "../../../services"
 
-// A photo frame for a folder of pictures (~/Pictures by default; in edit mode
-// type another folder). Changes every 10 minutes or on click.
+// A photo frame for a folder of pictures (your wallpapers by default; in edit
+// mode type another folder). It changes by itself (every 10 minutes unless
+// you pick another time in its options) or on click. In edit mode, ◀ ▶ find
+// a picture and the pin keeps that one; pin again to go back to random.
 // card: fills the card with a date chip · polaroid: white border and a caption · shape: inside a cookie.
 Item {
     id: root
     property string style: "card"
     property var widget: ({})
-    readonly property string folder: (widget.text && widget.text.startsWith("/")) ? widget.text : Quickshell.env("HOME") + "/Pictures"
+    readonly property string folder: (widget.text && widget.text.startsWith("/")) ? widget.text : Wallpapers.directory
+    readonly property string pinned: widget.pin ?? ""           // a picture kept in place; "" = random
+    readonly property int every: widget.every ?? 10              // minutes; 0 = only on click
     implicitWidth: style === "polaroid" ? 236 : style === "shape" ? 220 : 300
     implicitHeight: style === "polaroid" ? 280 : style === "shape" ? 220 : 210
     property int pick: 0
@@ -25,10 +29,20 @@ Item {
         showDirs: false
         onCountChanged: root.shuffle()
     }
-    function shuffle() { if (pics.count) pick = Math.floor(Math.random() * pics.count) }
-    Timer { interval: 600000; repeat: true; running: true; onTriggered: root.shuffle() }
-    readonly property string file: pics.count ? pics.get(pick % pics.count, "filePath") ?? "" : ""
-    readonly property var when: pics.count ? pics.get(pick % pics.count, "fileModified") : null
+    // another one at random, never the same twice in a row
+    function shuffle() {
+        if (pinned || !pics.count) return
+        if (pics.count === 1) { pick = 0; return }
+        let n = pick
+        while (n === pick) n = Math.floor(Math.random() * pics.count)
+        pick = n
+    }
+    function step(d) { if (pics.count) pick = (pick + d + pics.count) % pics.count }
+    function togglePin() { Widgets.update(widget.id, { pin: pinned ? "" : current }) }
+    Timer { interval: Math.max(1, root.every) * 60000; repeat: true; running: !root.pinned && root.every > 0; onTriggered: root.shuffle() }
+    readonly property string current: pics.count ? pics.get(pick % pics.count, "filePath") ?? "" : ""
+    readonly property string file: pinned || current
+    readonly property var when: pinned ? null : pics.count ? pics.get(pick % pics.count, "fileModified") : null
 
     Image {
         id: img
@@ -89,20 +103,53 @@ Item {
     }
 
     Column {
-        visible: pics.count === 0
+        visible: pics.count === 0 && !root.pinned
         anchors.centerIn: parent
         MaterialIcon { anchors.horizontalCenter: parent.horizontalCenter; text: "photo_library"; size: 36; color: Theme.colOnSurfaceVariant }
         StyledText { text: "No pictures in " + root.folder.replace(Quickshell.env("HOME"), "~"); font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
     }
     MouseArea { anchors.fill: parent; enabled: !Ui.widgetEdit; cursorShape: Qt.PointingHandCursor; onClicked: root.shuffle(); onDoubleClicked: Qt.openUrlExternally("file://" + root.file) }
 
-    // edit mode: choose the folder
-    TextBox {
+    // kept in place: a small pin
+    Rectangle {
+        visible: !!root.pinned && !Ui.widgetEdit && root.style !== "shape"
+        anchors { right: parent.right; top: parent.top; margins: 10 }
+        width: 26; height: 26; radius: 13
+        color: Theme.withAlpha(Theme.surface, 0.75)
+        MaterialIcon { anchors.centerIn: parent; text: "keep"; size: 15; fill: 1; color: Theme.primary }
+    }
+
+    // edit mode: find a picture, keep it, or choose the folder
+    Column {
         visible: Ui.widgetEdit && !!root.widget.id      // not in gallery previews
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
-        implicitHeight: 34
-        text: root.widget.text ?? ""
-        placeholderText: "Folder (default ~/Pictures)"
-        onAccepted: Widgets.update(root.widget.id, { text: text.trim().replace(/^~/, Quickshell.env("HOME")) })
+        spacing: 6
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: pickRow.implicitWidth + 12; height: 44; radius: 22
+            color: Theme.withAlpha(Theme.surfaceContainerHighest, 0.92)
+            Row {
+                id: pickRow
+                anchors.centerIn: parent
+                spacing: 4
+                IconButton { size: 36; icon: "chevron_left"; enabled_: !root.pinned; onClicked: root.step(-1) }
+                IconButton { size: 36; icon: "keep"; style: root.pinned ? "filled" : "tonal"; onClicked: root.togglePin() }
+                IconButton { size: 36; icon: "chevron_right"; enabled_: !root.pinned; onClicked: root.step(1) }
+            }
+        }
+        StyledText {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.pinned ? "Kept: " + root.pinned.split("/").pop() : "Random · pin to keep this one"
+            font.pixelSize: 11; font.weight: Font.DemiBold
+            width: Math.min(implicitWidth, parent.width); elide: Text.ElideMiddle
+            style: Text.Outline; styleColor: Theme.withAlpha(Theme.surface, 0.8)
+        }
+        TextBox {
+            width: parent.width
+            implicitHeight: 34
+            text: root.widget.text ?? ""
+            placeholderText: "Folder (default ~/Pictures/Wallpapers)"
+            onAccepted: Widgets.update(root.widget.id, { text: text.trim().replace(/^~/, Quickshell.env("HOME")) })
+        }
     }
 }

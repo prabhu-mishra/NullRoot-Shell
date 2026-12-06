@@ -54,6 +54,7 @@ Singleton {
         welcomeDone: false, idleSaver: 3, idleLock: 5, idleScreenOff: 10, idleSuspend: 0, idleMedia: true,
         // weather + clock panel; place found by name, stored as coordinates
         weatherPlace: "", weatherLat: 0, weatherLon: 0, weatherUnit: "c",
+        weatherAuto: true,      // find the place from the internet address until one is picked by hand
         // updates badge, clipboard history, screen capture
         // picture-in-picture: follow | stay, small | medium | large, corner br | bl | tr | tl
         // control centre quick toggles, in order (null = the default set)
@@ -169,6 +170,7 @@ Singleton {
             property real weatherLat: 0
             property real weatherLon: 0
             property string weatherUnit: "c"
+            property bool weatherAuto: true
             property bool updatesCheck: true
             property var ccToggles: null
             property bool momoEnabled: true

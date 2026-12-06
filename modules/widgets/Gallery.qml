@@ -53,7 +53,8 @@ Item {
     }
 
     visible: open || panel.x > -panel.width
-    Keys.onEscapePressed: Ui.widgetGallery = false
+    // Esc: drop the drag if there is one, else close the panel
+    Keys.onEscapePressed: { if (drag.active) cancel(); else Ui.widgetGallery = false }
 
     // ── the panel ──
     Rectangle {
@@ -244,6 +245,7 @@ Item {
         property var tile: null
         property point grab            // where it was held, in the widget's own size
         property point at
+        property int serial: 0         // which drag a late screenshot belongs to
         function follow(p) { at = p }
     }
     Image {
@@ -281,11 +283,39 @@ Item {
         drag.tile = tile.modelData
         drag.at = tile.mapToItem(root, m.x, m.y)
         ghost.width = prev.natW; ghost.height = prev.natH
-        prev.item.grabToImage(r => ghost.source = r.url, Qt.size(prev.natW, prev.natH))
         drag.active = true
+        const id = ++drag.serial
+        prev.item.grabToImage(r => { if (drag.active && drag.serial === id) ghost.source = r.url }, Qt.size(prev.natW, prev.natH))
     }
     function cancel() { drag.active = false; ghost.source = "" }
+    // a drag never outlives the panel, the category or the search it started in
+    onOpenChanged: cancel()
+    onCatChanged: cancel()
+    onQueryChanged: cancel()
+
+    // While dragging, this catches the pointer above everything. The tile that
+    // started the drag can go away (the grid rebuilds, the press gets taken):
+    // without this its release never arrives and the ghost would stay forever,
+    // with the list stuck. Any move with no button held ends the drag.
+    MouseArea {
+        anchors.fill: parent
+        z: 98
+        enabled: drag.active
+        visible: drag.active
+        hoverEnabled: true
+        acceptedButtons: Qt.AllButtons
+        cursorShape: Qt.ClosedHandCursor
+        onPositionChanged: m => {
+            if (!drag.active) return
+            if (m.buttons === Qt.NoButton) root.drop(Qt.point(m.x, m.y))
+            else drag.follow(Qt.point(m.x, m.y))
+        }
+        onPressed: m => root.drop(Qt.point(m.x, m.y))
+        onReleased: m => root.drop(Qt.point(m.x, m.y))
+        onWheel: w => root.cancel()
+    }
     function drop(p) {
+        if (!drag.active) return
         drag.active = false
         drag.justDropped = true; unblock.restart()
         ghost.source = ""
