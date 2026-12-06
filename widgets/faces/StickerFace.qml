@@ -68,7 +68,7 @@ Item {
         }
     }
     TextBox {
-        visible: Ui.widgetEdit
+        visible: Ui.widgetEdit && !!root.widget.id      // not in gallery previews
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }
         implicitHeight: 32
         text: root.widget.text ?? ""

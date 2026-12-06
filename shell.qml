@@ -226,6 +226,10 @@ ShellRoot {
     IpcHandler {
         target: "widgets"
         function edit(): void { Ui.widgetEdit = !Ui.widgetEdit }
+        // the add-widgets panel
+        function add(): void { Ui.widgetGallery = !Ui.widgetGallery }
+        // open it on a category: time weather music system work you connect
+        function gallery(category: string): void { Ui.galleryCat = category; Ui.widgetGallery = true }
     }
     IpcHandler {
         target: "notifications"

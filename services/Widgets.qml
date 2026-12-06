@@ -64,12 +64,24 @@ Singleton {
 
     function save(list) { data.items = list; saveTimer.restart() }
 
-    function add(type, x, y) {
+    function add(type, x, y, style) {
         const k = kind(type)
-        if (!k) return
+        if (!k) return ""
         const id = type + "-" + Date.now().toString(36)
-        save([...items, { id, type, style: k.styles[0], x: x ?? 80, y: y ?? 80, text: "" }])
+        save([...items, { id, type, style: style && k.styles.includes(style) ? style : k.styles[0], x: x ?? 80, y: y ?? 80, text: "" }])
+        return id
     }
+
+    // the gallery (widgets/Gallery.qml): widgets grouped the way people look for them
+    readonly property var categories: [
+        { id: "time",    name: "Clocks & time",   icon: "schedule",          types: ["clock", "calendar", "progress", "sun", "timer"] },
+        { id: "weather", name: "Weather",         icon: "partly_cloudy_day", types: ["weather", "sun"] },
+        { id: "music",   name: "Music",           icon: "music_note",        types: ["media", "lyrics", "visualiser"] },
+        { id: "system",  name: "System",          icon: "monitoring",        types: ["system", "network", "thermal", "battery", "fetch"] },
+        { id: "work",    name: "Get things done", icon: "checklist",         types: ["todo", "timer", "note", "text"] },
+        { id: "you",     name: "Personal",        icon: "face",              types: ["user", "photo", "sticker", "palette", "github", "games"] },
+        { id: "connect", name: "Phone & controls", icon: "smartphone",       types: ["phone", "toggles"] }
+    ].concat(Plugins.withPart("desktop").length ? [{ id: "plugins", name: "Plugins", icon: "extension", types: Plugins.withPart("desktop").map(p => "plugin:" + p.id) }] : [])
     function remove(id) { save(items.filter(w => w.id !== id)) }
     function update(id, changes) {
         save(items.map(w => w.id === id ? Object.assign({}, w, changes) : w))

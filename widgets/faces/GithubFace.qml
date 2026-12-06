@@ -77,7 +77,7 @@ Card {
             }
         }
         TextBox {
-            visible: Ui.widgetEdit
+            visible: Ui.widgetEdit && !!root.widget.id      // not in gallery previews
             width: 260; implicitHeight: 34
             text: root.user
             placeholderText: "GitHub username"

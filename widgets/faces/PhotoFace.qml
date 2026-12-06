@@ -98,7 +98,7 @@ Item {
 
     // edit mode: choose the folder
     TextBox {
-        visible: Ui.widgetEdit
+        visible: Ui.widgetEdit && !!root.widget.id      // not in gallery previews
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 8 }
         implicitHeight: 34
         text: root.widget.text ?? ""

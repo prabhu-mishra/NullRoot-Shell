@@ -52,7 +52,7 @@ PanelWindow {
 
     Item {
         anchors.fill: parent
-        focus: Ui.widgetEdit
+        focus: Ui.widgetEdit && !Ui.widgetGallery
         Keys.onEscapePressed: Ui.widgetEdit = false
     }
 
@@ -219,7 +219,7 @@ PanelWindow {
     Rectangle {
         id: toolbar
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Ui.widgetEdit ? parent.height - height - 20 : parent.height + 10
+        y: Ui.widgetEdit && !Ui.widgetGallery ? parent.height - height - 20 : parent.height + 10
         Behavior on y { NumberAnimation { duration: Theme.springIn; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
         width: Math.min(parent.width - 32, bar.implicitWidth + 24)
         height: 64
@@ -239,18 +239,10 @@ PanelWindow {
                 id: bar
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 6
-                Repeater {
-                    model: Widgets.kinds
-                    Chip {
-                        required property var modelData
-                        icon: modelData.icon
-                        text: modelData.name
-                        onClicked: Widgets.add(modelData.type, 40 + Math.round(Math.random() * 20) * 8, 60 + Math.round(Math.random() * 10) * 8)
-                    }
-                }
+                Chip { icon: "add"; text: "Add widgets"; filled: true; onClicked: Ui.widgetGallery = true }
                 Rectangle { width: 1; height: 32; color: Theme.outlineVariant; anchors.verticalCenter: parent.verticalCenter }
                 Chip { icon: "restart_alt"; text: "Reset"; onClicked: Widgets.resetLayout() }
-                Chip { icon: "check"; text: "Done"; filled: true; onClicked: Ui.widgetEdit = false }
+                Chip { icon: "check"; text: "Done"; onClicked: Ui.widgetEdit = false }
             }
         }
     }
@@ -276,6 +268,7 @@ PanelWindow {
             anchors { fill: parent; margins: 6 }
             Repeater {
                 model: [
+                    { icon: "add_box", text: "Add widgets", act: () => Ui.widgetGallery = true },
                     { icon: "widgets", text: "Edit widgets", act: () => Ui.widgetEdit = true },
                     { icon: "wallpaper", text: "Change wallpaper", act: () => Ui.open("wallpaper") },
                     { icon: "settings", text: "NullRoot Settings", act: () => Ui.openSettings("appearance") }
@@ -301,5 +294,12 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    // ── add widgets: the panel from the left ──
+    Gallery {
+        anchors.fill: parent
+        z: 200
+        focus: Ui.widgetGallery
     }
 }

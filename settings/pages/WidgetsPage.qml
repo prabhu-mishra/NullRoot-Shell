@@ -13,9 +13,17 @@ Page {
     SettingGroup {
         SwitchRow { key: "widgetsEnabled"; icon: "widgets"; title: "Show desktop widgets" }
         SettingRow {
+            icon: "add_box"
+            title: "Add widgets"
+            sub: "Browse every widget and look by category; click one, or drag it onto the desktop."
+            clickable: true
+            onClicked: { Config.set("widgetsEnabled", true); Ui.settingsOpen = false; Ui.widgetGallery = true }
+            Chip { text: "Open gallery"; icon: "add"; filled: true; onClicked: parent.parent.clicked() }
+        }
+        SettingRow {
             icon: "edit"
             title: "Arrange widgets"
-            sub: "Drag to move, the palette changes the look, × removes. Or right-click the desktop."
+            sub: "Drag to move, −/+ resize, ⚙ options, the palette changes the look, × removes. Or right-click the desktop."
             clickable: true
             onClicked: { Config.set("widgetsEnabled", true); Ui.settingsOpen = false; Ui.widgetEdit = true }
             Chip { text: "Edit layout"; icon: "open_with"; filled: true; onClicked: parent.parent.clicked() }

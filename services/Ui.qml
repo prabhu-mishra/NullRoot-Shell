@@ -25,4 +25,8 @@ Singleton {
 
     // Desktop widgets: drag / add / remove mode
     property bool widgetEdit: false
+    property string galleryCat: ""
+    property bool widgetGallery: false     // the add-widgets panel from the left (widgets/Gallery.qml)
+    onWidgetEditChanged: if (!widgetEdit) widgetGallery = false
+    onWidgetGalleryChanged: if (widgetGallery) widgetEdit = true
 }
