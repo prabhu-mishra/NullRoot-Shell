@@ -39,7 +39,7 @@ Singleton {
         Config.set("wsLayouts", s)
         apply(ws, mode, was)
         tick++
-        // the bar icon shows it (bar/modules/Workspaces.qml)
+        // the bar icon shows it (modules/bar/modules/Workspaces.qml)
     }
 
     // Lua handles live in globals so a change replaces the old rule

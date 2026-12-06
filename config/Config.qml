@@ -83,7 +83,7 @@ Singleton {
         wsLayouts: ({}),
         // titlebar over floating windows
         floatBar: true,
-        // a short reveal when you pick a theme (wallpaper/ThemeIntro.qml)
+        // a short reveal when you pick a theme (modules/wallpaper/ThemeIntro.qml)
         themeIntro: true,
         mode: "normal", modeSaved: {},
         palette: "wallpaper", paletteAccent: "",

@@ -73,7 +73,7 @@ Singleton {
         return id
     }
 
-    // the gallery (widgets/Gallery.qml): widgets grouped the way people look for them
+    // the gallery (modules/widgets/Gallery.qml): widgets grouped the way people look for them
     readonly property var categories: [
         { id: "time",    name: "Clocks & time",   icon: "schedule",          types: ["clock", "calendar", "progress", "sun", "timer"] },
         { id: "weather", name: "Weather",         icon: "partly_cloudy_day", types: ["weather", "sun"] },
@@ -97,7 +97,7 @@ Singleton {
     function has(type) { return items.some(w => w.type === type) || lockHas(type) }
     function onDesktop(type) { return items.some(w => w.type === type) }
 
-    // ── lock screen widgets (lock/LockSurface.qml, Settings → Battery & lock) ──
+    // ── lock screen widgets (modules/lock/LockSurface.qml, Settings → Battery & lock) ──
     // just to look at: nothing private (notes, photos) and nothing that changes the system
     // every widget there is, plugins too (the clock is already the big one in the middle, but you may want another)
     readonly property var lockKinds: kinds.map(k => k.type)

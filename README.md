@@ -60,7 +60,7 @@ git clone https://github.com/prabhu-mishra/NullRoot-Shell ~/NullRoot-Shell
 qs -p ~/NullRoot-Shell                 # run it (hot-reloads when you edit files)
 ```
 
-Then add the lines from [`examples/hyprland.lua`](examples/hyprland.lua) to your Hyprland config.
+Then add the lines from [`system/hyprland/hyprland.lua`](system/hyprland/hyprland.lua) to your Hyprland config.
 
 NullRoot-Shell is the notification daemon, so stop any other one first
 (e.g. `systemctl --user mask --now dunst`).
@@ -105,6 +105,7 @@ Or do it all from **NullRoot Settings → Plugins**. The full guide is in
 | `SUPER + A` (or `R`) | Launcher |
 | `SUPER + W` | Terminal |
 | `SUPER + Q` | Close window |
+| `SUPER + F` | Full screen ↔ normal |
 | `SUPER + C` | Control centre |
 | `SUPER + SHIFT + W` | Wallpaper dock |
 | `SUPER + I` | NullRoot Settings |
@@ -158,21 +159,42 @@ config file.
 ## Layout
 
 ```
-shell.qml            entry point + IPC
-config/Config.qml    every user preference (what NullRoot Settings edits)
-config/Theme.qml     M3 tokens (colours load from the generated palette; shape, font, motion from Config)
-components/          shared M3 pieces: Chip, IconButton, M3Switch, M3Slider, StandingSlider, ValueSlider,
-                     TextBox, CircleGauge, ExpressiveShape, Springy
-services/            state: Ui, Wallpapers, ColorGen, Apps, Net, Brightness, Notifs, SysStats,
-                     LockState, Widgets, HyprOpts (live Hyprland options)
-bar/ launcher/ wallpaper/ cc/ notifications/ osd/ lock/ session/   the UI
-widgets/             desktop widgets (Desktop.qml + faces/)
-settings/            NullRoot Settings window, its pages/ and parts/
-terminal/            starship prompt, zshrc, bashrc, kitty look, setup.sh
-plugins/template/    starter files for "New plugin" + the plugin guide
-scripts/theme.py     wallpaper -> palette -> shell, kitty, Hyprland
-pam/password.conf    PAM config for the lock screen (pam_unix only)
+shell.qml              entry point: loads every module, and the IPC targets (qs ipc call …)
+VERSION  install.sh
+
+config/                Config.qml (every preference Settings edits), Theme.qml (M3 colours, shape, motion)
+components/            shared M3 pieces: Chip, IconButton, M3Switch, sliders, gauges, shapes,
+                       NullLogo (the animated logo), ClaudePet (Bit)
+services/              singletons that hold state and talk to the system: Ui, Wallpapers, Net,
+                       Notifs, SysStats, LockState, Widgets, Momo, ClaudeWatch, Ports, …
+
+modules/               everything you see, one folder each
+  bar/                 the bar and its islands (modules/)
+  island/              the notch and the dynamic island, Claude in the notch
+  controlcenter/       quick toggles and its pages (Wi-Fi, Bluetooth, Android, Ports, …)
+  launcher/ overview/ clipboard/ keybinds/ packages/ agents/
+  notifications/ osd/ capture/ dictation/
+  lock/ session/ screensaver/ welcome/
+  wallpaper/           wallpaper dock and the theme intro
+  widgets/             desktop widgets: Desktop.qml, Gallery.qml, faces/
+  windows/             floating window bar
+  companion/           Momo: the character, panel, dialogue, assets/
+  settings/            the Settings window, pages/ and parts/
+
+scripts/               helpers the shell runs (theme.py, nr-open, ports.py, claude_hook.py, …)
+terminal/              prompt, bashrc / zshrc, kitty look, fastfetch greeting, setup.sh
+plugins/template/      starter files for "New plugin" + the plugin guide
+assets/                logo (svg, png, one-colour) and the README banner
+
+system/                things that live outside the shell
+  hyprland/            the lines to add to your hyprland.lua
+  sddm/                the SDDM login theme (installed by scripts/sddm-install.sh)
+  pam/                 password.conf for the lock screen (pam_unix only)
+  applications/        nullroot-settings.desktop
 ```
+
+`scripts/` and `terminal/` keep their paths on purpose: your `hyprland.lua`, `~/.bashrc`, kitty and
+Claude settings point at them.
 
 ## If the lock screen ever crashes
 

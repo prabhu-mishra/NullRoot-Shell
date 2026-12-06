@@ -13,7 +13,7 @@ DATA=/var/lib/nullroot-sddm
 LINK=/usr/share/sddm/themes/nullroot
 CONF=/etc/sddm.conf.d/nullroot.conf
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-SRC="$HERE/../sddm/nullroot"
+SRC="$HERE/../system/sddm/nullroot"
 
 [ "$(id -u)" = 0 ] || { echo "Run it with sudo"; exit 1; }
 case "${1:-}" in

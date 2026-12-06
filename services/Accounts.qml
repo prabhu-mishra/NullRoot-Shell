@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../config"
 
-// Your accounts in one place (settings/pages/AccountsPage.qml, scripts/accounts.py):
+// Your accounts in one place (modules/settings/pages/AccountsPage.qml, scripts/accounts.py):
 // Google Drives through rclone (mounted at ~/Drives/<name>, back after every
 // boot with no login), Claude Code profiles, GitHub accounts, and which git
 // name and email a folder commits with.

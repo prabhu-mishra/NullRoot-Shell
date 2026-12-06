@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Your listening ports and dev servers (cc/PortsPage.qml, scripts/ports.py):
+// Your listening ports and dev servers (modules/controlcenter/PortsPage.qml, scripts/ports.py):
 // what runs where, open it, open it on your phone, stop it, free a port.
 Singleton {
     id: root

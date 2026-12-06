@@ -69,7 +69,7 @@ Singleton {
     property string pending: ""
     function ensure() { if (!drawer.running && !ready) drawer.running = true }
 
-    // the intro (wallpaper/ThemeIntro.qml) listens for this
+    // the intro (modules/wallpaper/ThemeIntro.qml) listens for this
     signal applied(var theme)
 
     function apply(id) {

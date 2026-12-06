@@ -26,8 +26,8 @@ Singleton {
     // Desktop widgets: drag / add / remove mode
     property bool widgetEdit: false
     property string galleryCat: ""
-    property bool widgetGallery: false     // the add-widgets panel from the left (widgets/Gallery.qml)
-    property bool lockPreview: false       // lock/LockPreview.qml
+    property bool widgetGallery: false     // the add-widgets panel from the left (modules/widgets/Gallery.qml)
+    property bool lockPreview: false       // modules/lock/LockPreview.qml
     property bool lockEdit: false          // in the preview: move, size and change the widgets
     signal notchTab(string tab)             // open the notch on a tab (home | claude)
     signal notchToggle()                   // open / close the notch or island on the focused screen

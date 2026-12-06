@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Dictation state for the pill (dictation/DictationPill.qml). scripts/dictate.sh
+// Dictation state for the pill (modules/dictation/DictationPill.qml). scripts/dictate.sh
 // does the work and reports here over IPC: listening, working, done:<text>, setup, idle.
 Singleton {
     id: root

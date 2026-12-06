@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
 
-// Session lock state + password check through PAM (pam/password.conf only
+// Session lock state + password check through PAM (system/pam/password.conf only
 // uses pam_unix, so failed attempts can't trip faillock and lock you out).
 Singleton {
     id: root
@@ -23,7 +23,7 @@ Singleton {
 
     PamContext {
         id: pam
-        configDirectory: decodeURIComponent(Qt.resolvedUrl("../pam").toString().replace(/^file:\/\//, ""))
+        configDirectory: decodeURIComponent(Qt.resolvedUrl("../system/pam").toString().replace(/^file:\/\//, ""))
         config: "password.conf"
         onPamMessage: { if (responseRequired) respond(root.pending) }
         onCompleted: result => {

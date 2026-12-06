@@ -7,7 +7,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.UPower
 import "../config"
-import "../companion/dialogue.js" as Lines
+import "../modules/companion/dialogue.js" as Lines
 
 // Momo, your companion. She peeks from a screen corner, comes out when you
 // call her (Super+M, a click) or when something actually matters, and hides
@@ -70,7 +70,7 @@ Singleton {
         if (!Config.o.momoSounds) return
         let s = sfx[name]
         if (!s) {
-            s = soundComp.createObject(root, { source: Qt.resolvedUrl("../companion/assets/sounds/" + name + ".wav") })
+            s = soundComp.createObject(root, { source: Qt.resolvedUrl("../modules/companion/assets/sounds/" + name + ".wav") })
             sfx[name] = s
         }
         s.volume = Config.o.momoVolume
@@ -114,7 +114,7 @@ Singleton {
     function type(text) { openPanel("chat"); draftLater.text = text; draftLater.restart() }
     Timer { id: draftLater; property string text: ""; interval: 120; onTriggered: root.draft(text) }
     function notify(title, body, urgent) {
-        Quickshell.execDetached(["notify-send", "-a", "Momo", "-i", Qt.resolvedUrl("../companion/assets/expressions/happy.png").toString().replace("file://", ""),
+        Quickshell.execDetached(["notify-send", "-a", "Momo", "-i", Qt.resolvedUrl("../modules/companion/assets/expressions/happy.png").toString().replace("file://", ""),
                                  "-u", urgent ? "critical" : "normal", title, body ?? ""])
     }
     function tell(text, expression, icon, title, sub, urgent) {

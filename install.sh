@@ -13,6 +13,6 @@ fc-cache -f >/dev/null
 # "NullRoot Settings" in the launcher
 here="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p ~/.local/share/applications
-cp "$here/nullroot-settings.desktop" ~/.local/share/applications/
+cp "$here/system/applications/nullroot-settings.desktop" ~/.local/share/applications/
 
 echo "Done. Run:  qs -p ~/NullRoot-Shell"

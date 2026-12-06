@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "../config"
 
-// Android devices over ADB (cc/AndroidPage.qml, scripts/adb.py): phones on
+// Android devices over ADB (modules/controlcenter/AndroidPage.qml, scripts/adb.py): phones on
 // USB or Wi-Fi and emulators. Mirror with scrcpy, install APKs, screenshots,
 // logcat and a shell in your terminal, wireless pairing.
 Singleton {

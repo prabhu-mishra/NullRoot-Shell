@@ -19,7 +19,7 @@ import sys
 
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.realpath(__file__))
-SRC = os.path.realpath(os.path.join(HERE, "..", "sddm", "nullroot"))
+SRC = os.path.realpath(os.path.join(HERE, "..", "system", "sddm", "nullroot"))
 DATA = "/var/lib/nullroot-sddm"
 THEME = os.path.join(DATA, "theme")
 LINK = "/usr/share/sddm/themes/nullroot"

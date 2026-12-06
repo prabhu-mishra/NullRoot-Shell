@@ -6,7 +6,7 @@ import "../config"
 
 // Claude Code → NullRoot (scripts/claude_hook.py, a hook you add to your Claude
 // settings once; Settings → Accounts → Claude Code). It keeps what each Claude
-// session is doing for the notch (island/Notch.qml, its Claude tab and Bit):
+// session is doing for the notch (modules/island/Notch.qml, its Claude tab and Bit):
 // working, asking, done. Permission requests open the notch with Allow /
 // Always / Deny, and the answer goes back to Claude; unanswered ones, or any
 // when the bar isn't the notch or island, are asked in the terminal.

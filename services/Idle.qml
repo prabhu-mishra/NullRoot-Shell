@@ -15,7 +15,7 @@ Singleton {
     readonly property bool held: caffeine || mediaPlaying
     function toggleCaffeine() { caffeine = !caffeine }
 
-    // screensaver (screensaver/Screensaver.qml): shown while idle, gone on any input
+    // screensaver (modules/screensaver/Screensaver.qml): shown while idle, gone on any input
     property bool saver: false
     function showSaver() { saver = true }
     IdleMonitor {
