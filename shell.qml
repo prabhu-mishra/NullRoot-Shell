@@ -80,7 +80,7 @@ ShellRoot {
     IpcHandler {
         target: "controlcenter"
         function toggle(): void { Ui.toggle("cc") }
-        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth | sound | speedtest)
+        // qs -p ~/NullRoot-Shell ipc call controlcenter page wifi   (main | wifi | bluetooth | phones | android | sound | speedtest)
         function page(name: string): void { Ui.ccPage = name; Ui.open("cc") }
         // edit the quick toggles
         function edit(): void { Ui.ccPage = "main"; Ui.open("cc"); Ui.ccEdit = true }

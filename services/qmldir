@@ -46,3 +46,4 @@ singleton WorldClock 1.0 WorldClock.qml
 singleton WidgetData 1.0 WidgetData.qml
 singleton Modes 1.0 Modes.qml
 singleton Palettes 1.0 Palettes.qml
+singleton Android 1.0 Android.qml
