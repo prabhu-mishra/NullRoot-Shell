@@ -92,6 +92,7 @@ Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md).
 | `SUPER + W` | Terminal |
 | `SUPER + Q` | Close window |
 | `SUPER + F` | Full screen on / off |
+| `SUPER + TAB` (or `ALT + TAB`) | Switch windows: hold Super, tap Tab or use the arrows, let go |
 | `SUPER + C` | Control centre |
 | `SUPER + I` | Settings |
 | `SUPER + SHIFT + W` | Wallpapers |

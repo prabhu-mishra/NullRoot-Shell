@@ -216,7 +216,13 @@ ShellRoot {
     IpcHandler {
         target: "overview"
         // Super+Tab
-        function toggle(): void { Ui.toggle("overview") }
+        function toggle(): void { if (Ui.panel === "overview") Ui.close(); else { Ui.overviewSwitch = false; Ui.open("overview") } }
+        // the window switcher (Super+Tab / Alt+Tab, system/hyprland/keys.lua):
+        // switcher opens it (or steps), step moves the pick, pick goes there, cancel closes
+        function switcher(dir: int, mod: string): void { Ui.altTab(dir, mod) }
+        function step(dir: int): void { Ui.overviewStep(dir) }
+        function pick(): void { Ui.overviewPick() }
+        function cancel(): void { Ui.close() }
     }
     IpcHandler {
         target: "nightlight"

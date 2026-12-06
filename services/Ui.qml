@@ -12,6 +12,18 @@ Singleton {
     function close() { panel = "" }
     property string ccPage: "main"        // control centre page: main | wifi | bluetooth | sound | speedtest
     property bool ccEdit: false
+    // the overview as a window switcher (Super+Tab / Alt+Tab): the first press opens it,
+    // the next ones step through your windows, letting go picks (modules/overview/Overview.qml)
+    property bool overviewSwitch: false
+    property int overviewFirst: 1
+    property string overviewMod: "super"       // the key you hold: "super" | "alt"
+    signal overviewStep(int dir)
+    signal overviewPick()
+    function altTab(dir, mod) {
+        overviewMod = mod === "alt" ? "alt" : "super"
+        if (panel === "overview") { overviewSwitch = true; overviewStep(dir) }
+        else { overviewSwitch = true; overviewFirst = dir; panel = "overview" }
+    }
     property int barPopups: 0             // bar popups open right now (components/BarPopup.qml); the notch stays open for them
     property string pkgQuery: ""        // text for the Install / remove apps panel when it opens           // control centre quick-toggle edit mode
 
