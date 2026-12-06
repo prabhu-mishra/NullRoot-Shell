@@ -27,6 +27,8 @@ Singleton {
     property bool widgetEdit: false
     property string galleryCat: ""
     property bool widgetGallery: false     // the add-widgets panel from the left (widgets/Gallery.qml)
+    property bool lockPreview: false       // lock/LockPreview.qml
+    property bool lockEdit: false          // in the preview: move, size and change the widgets
     signal notchToggle()                   // open / close the notch or island on the focused screen
 
     // Restart the whole shell. The new one has to load before the old one

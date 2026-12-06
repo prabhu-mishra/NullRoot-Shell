@@ -190,11 +190,4 @@ Page {
             onToggled: Idle.toggleCaffeine()
         }
     }
-
-    SettingGroup {
-        title: "Lock screen"
-        SwitchRow { key: "lockMedia";   icon: "music_note";    title: "Music controls"; sub: "Play, pause and skip without unlocking" }
-        SwitchRow { key: "lockWeather"; icon: "partly_cloudy_day"; title: "Weather";     sub: "Needs a place in Settings → Display" }
-        SwitchRow { key: "lockNotifs";  icon: "notifications"; title: "Waiting notifications"; sub: "How many, and from which apps. Never what they say." }
-    }
 }

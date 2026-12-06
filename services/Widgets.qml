@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import "../config"
 import Quickshell.Io
 
 // Desktop widgets: which are on the wallpaper, where, and in which look.
@@ -92,7 +93,53 @@ Singleton {
         if (st.length < 2) return
         update(id, { style: st[(st.indexOf(w.style) + 1) % st.length] })
     }
-    function has(type) { return items.some(w => w.type === type) }
+    // on the desktop, or on the lock screen while it's up: their data sources run
+    function has(type) { return items.some(w => w.type === type) || lockHas(type) }
+    function onDesktop(type) { return items.some(w => w.type === type) }
+
+    // ── lock screen widgets (lock/LockSurface.qml, Settings → Battery & lock) ──
+    // just to look at: nothing private (notes, photos) and nothing that changes the system
+    readonly property var lockKinds: ["calendar", "weather", "sun", "progress", "battery", "phone", "timer", "todo",
+                                      "system", "thermal", "network", "lyrics", "visualiser", "palette", "fetch"]
+    readonly property var lockItems: lockPlace((Config.o.lockWidgetsOn ? (Config.o.lockWidgets ?? []) : []).filter(w => lockKinds.includes(w.type)))
+    function lockHas(type) { return (LockState.locked || Ui.lockPreview) && lockItems.some(w => w.type === type) }
+    // each one: { type, style, x, y, size }. x and y are where its middle sits, as a
+    // fraction of the screen (so it fits any monitor); old ones only had a side.
+    function lockPlace(list) {
+        let l = 0, r = 0
+        return list.map(w => {
+            if (w.x !== undefined) return w
+            const right = w.side === "right", n = right ? r++ : l++
+            return Object.assign({}, w, { x: right ? 0.88 : 0.12, y: 0.34 + n * 0.3, size: 1 })
+        })
+    }
+    function setLock(list) { Config.set("lockWidgets", list) }
+    function lockAdd(type) {
+        const l = lockPlace(Config.o.lockWidgets ?? [])
+        if (l.some(w => w.type === type)) return
+        // somewhere free-ish: below the last one on the emptier side
+        const left = l.filter(w => w.x < 0.5), right = l.filter(w => w.x >= 0.5)
+        const side = left.length <= right.length ? left : right
+        const y = side.length ? Math.min(0.82, Math.max(...side.map(w => w.y)) + 0.26) : 0.4
+        setLock(l.concat([{ type: type, style: kind(type).styles[0], x: side === left ? 0.12 : 0.88, y: y, size: 1 }]))
+    }
+    function lockRemove(type) { setLock((Config.o.lockWidgets ?? []).filter(w => w.type !== type)) }
+    function lockToggle(type) { (Config.o.lockWidgets ?? []).some(w => w.type === type) ? lockRemove(type) : lockAdd(type) }
+    function lockSet(type, changes) {
+        setLock(lockPlace(Config.o.lockWidgets ?? []).map(w => w.type === type ? Object.assign({}, w, changes) : w))
+    }
+    function lockStyleNext(type) {
+        const w = (Config.o.lockWidgets ?? []).find(x => x.type === type), st = kind(type).styles
+        lockSet(type, { style: st[(st.indexOf(w.style) + 1) % st.length] })
+    }
+    // every face, by widget type (widgets/faces/)
+    readonly property var faceFiles: ({
+        clock: "ClockFace", calendar: "CalendarFace", media: "MediaFace", system: "SystemFace", progress: "ProgressFace",
+        battery: "BatteryFace", note: "NoteFace", text: "TextFace", sticker: "StickerFace", user: "UserFace",
+        weather: "WeatherFace", sun: "SunFace", timer: "TimerFace", todo: "TodoFace", network: "NetworkFace",
+        thermal: "ThermalFace", photo: "PhotoFace", palette: "PaletteFace", lyrics: "LyricsFace", visualiser: "VisualiserFace",
+        github: "GithubFace", fetch: "FetchFace", games: "GamesFace", phone: "PhoneFace", toggles: "TogglesFace"
+    })
     function resetLayout() { save(defaultLayout) }
 
     readonly property var defaultLayout: [

@@ -33,6 +33,7 @@ FloatingWindow {
         { id: "notifications", name: "Notifications",  icon: "notifications" },
         { id: "display",       name: "Display",        icon: "monitor" },
         { id: "battery",       name: "Battery",        icon: "battery_full" },
+        { id: "lock",          name: "Lock screen",    icon: "lock" },
         { id: "defaultapps",   name: "Default apps",   icon: "apps" },
         { id: "webapps",       name: "Web apps",       icon: "captive_portal" },
         { id: "terminal",      name: "Terminal",       icon: "terminal" },
@@ -143,7 +144,7 @@ FloatingWindow {
                 source: "pages/" + {
                     appearance: "AppearancePage", wallpaper: "WallpaperPage", bar: "BarPage",
                     controlcenter: "ControlCenterPage", widgets: "WidgetsPage",
-                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage", region: "RegionPage",
+                    notifications: "NotificationsPage", display: "DisplayPage", battery: "BatteryPage", lock: "LockPage", defaultapps: "DefaultAppsPage", webapps: "WebAppsPage", terminal: "TerminalPage", companion: "CompanionPage", plugins: "PluginsPage", windows: "WindowsPage", system: "SystemPage", region: "RegionPage",
                     input: "InputPage", about: "AboutPage"
                 }[win.current] + ".qml"
                 onLoaded: { item.opacity = 0; item.y = 24; enter.restart() }

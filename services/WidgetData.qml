@@ -11,7 +11,7 @@ Singleton {
     id: root
     readonly property string tool: Quickshell.shellDir + "/scripts/widgetdata.py"
     readonly property bool on: Config.o.widgetsEnabled
-    function has(t) { return on && Widgets.has(t) }
+    function has(t) { return (on && Widgets.onDesktop(t)) || Widgets.lockHas(t) }
 
     // ── network speed from /proc/net/dev, once a second ──
     property real rx: 0                  // bytes/s

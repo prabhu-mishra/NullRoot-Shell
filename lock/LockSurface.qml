@@ -204,6 +204,90 @@ Item {
         }
     }
 
+    // ── widgets, wherever you put them (Settings → Lock screen → Edit layout) ──
+    // In the preview's edit mode (never on the real lock) they can be dragged,
+    // resized, given another look or taken off.
+    readonly property bool editing: Ui.lockEdit && Ui.lockPreview && !LockState.locked
+    Item {
+        id: widgetLayer
+        anchors.fill: parent
+        z: root.editing ? 5 : 0
+        Repeater {
+            // weather and sun need a place; without one they'd only say so
+            model: Widgets.lockItems.filter(w => Weather.ready || !["weather", "sun"].includes(w.type))
+            Item {
+                id: slot
+                required property var modelData
+                required property int index
+                readonly property var w: modelData
+                readonly property real sc: Math.max(0.5, Math.min(2, w.size ?? 1))
+                readonly property real fw: face.item ? face.item.implicitWidth : 0
+                readonly property real fh: face.item ? face.item.implicitHeight : 0
+                width: fw * sc
+                height: fh * sc
+                // its middle at (x, y) of the screen, kept on screen
+                x: Math.max(8, Math.min(widgetLayer.width - width - 8, w.x * widgetLayer.width - width / 2))
+                y: Math.max(8, Math.min(widgetLayer.height - height - 8, w.y * widgetLayer.height - height / 2))
+                opacity: Math.min(1, root.intro)
+                transform: Translate { x: (1 - root.intro) * (slot.w.x < 0.5 ? -60 : 60) * (1 + slot.index * 0.4) }
+
+                Loader {
+                    id: face
+                    scale: slot.sc
+                    transformOrigin: Item.TopLeft
+                    enabled: false                  // to look at; nothing to press while locked
+                    Component.onCompleted: setSource("../widgets/faces/" + Widgets.faceFiles[slot.w.type] + ".qml")
+                    onLoaded: {
+                        if (item.hasOwnProperty("style")) item.style = Qt.binding(() => slot.w.style)
+                        if (item.hasOwnProperty("widget")) item.widget = { id: "lock-" + slot.w.type, type: slot.w.type, style: slot.w.style, text: "" }
+                    }
+                }
+
+                // edit mode: drag it, and a little bar under it
+                Rectangle {
+                    visible: root.editing
+                    anchors.fill: parent
+                    anchors.margins: -6
+                    radius: Theme.r(22)
+                    color: mover.containsMouse || mover.drag.active ? Theme.withAlpha(Theme.primary, 0.1) : "transparent"
+                    border.width: 2
+                    border.color: mover.drag.active ? Theme.primary : Theme.withAlpha(Theme.primary, 0.55)
+                }
+                MouseArea {
+                    id: mover
+                    anchors.fill: parent
+                    visible: root.editing
+                    hoverEnabled: true
+                    cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                    drag.target: slot
+                    drag.threshold: 2
+                    drag.minimumX: 8; drag.maximumX: widgetLayer.width - slot.width - 8
+                    drag.minimumY: 8; drag.maximumY: widgetLayer.height - slot.height - 8
+                    onReleased: Widgets.lockSet(slot.w.type, {
+                        x: Math.round((slot.x + slot.width / 2) / widgetLayer.width * 1000) / 1000,
+                        y: Math.round((slot.y + slot.height / 2) / widgetLayer.height * 1000) / 1000 })
+                }
+                Rectangle {
+                    visible: root.editing && !mover.drag.active
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: slot.y + slot.height + 52 > widgetLayer.height ? -height - 12 : parent.height + 12
+                    width: bar.implicitWidth + 12; height: 40; radius: 20
+                    color: Theme.surfaceContainerHighest
+                    Row {
+                        id: bar
+                        anchors.centerIn: parent
+                        spacing: 2
+                        IconButton { size: 32; icon: "remove"; enabled_: slot.sc > 0.55; onClicked: Widgets.lockSet(slot.w.type, { size: Math.round((slot.sc - 0.1) * 10) / 10 }) }
+                        StyledText { anchors.verticalCenter: parent.verticalCenter; text: Math.round(slot.sc * 100) + "%"; font.pixelSize: 11; width: 34; horizontalAlignment: Text.AlignHCenter }
+                        IconButton { size: 32; icon: "add"; enabled_: slot.sc < 1.95; onClicked: Widgets.lockSet(slot.w.type, { size: Math.round((slot.sc + 0.1) * 10) / 10 }) }
+                        IconButton { size: 32; icon: "style"; visible: (Widgets.kind(slot.w.type)?.styles ?? []).length > 1; onClicked: Widgets.lockStyleNext(slot.w.type) }
+                        IconButton { size: 32; icon: "delete"; onClicked: Widgets.lockRemove(slot.w.type) }
+                    }
+                }
+            }
+        }
+    }
+
     // Password pill
     Item {
         id: auth

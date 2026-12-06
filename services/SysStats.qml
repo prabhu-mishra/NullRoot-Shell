@@ -8,7 +8,7 @@ import "../config"
 Singleton {
     id: root
     readonly property bool active: Ui.panel === "cc" || Ui.panel === "session" || Ui.settingsOpen
-        || (Config.o.widgetsEnabled && Widgets.has("system"))
+        || (Config.o.widgetsEnabled && Widgets.onDesktop("system")) || Widgets.lockHas("system")
     property real cpu: 0
     property var cpuHist: []           // last 60 samples (2 min), for the System widget graph
     property var memHist: []

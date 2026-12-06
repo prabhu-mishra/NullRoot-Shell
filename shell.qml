@@ -136,6 +136,10 @@ ShellRoot {
     IpcHandler {
         target: "lock"
         function lock(): void { LockState.lock() }
+        // the lock screen without locking, to see its widgets
+        function preview(): void { Ui.lockEdit = false; Ui.lockPreview = !Ui.lockPreview }
+        // arrange its widgets: drag, size, style, add, remove
+        function edit(): void { Ui.lockEdit = true; Ui.lockPreview = true }
     }
     IpcHandler {
         target: "brightness"

@@ -67,7 +67,9 @@ Singleton {
         // optional AI: off | openai (any OpenAI-compatible API) | anthropic; key kept in ~/.config/nullroot/momo-keys.json
         momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
-        dynIsland: true, lockMedia: true, lockWeather: true, lockNotifs: true,
+        dynIsland: true, lockWidgetsOn: true,
+        lockWidgets: [{ type: "calendar", style: "month", x: 0.12, y: 0.4, size: 1 }, { type: "progress", style: "rings", x: 0.12, y: 0.68, size: 1 },
+                      { type: "weather", style: "hourly", x: 0.88, y: 0.4, size: 1 }, { type: "sun", style: "arc", x: 0.88, y: 0.68, size: 1 }], lockMedia: true, lockWeather: true, lockNotifs: true,
         // theme preset id ("" = colours from your wallpaper) and what it replaced
         theme: "", themeBackup: null,
         // other apps in the shell's colours (scripts/apps_theme.py)
@@ -182,6 +184,10 @@ Singleton {
             property string momoAiModel: ""
             property string momoAiBase: ""
             property bool dynIsland: true
+            property bool lockWidgetsOn: true
+            // lock screen widgets: [{ type, style, x, y (middle, 0–1 of the screen), size }] (services/Widgets.qml lockKinds)
+            property var lockWidgets: [{ type: "calendar", style: "month", x: 0.12, y: 0.4, size: 1 }, { type: "progress", style: "rings", x: 0.12, y: 0.68, size: 1 },
+                                       { type: "weather", style: "hourly", x: 0.88, y: 0.4, size: 1 }, { type: "sun", style: "arc", x: 0.88, y: 0.68, size: 1 }]
             property bool lockMedia: true
             property bool lockWeather: true
             property bool lockNotifs: true
