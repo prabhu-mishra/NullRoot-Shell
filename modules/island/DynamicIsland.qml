@@ -68,7 +68,7 @@ PanelWindow {
     function volume() {
         const v = sink?.audio?.volume ?? 0, m = sink?.audio?.muted ?? false
         show("level", { icon: m || v === 0 ? "volume_off" : v < 0.5 ? "volume_down" : "volume_up",
-                        title: m ? "Muted" : "Volume", level: v, warn: m }, 1400)
+                        title: m ? "Muted" : v > 1.005 ? "Boosted " + Math.round(v * 100) + "%" : "Volume", level: Math.min(1, v), warn: m }, 1400)
     }
     Connections {
         target: win.sink?.audio ?? null

@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Services.Mpris
+import "../config"
 
 // Sound: output and input devices, and every app playing or recording,
 // straight from PipeWire. WirePlumber remembers each app's volume itself,
@@ -47,7 +48,24 @@ Singleton {
 
     function setDefaultSink(n) { Pipewire.preferredDefaultAudioSink = n }
     function setDefaultSource(n) { Pipewire.preferredDefaultAudioSource = n }
-    function setVolume(n, v) { if (n?.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(1, v)) } }
+    // Volume boost: the output may go past 100% (software gain, up to 150%) for
+    // quiet earphones or laptop speakers. Apps and the microphone stay at 100% at most.
+    readonly property real maxVolume: Config.o.volumeBoost ? 1.5 : 1
+    function limit(n) { return n && n === sink ? maxVolume : 1 }
+    function setVolume(n, v) { if (n?.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(limit(n), v)) } }
+    // turning it off brings the volume back down to 100%. Only here, when you switch it:
+    // while the config file reloads the option reads "off" for a moment, and a clamp
+    // that followed it would drop a boosted volume each time any setting is saved
+    function setBoost(on) {
+        Config.set("volumeBoost", on)
+        if (!on && sink?.audio && sink.audio.volume > 1) sink.audio.volume = 1
+    }
+    onMaxVolumeChanged: writeLimit()
+    // the volume keys (system/hyprland/keys.lua) read the limit from this file
+    function writeLimit() {
+        Quickshell.execDetached(["sh", "-c", "mkdir -p \"$HOME/.cache/nullroot\" && echo \"$1\" > \"$HOME/.cache/nullroot/volume-max\"", "sh", String(maxVolume)])
+    }
+    Component.onCompleted: writeLimit()
     function toggleMute(n) { if (n?.audio) n.audio.muted = !n.audio.muted }
 
     // Send one app to a different output (headphones, HDMI…). WirePlumber

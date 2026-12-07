@@ -159,6 +159,12 @@ ShellRoot {
         function edit(): void { Ui.lockEdit = true; Ui.lockPreview = true }
     }
     IpcHandler {
+        target: "volume"
+        // qs -c nullroot ipc call volume boost on|off · get
+        function boost(on: string): void { Audio.setBoost(on === "on" || on === "true" || on === "1") }
+        function get(): string { return Math.round((Audio.sink?.audio?.volume ?? 0) * 100) + "%" + (Audio.sink?.audio?.muted ? " muted" : "") + " (max " + Math.round(Audio.maxVolume * 100) + "%)" }
+    }
+    IpcHandler {
         target: "brightness"
         function up(): void { Brightness.step(0.05) }
         function down(): void { Brightness.step(-0.05) }

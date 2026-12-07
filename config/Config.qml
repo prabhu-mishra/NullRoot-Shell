@@ -34,6 +34,8 @@ Singleton {
         clock24h: true, clockSeconds: false, clockDate: true,
         // control centre
         ccMedia: true, ccGauges: true, ccNotifications: true,
+        // sound
+        volumeBoost: false,
         // widgets
         widgetsEnabled: true,
         // notifications
@@ -140,6 +142,7 @@ Singleton {
             property bool ccMedia: true
             property bool ccGauges: true
             property bool ccNotifications: true
+            property bool volumeBoost: false    // output volume up to 150%
 
             property bool widgetsEnabled: true
 

@@ -41,8 +41,19 @@ Item {
                 muted: Audio.sink?.audio?.muted ?? false
                 icon: muted ? "volume_off" : (Audio.sink?.audio?.volume ?? 0) < 0.4 ? "volume_down" : "volume_up"
                 value: Audio.sink?.audio?.volume ?? 0
+                max: Audio.maxVolume
                 onMoved: v => Audio.setVolume(Audio.sink, v)
                 onIconClicked: Audio.toggleMute(Audio.sink)
+            }
+            ListRow {
+                width: col.width
+                icon: "campaign"
+                title: "Volume boost"
+                sub: Config.o.volumeBoost ? "Up to 150%. Past the mark it's louder but can crackle" : "Let the volume go up to 150% when 100% is too quiet"
+                active: Config.o.volumeBoost
+                trailing: Config.o.volumeBoost ? "toggle_on" : "toggle_off"
+                onClicked: Audio.setBoost(!Config.o.volumeBoost)
+                onTrailingClicked: Audio.setBoost(!Config.o.volumeBoost)
             }
             Repeater {
                 model: Audio.sinks

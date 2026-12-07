@@ -10,6 +10,10 @@ hl.bind(mainMod .. " + CTRL + R", hl.dsp.exec_cmd(nr .. " ipc call shell reload"
 hl.bind(mainMod .. " + V",      hl.dsp.exec_cmd(nr .. " ipc call clipboard toggle"))   -- clipboard history
 hl.bind(mainMod .. " + M",      hl.dsp.exec_cmd(nr .. " ipc call momo toggle"))        -- Momo, your companion
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd(nr .. " ipc call notifications toggle"))  -- notification panel
+-- Volume keys, up to 100%, or 150% with Volume boost on (control centre → Sound;
+-- the shell keeps the limit in ~/.cache/nullroot/volume-max)
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd('wpctl set-volume -l "$(cat "$HOME/.cache/nullroot/volume-max" 2>/dev/null || echo 1)" @DEFAULT_AUDIO_SINK@ 5%+'), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { locked = true, repeating = true })
 -- Switch windows: hold Super, tap Tab, let go. It opens the overview on your previous
 -- window and turns on the "nullroot-switch" keys below until you let go; the shell
 -- turns them off again whenever the overview closes.

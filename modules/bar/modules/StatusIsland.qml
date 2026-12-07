@@ -21,7 +21,7 @@ Island {
     }
     onWheel: w => {
         if (!sink?.audio) return
-        sink.audio.volume = Math.max(0, Math.min(1, sink.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05)))
+        sink.audio.volume = Math.max(0, Math.min(Audio.maxVolume, sink.audio.volume + (w.angleDelta.y > 0 ? 0.05 : -0.05)))
     }
 
     readonly property PwNode sink: Pipewire.defaultAudioSink

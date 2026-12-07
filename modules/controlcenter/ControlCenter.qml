@@ -281,7 +281,8 @@ PanelWindow {
                         height: parent.height
                         icon: (win.sink?.audio?.muted ?? false) ? "volume_off" : "volume_up"
                         value: win.sink?.audio?.volume ?? 0
-                        onMoved: v => { if (win.sink?.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
+                        max: Audio.maxVolume
+                        onMoved: v => Audio.setVolume(win.sink, v)
                         onIconClicked: if (win.sink?.audio) win.sink.audio.muted = !win.sink.audio.muted
                     }
                     StandingSlider {
@@ -298,7 +299,8 @@ PanelWindow {
                     width: parent.width
                     icon: (win.sink?.audio?.muted ?? false) ? "volume_off" : "volume_up"
                     value: win.sink?.audio?.volume ?? 0
-                    onMoved: v => { if (win.sink?.audio) { win.sink.audio.muted = false; win.sink.audio.volume = v } }
+                    max: Audio.maxVolume
+                    onMoved: v => Audio.setVolume(win.sink, v)
                 }
                 M3Slider {
                     visible: !Config.o.ccMedia
