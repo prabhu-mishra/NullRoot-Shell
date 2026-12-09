@@ -95,6 +95,8 @@ ShellRoot {
         function toggle(): void { Ui.toggle("packages") }
         // qs -p ~/NullRoot-Shell ipc call packages search obsidian
         function search(text: string): void { Ui.pkgQuery = text; Ui.open("packages") }
+        // everything about one package: qs -c nullroot ipc call packages info yay
+        function info(name: string): void { Ui.pkgInfo = name; Ui.open("packages") }
     }
     IpcHandler {
         target: "screensaver"
