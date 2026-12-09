@@ -83,6 +83,66 @@ Page {
         }
     }
 
+    // ── Share my hardware: a report the person sees first, then posts themselves ──
+    property string report: ""
+    readonly property string repoUrl: "https://github.com/prabhu-mishra/NullRoot-Shell"
+    function issueUrl() {
+        const cpu = (report.match(/^Processor: (.*?) \(/m)?.[1] ?? "").replace(/\(R\)|\(TM\)|CPU|Processor|with .*$/gi, "").replace(/\s+/g, " ").trim()
+        const mem = report.match(/^Memory: ([\d.]+ GB)/m)?.[1] ?? ""
+        const body = "**How does NullRoot feel on this computer?** (smooth / a bit slow / slow, and what's slow?)\n\n\n"
+                   + "```\n" + report + "\n```\n<sub>Made by Settings → About → Share my hardware</sub>\n"
+        return repoUrl + "/issues/new?labels=hardware&title=" + encodeURIComponent("Hardware: " + cpu + (mem ? ", " + mem : ""))
+             + "&body=" + encodeURIComponent(body)
+    }
+    Process {
+        id: hw
+        command: ["bash", Quickshell.shellDir + "/scripts/hwreport.sh", Config.o.barStyle ?? ""]
+        stdout: StdioCollector { onStreamFinished: page.report = text.trim() }
+    }
+
+    SettingGroup {
+        title: "Help make NullRoot faster"
+        SettingRow {
+            icon: "monitoring"
+            title: "Share my hardware"
+            sub: "A short report about this computer (processor, memory, graphics, screen) and how much NullRoot uses, so it can be made faster on computers like yours. You see it first: nothing is sent unless you press Send."
+            Chip { icon: hw.running ? "hourglass_top" : "description"; text: hw.running ? "Measuring…" : page.report ? "Again" : "Make report"; filled: !page.report; onClicked: if (!hw.running) hw.running = true }
+        }
+        Rectangle {
+            visible: page.report !== ""
+            width: parent.width
+            height: repCol.implicitHeight + 32
+            radius: Theme.r(20)
+            color: Theme.surfaceContainerHigh
+            Column {
+                id: repCol
+                x: 16; y: 16; width: parent.width - 32
+                spacing: 12
+                TextEdit {
+                    width: parent.width
+                    text: page.report
+                    readOnly: true; selectByMouse: true
+                    wrapMode: Text.Wrap
+                    font.family: "monospace"; font.pixelSize: 12
+                    color: Theme.colOnSurface
+                    selectionColor: Theme.primary; selectedTextColor: Theme.colOnPrimary
+                }
+                StyledText {
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    font.pixelSize: 12
+                    color: Theme.colOnSurfaceVariant
+                    text: "That's all of it: no names, serial numbers, network addresses, files or apps. Send opens a GitHub issue that you post from your own account (GitHub issues are public; you can add how NullRoot feels on this computer). Or copy it and send it however you like."
+                }
+                Row {
+                    spacing: 8
+                    Chip { icon: "send"; text: "Send on GitHub"; filled: true; onClicked: Qt.openUrlExternally(page.issueUrl()) }
+                    Chip { icon: "content_copy"; text: "Copy"; onClicked: Quickshell.execDetached(["wl-copy", page.report]) }
+                }
+            }
+        }
+    }
+
     SettingGroup {
         title: "Shortcuts"
         SettingRow {

@@ -12,6 +12,9 @@ import "../../services"
 // pacman (or yay) command, so you see the password prompt and questions.
 // Each package says where it's from (official · AUR · third-party repo) and who
 // put it there; the (i) button shows everything about it.
+// AppImages tab: apps that only come as an AppImage, kept like packages by
+// NullRoot-Apps (scripts/nullroot-apps, github.com/prabhu-mishra/NullRoot-Apps):
+// one file and one launcher each, updated in place, undo, the AppImageHub catalogue.
 PanelWindow {
     id: win
     screen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
@@ -25,12 +28,12 @@ PanelWindow {
 
     readonly property string script: decodeURIComponent(Qt.resolvedUrl("../../scripts/packages.py").toString().replace(/^file:\/\//, ""))
     readonly property string nrOpen: Quickshell.shellDir + "/scripts/nr-open"
-    property string tab: "search"          // search | installed
+    property string tab: "search"          // search | installed | appimages
     property var found: []
     property var mine: []
     property bool loading: finder.running || lister.running
     readonly property string q: search.text.trim()
-    readonly property var rows: tab === "search" ? found
+    readonly property var rows: tab === "appimages" ? [] : tab === "search" ? found
         : mine.filter(p => !q || (p.name + " " + p.desc).toLowerCase().includes(q.toLowerCase()))
 
     function find() {
@@ -55,6 +58,105 @@ PanelWindow {
         if (p.source === "aur") return "From the AUR" + (p.by ? ", maintained by " + p.by : p.orphan ? ", with no maintainer right now" : "") + ". Anyone can upload to the AUR and Arch doesn't check it: look at the PKGBUILD before you install."
         if (p.source === "local") return "Built on this computer, or no longer in the AUR."
         return "From " + (p.repo || "a repo") + ", a repository you added. It isn't Arch's own: trust it as much as you trust whoever runs it."
+    }
+
+    // ── AppImages ──
+    readonly property string aiScript: Quickshell.shellDir + "/scripts/nullroot-apps"
+    property var aiApps: []
+    property var aiFound: []
+    property real aiChecked: 0                 // last update check (ms)
+    property string aiStatus: ""              // what the running job is doing
+    property int aiProgress: -1
+    property string aiMsg: ""                 // how the last job went
+    property bool aiMsgBad: false
+    property string aiSourceFor: ""           // the app the search box is asking an update source for
+    property string aiAsk: ""                 // an AppImage that was double-clicked: Add or Run once?
+    property var aiHub: []                    // AppImageHub catalogue results
+    property string aiHubFor: ""
+    readonly property bool aiBusy: aiJob.running || aiLister.running
+    readonly property int aiUpdates: aiApps.filter(a => a.update?.available).length
+    readonly property var aiShown: aiApps.filter(a => !q || aiSourceFor || (a.name + " " + (a.comment ?? "")).toLowerCase().includes(q.toLowerCase()))
+    function aiList(check) {
+        if (aiLister.running) return
+        aiLister.command = ["python3", "-I", aiScript, check ? "check" : "list"]
+        aiLister.running = true
+        if (check) aiChecked = Date.now()
+    }
+    function aiRun(args, done) {
+        if (aiJob.running) return
+        aiMsg = ""; aiStatus = "Working…"; aiProgress = -1
+        aiJob.done = done ?? ""
+        aiJob.cmd = args[0] + (args[1] === "--all" ? "-all" : "")
+        aiJob.command = ["python3", "-I", aiScript].concat(args)
+        aiJob.running = true
+    }
+    // Enter in the search box on this tab: a path, link or GitHub page is added
+    function aiEnter() {
+        const t = q
+        if (aiSourceFor) { if (t) aiRun(["source", aiSourceFor, t], "check"); aiSourceFor = ""; search.text = ""; return }
+        if (/^(~|\/|file:\/\/|https?:\/\/|(www\.)?github\.com\/)/.test(t)) { aiRun(["add", t], "check"); search.text = "" }
+        else if (t.trim()) aiFind(t.trim())
+    }
+    // the AppImageHub catalogue
+    function aiFind(t) {
+        if (aiSearcher.running) return
+        aiHubFor = t; aiHub = []
+        aiSearcher.command = ["python3", "-I", aiScript, "search", t]
+        aiSearcher.running = true
+    }
+    // from IPC (a double-clicked AppImage, or a link): a file asks first, a link is added
+    function aiTake(t) {
+        detail = null; tab = "appimages"
+        if (/^(~|\/|file:\/\/)/.test(t)) aiAsk = t.replace(/^file:\/\//, "")
+        else if (/^(https:\/\/|(www\.)?github\.com\/)/.test(t)) aiRun(["add", t], "check")
+        else aiFind(t)                         // words: the catalogue
+    }
+    Process {
+        id: aiSearcher
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const t = text.trim()
+                if (t.startsWith("error")) { win.aiMsg = t.slice(6); win.aiMsgBad = true; return }
+                try { win.aiHub = JSON.parse(t) } catch (e) { win.aiHub = [] }
+            }
+        }
+    }
+    function aiWhere(a) {
+        const s = a.source
+        if (!s) return "no update source"
+        return s.kind === "github" ? "updates from github.com/" + s.repo : "updates from " + (s.url.split("/")[2] ?? "its website")
+    }
+    function aiSize(b) { return b > 1048576 ? Math.round(b / 1048576) + " MB" : Math.round(b / 1024) + " KB" }
+    Process {
+        id: aiLister
+        stdout: StdioCollector { onStreamFinished: { try { const d = JSON.parse(text); win.aiApps = d.apps; win.aiFound = d.found } catch (e) {} } }
+    }
+    Process {
+        id: aiJob
+        property string done: ""
+        property string cmd: ""
+        stdout: SplitParser {
+            onRead: l => {
+                const sp = l.indexOf(" "), k = sp < 0 ? l : l.slice(0, sp), v = sp < 0 ? "" : l.slice(sp + 1)
+                if (k === "status") win.aiStatus = v
+                else if (k === "progress") win.aiProgress = Number(v)
+                else if (k === "error") { win.aiMsg = v; win.aiMsgBad = true }
+                else if (k === "ok") {
+                    let r = {}
+                    try { r = JSON.parse(v) } catch (e) {}
+                    win.aiMsgBad = false
+                    const c = aiJob.cmd
+                    win.aiMsg = c === "add" ? (r.replaced ? r.name + " is updated: still one app, one launcher" : r.name + " is in your apps now" + (r.command ? " (and the " + r.command.split("/").pop() + " command)" : ""))
+                              : c === "update" ? r.name + " is updated" + (r.version ? " to " + r.version : "") + ". If it doesn't work, Undo goes back"
+                              : c === "update-all" ? (r.updated?.length ? "Updated " + r.updated.join(", ") : "") + (r.failed?.length ? (r.updated?.length ? ". " : "") + "Couldn't update " + r.failed.join(", ") : "")
+                              : c === "undo" ? r.name + " is back to " + (r.version || "the earlier version")
+                              : c === "remove" ? r.name + " is removed (the file is in the Trash)"
+                              : c === "source" ? "Updates will come from github.com/" + r.repo : "Done"
+                    if (c === "update-all" && r.failed?.length) win.aiMsgBad = true
+                }
+            }
+        }
+        onExited: { win.aiStatus = ""; win.aiProgress = -1; win.aiList(aiJob.done === "check") }
     }
 
     // ── details of one package (the (i) button) ──
@@ -119,6 +221,8 @@ PanelWindow {
     // asked again while it's open (ipc call packages search / info)
     Connections {
         target: Ui
+        function onPkgTabChanged() { if (spring.open && Ui.pkgTab) { win.detail = null; win.tab = Ui.pkgTab; Ui.pkgTab = "" } }
+        function onPkgAppImageChanged() { if (spring.open && Ui.pkgAppImage) { win.aiTake(Ui.pkgAppImage); Ui.pkgAppImage = "" } }
         function onPkgInfoChanged() { if (spring.open && Ui.pkgInfo) { win.openInfo({ name: Ui.pkgInfo, aur: false, source: "" }); Ui.pkgInfo = "" } }
         function onPkgQueryChanged() { if (spring.open && Ui.pkgQuery) { win.detail = null; win.tab = "search"; search.text = Ui.pkgQuery; Ui.pkgQuery = ""; win.find() } }
     }
@@ -128,6 +232,10 @@ PanelWindow {
         onOpenChanged: if (open) {
             win.detail = null
             if (Ui.pkgInfo) { win.openInfo({ name: Ui.pkgInfo, aur: false, source: "" }); Ui.pkgInfo = "" }
+            if (Ui.pkgTab) { win.tab = Ui.pkgTab; Ui.pkgTab = "" }
+            win.aiAsk = ""
+            if (Ui.pkgAppImage) { win.aiTake(Ui.pkgAppImage); Ui.pkgAppImage = "" }
+            win.aiList(Date.now() - win.aiChecked > 6 * 3600000)   // look for updates now and then
             if (Ui.pkgQuery) { win.tab = "search"; search.text = Ui.pkgQuery; Ui.pkgQuery = ""; win.find() }
             search.forceActiveFocus(); win.listMine(); list.currentIndex = 0
         }
@@ -172,14 +280,17 @@ PanelWindow {
                     onTextChanged: { list.currentIndex = 0; debounce.restart() }
                     Text {
                         visible: !search.text
-                        text: win.tab === "search" ? "Search apps to install (repos + AUR)" : "Filter your installed apps"
+                        text: win.tab === "search" ? "Search apps to install (repos + AUR)"
+                            : win.tab === "appimages" ? (win.aiSourceFor ? "Paste the app's GitHub page, then Enter" : "Search AppImages (Enter), or paste a file, link or GitHub page")
+                            : "Filter your installed apps"
                         color: Theme.colOnSurfaceVariant; font: search.font
                     }
                     Keys.onPressed: e => {
                         const p = win.rows[list.currentIndex]
                         if (e.key === Qt.Key_Escape) { if (win.detail) win.closeInfo(); else Ui.close() }
                         else if (e.key === Qt.Key_I && (e.modifiers & Qt.ControlModifier) && p) { if (win.detail) win.closeInfo(); else win.openInfo(p) }
-                        else if (e.key === Qt.Key_Tab) { win.tab = win.tab === "search" ? "installed" : "search"; win.find() }
+                        else if (e.key === Qt.Key_Tab) { win.tab = win.tab === "search" ? "installed" : win.tab === "installed" ? "appimages" : "search"; win.aiSourceFor = ""; win.find() }
+                        else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && win.tab === "appimages") win.aiEnter()
                         else if (e.key === Qt.Key_Down) list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1)
                         else if (e.key === Qt.Key_Up) list.currentIndex = Math.max(0, list.currentIndex - 1)
                         else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && p) win.act(p, p.installed ? "remove" : "install")
@@ -199,11 +310,18 @@ PanelWindow {
                 spacing: 8
                 Chip { icon: "search"; text: "Find new"; filled: win.tab === "search"; onClicked: { win.tab = "search"; win.find(); search.forceActiveFocus() } }
                 Chip { icon: "inventory_2"; text: "Installed (" + win.mine.length + ")"; filled: win.tab === "installed"; onClicked: { win.tab = "installed"; search.forceActiveFocus() } }
+                Chip {
+                    icon: "deployed_code"
+                    text: "AppImages (" + win.aiApps.length + ")" + (win.aiUpdates ? " · " + win.aiUpdates + " update" + (win.aiUpdates > 1 ? "s" : "") : "")
+                    filled: win.tab === "appimages"
+                    onClicked: { win.tab = "appimages"; win.detail = null; search.forceActiveFocus() }
+                }
             }
         }
 
         ListView {
             id: list
+            visible: win.tab !== "appimages"
             anchors { left: parent.left; right: parent.right; top: top.bottom; bottom: hint.top; margins: 10; topMargin: 8 }
             clip: true
             spacing: 4
@@ -295,6 +413,220 @@ PanelWindow {
                 color: Theme.colOnSurfaceVariant
             }
         }
+        // ── AppImages ──
+        Flickable {
+            id: aiView
+            visible: win.tab === "appimages" && !win.detail
+            anchors { left: parent.left; right: parent.right; top: top.bottom; bottom: hint.top; margins: 10; topMargin: 8 }
+            clip: true
+            contentHeight: aiCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: aiCol
+                width: parent.width
+                spacing: 8
+
+                // a job running: what, and how far
+                Rectangle {
+                    visible: win.aiStatus !== ""
+                    width: parent.width; height: 52; radius: Theme.r(16)
+                    color: Theme.secondaryContainer
+                    WavyCircle { id: aiSpin; x: 14; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; indeterminate: win.aiProgress < 0; value: Math.max(0, win.aiProgress) / 100; thickness: 3; amplitude: 0.8 }
+                    StyledText { anchors { left: aiSpin.right; leftMargin: 12; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                                 text: win.aiStatus + (win.aiProgress >= 0 ? "  " + win.aiProgress + "%" : ""); elide: Text.ElideRight; color: Theme.colOnSecondaryContainer; font.pixelSize: 13 }
+                }
+                // how the last one went
+                Rectangle {
+                    visible: win.aiMsg !== "" && win.aiStatus === ""
+                    width: parent.width; height: aiMsgText.implicitHeight + 20; radius: Theme.r(16)
+                    color: win.aiMsgBad ? Theme.errorContainer : Theme.primaryContainer
+                    MaterialIcon { id: aiMsgIc; x: 14; y: 10; text: win.aiMsgBad ? "error" : "check_circle"; size: 18; fill: 1; color: win.aiMsgBad ? Theme.colOnErrorContainer : Theme.colOnPrimaryContainer }
+                    StyledText { id: aiMsgText; anchors { left: aiMsgIc.right; leftMargin: 8; right: parent.right; rightMargin: 14; top: parent.top; topMargin: 10 }
+                                 text: win.aiMsg; wrapMode: Text.Wrap; font.pixelSize: 12; color: win.aiMsgBad ? Theme.colOnErrorContainer : Theme.colOnPrimaryContainer }
+                }
+
+                // a double-clicked AppImage: add it, or just run it this once
+                Rectangle {
+                    visible: win.aiAsk !== ""
+                    width: parent.width; height: askCol.implicitHeight + 32; radius: Theme.r(22)
+                    color: Theme.surfaceContainerHighest
+                    border.width: 1; border.color: Theme.primary
+                    Column {
+                        id: askCol
+                        x: 18; y: 16; width: parent.width - 36
+                        spacing: 10
+                        StyledText { width: parent.width; text: "Add " + win.aiAsk.split("/").pop() + " to your apps?"; wrapMode: Text.Wrap; font.pixelSize: 16; font.weight: Font.DemiBold; color: Theme.primary }
+                        StyledText { width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: Theme.colOnSurfaceVariant
+                            text: "It goes in your app menu with its icon, and it's updated when a new version comes. Only add apps from their real website." }
+                        Row {
+                            spacing: 8
+                            Chip { icon: "add"; text: "Add"; filled: true; onClicked: { win.aiRun(["add", win.aiAsk], "check"); win.aiAsk = "" } }
+                            Chip { icon: "play_arrow"; text: "Run once"; onClicked: { Quickshell.execDetached(["sh", "-c", 'chmod +x "$1" && exec "$1"', "sh", win.aiAsk]); win.aiAsk = ""; Ui.close() } }
+                            Chip { icon: "close"; text: "Cancel"; onClicked: win.aiAsk = "" }
+                        }
+                    }
+                }
+
+                // the AppImageHub catalogue (Enter in the search box)
+                Item {
+                    visible: win.aiHubFor !== ""
+                    width: parent.width; height: 32
+                    StyledText { x: 6; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.primary
+                        text: aiSearcher.running ? "Searching the AppImage catalogue…" : win.aiHub.length ? "From the AppImage catalogue (appimage.github.io)" : "Nothing in the AppImage catalogue for “" + win.aiHubFor + "”" }
+                    IconButton {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        icon: "close"; size: 30; onClicked: { win.aiHubFor = ""; win.aiHub = [] } }
+                }
+                Repeater {
+                    model: win.aiHubFor ? win.aiHub : []
+                    Rectangle {
+                        id: hubRow
+                        required property var modelData
+                        readonly property var h: modelData
+                        width: aiCol.width; height: 64; radius: Theme.r(18)
+                        color: Theme.surfaceContainerHigh
+                        Rectangle {
+                            id: hIc
+                            x: 12; anchors.verticalCenter: parent.verticalCenter
+                            width: 40; height: 40; radius: 12
+                            color: hImg.status === Image.Ready ? "transparent" : Theme.secondaryContainer
+                            Image { id: hImg; anchors.fill: parent; source: hubRow.h.icon; sourceSize: Qt.size(80, 80); fillMode: Image.PreserveAspectFit; asynchronous: true }
+                            MaterialIcon { visible: hImg.status !== Image.Ready; anchors.centerIn: parent; text: "deployed_code"; size: 20; color: Theme.colOnSecondaryContainer }
+                        }
+                        Column {
+                            anchors { left: hIc.right; leftMargin: 12; right: hBtns.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            spacing: 2
+                            StyledText { width: parent.width; elide: Text.ElideRight; font.pixelSize: 14; font.weight: Font.DemiBold
+                                text: hubRow.h.name + (hubRow.h.by ? "  ·  by " + hubRow.h.by : "") }
+                            StyledText { width: parent.width; elide: Text.ElideRight; font.pixelSize: 12; color: Theme.colOnSurfaceVariant; text: hubRow.h.desc }
+                        }
+                        Row {
+                            id: hBtns
+                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            spacing: 4
+                            IconButton { visible: !!hubRow.h.repo; icon: "open_in_new"; size: 34; anchors.verticalCenter: parent.verticalCenter; onClicked: Qt.openUrlExternally("https://github.com/" + hubRow.h.repo) }
+                            Chip {
+                                anchors.verticalCenter: parent.verticalCenter
+                                icon: hubRow.h.added ? "check" : hubRow.h.repo ? "add" : "public"
+                                text: hubRow.h.added ? "Added" : hubRow.h.repo ? "Add" : "Website"
+                                filled: !hubRow.h.added && !!hubRow.h.repo
+                                onClicked: hubRow.h.added ? null : hubRow.h.repo ? win.aiRun(["add", "https://github.com/" + hubRow.h.repo], "check") : Qt.openUrlExternally(hubRow.h.download)
+                            }
+                        }
+                    }
+                }
+
+                // AppImages lying around (Downloads, Desktop…), not added yet
+                StyledText { visible: win.aiFound.length > 0; x: 6; text: "Found on this computer"; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.primary }
+                Repeater {
+                    model: win.aiFound
+                    Rectangle {
+                        required property var modelData
+                        width: aiCol.width; height: 56; radius: Theme.r(18)
+                        color: Theme.surfaceContainerHigh
+                        Rectangle {
+                            id: fIc
+                            x: 12; anchors.verticalCenter: parent.verticalCenter
+                            width: 36; height: 36; radius: 18
+                            color: Theme.tertiaryContainer
+                            MaterialIcon { anchors.centerIn: parent; text: "download"; size: 18; color: Theme.colOnTertiaryContainer }
+                        }
+                        Column {
+                            anchors { left: fIc.right; leftMargin: 12; right: fAdd.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                            StyledText { width: parent.width; text: modelData.name; elide: Text.ElideMiddle; font.pixelSize: 13; font.weight: Font.DemiBold }
+                            StyledText { text: "In " + modelData.where + "  ·  " + win.aiSize(modelData.size); font.pixelSize: 11; color: Theme.colOnSurfaceVariant }
+                        }
+                        Chip {
+                            id: fAdd
+                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            icon: "add"; text: "Add"; filled: true
+                            onClicked: win.aiRun(["add", modelData.path], "check")
+                        }
+                    }
+                }
+
+                // yours
+                Item {
+                    width: parent.width; height: 36
+                    StyledText { x: 6; anchors.verticalCenter: parent.verticalCenter; text: "Your AppImages"; font.pixelSize: 12; font.weight: Font.DemiBold; color: Theme.primary }
+                    Row {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        spacing: 6
+                        Chip { size: 32; icon: "folder_open"; text: "Folder"; onClicked: Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/Applications"]) }
+                        Chip { size: 32; visible: win.aiUpdates > 1; icon: "download"; text: "Update all"; filled: true; onClicked: win.aiRun(["update", "--all"], "check") }
+                        Chip { size: 32; icon: "refresh"; text: aiLister.running ? "Checking…" : "Check for updates"; onClicked: win.aiList(true) }
+                    }
+                }
+                StyledText {
+                    visible: win.aiApps.length === 0
+                    width: parent.width - 12; x: 6
+                    wrapMode: Text.Wrap
+                    text: "For apps that only come as an AppImage. AppImages you download show up here to add, or paste a file, a download link or the app's GitHub page in the box. It goes to ~/Applications with one launcher, and when an update comes it replaces the file: no second launcher. (If the app is in the Arch repos or the AUR, that's still the better way.)"
+                    font.pixelSize: 12; color: Theme.colOnSurfaceVariant
+                }
+                Repeater {
+                    model: win.aiShown
+                    Rectangle {
+                        id: aiRow
+                        required property var modelData
+                        readonly property var a: modelData
+                        readonly property bool upd: !!a.update?.available
+                        width: aiCol.width; height: 64; radius: Theme.r(18)
+                        color: aiHover.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+                        MouseArea { id: aiHover; anchors.fill: parent; hoverEnabled: true }
+                        Rectangle {
+                            id: aIc
+                            x: 12; anchors.verticalCenter: parent.verticalCenter
+                            width: 40; height: 40; radius: 12
+                            color: aImg.status === Image.Ready ? "transparent" : Theme.primaryContainer
+                            Image { id: aImg; anchors.fill: parent; source: aiRow.a.icon ? "file://" + aiRow.a.icon : ""; sourceSize: Qt.size(80, 80); fillMode: Image.PreserveAspectFit; asynchronous: true }
+                            MaterialIcon { visible: aImg.status !== Image.Ready; anchors.centerIn: parent; text: "deployed_code"; size: 20; color: Theme.colOnPrimaryContainer }
+                        }
+                        Column {
+                            anchors { left: aIc.right; leftMargin: 12; right: aBtns.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                            spacing: 2
+                            Row {
+                                spacing: 8
+                                StyledText { text: aiRow.a.name; font.pixelSize: 15; font.weight: Font.DemiBold }
+                                Rectangle {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    height: 20; width: aBadge.implicitWidth + 14; radius: 10
+                                    color: aiRow.a.missing ? Theme.errorContainer : aiRow.upd ? Theme.tertiary : Theme.surfaceContainerHighest
+                                    StyledText { id: aBadge; anchors.centerIn: parent; font.pixelSize: 10; font.weight: Font.Bold
+                                        text: aiRow.a.missing ? "FILE MISSING" : aiRow.upd ? "UPDATE" + (aiRow.a.update.version ? " → " + aiRow.a.update.version : "") : "APPIMAGE"
+                                        color: aiRow.a.missing ? Theme.colOnErrorContainer : aiRow.upd ? Theme.colOnTertiary : Theme.colOnSurfaceVariant }
+                                }
+                                StyledText { anchors.verticalCenter: parent.verticalCenter; text: aiRow.a.version || ""; font.pixelSize: 11; color: Theme.colOnSurfaceVariant }
+                            }
+                            StyledText {
+                                width: parent.width; elide: Text.ElideRight; font.pixelSize: 12
+                                text: win.aiWhere(aiRow.a) + (aiRow.a.update?.error ? "  ·  couldn't check: " + aiRow.a.update.error : "") + "  ·  " + win.aiSize(aiRow.a.size)
+                                color: aiRow.a.update?.error ? Theme.errorColor : Theme.colOnSurfaceVariant
+                            }
+                        }
+                        Row {
+                            id: aBtns
+                            anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                            spacing: 4
+                            Chip { visible: aiRow.upd; anchors.verticalCenter: parent.verticalCenter; icon: "download"; text: "Update"; filled: true; onClicked: win.aiRun(["update", aiRow.a.id], "check") }
+                            Chip {
+                                visible: !!aiRow.a.canUndo && !aiRow.upd; anchors.verticalCenter: parent.verticalCenter
+                                icon: "undo"; text: "Undo" + (aiRow.a.previous?.version ? " (" + aiRow.a.previous.version + ")" : "")
+                                onClicked: win.aiRun(["undo", aiRow.a.id], "")
+                            }
+                            Chip {
+                                visible: !aiRow.a.source; anchors.verticalCenter: parent.verticalCenter
+                                icon: "link"; text: "Update source"
+                                onClicked: { win.aiSourceFor = aiRow.a.id; search.text = ""; search.forceActiveFocus() }
+                            }
+                            IconButton { icon: "play_arrow"; size: 36; anchors.verticalCenter: parent.verticalCenter; enabled_: !aiRow.a.missing; onClicked: { Quickshell.execDetached([aiRow.a.file]); Ui.close() } }
+                            IconButton { icon: "delete"; size: 36; anchors.verticalCenter: parent.verticalCenter; onClicked: win.aiRun(["remove", aiRow.a.id], "") }
+                        }
+                    }
+                }
+            }
+        }
+
         // ── one package, everything about it ──
         Rectangle {
             id: details
@@ -416,7 +748,9 @@ PanelWindow {
         StyledText {
             id: hint
             anchors { bottom: parent.bottom; bottomMargin: 12; horizontalCenter: parent.horizontalCenter }
-            text: win.detail ? "Esc goes back" : "Enter installs or removes  ·  Ctrl+I details  ·  Tab switches  ·  a terminal asks for your password"
+            text: win.detail ? "Esc goes back"
+                : win.tab === "appimages" ? "Kept in ~/Applications  ·  one launcher each  ·  updates replace the file  ·  Tab switches"
+                : "Enter installs or removes  ·  Ctrl+I details  ·  Tab switches  ·  a terminal asks for your password"
             font.pixelSize: 11; color: Theme.colOnSurfaceVariant
         }
     }

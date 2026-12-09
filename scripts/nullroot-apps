@@ -1,0 +1,828 @@
+#!/usr/bin/env python3
+"""NullRoot-Apps: AppImages, kept like installed apps.
+
+  nullroot-apps list                    your apps, and AppImages lying around (Downloads…), JSON
+  nullroot-apps add <file|link|github>  add one: ~/Applications/<Name>.AppImage, one launcher
+  nullroot-apps open <file>             what double-clicking an AppImage does: asks, then adds
+  nullroot-apps check [--notify]        look for updates; --notify: a notification for new ones
+  nullroot-apps update <id>|--all       download the new version and swap it in
+  nullroot-apps undo <id>               back to the version before the last update (and again: forward)
+  nullroot-apps source <id> <github>    where updates come from, for apps that don't say
+  nullroot-apps remove <id>             the app goes to the Trash, its launcher and icon away
+  nullroot-apps search <words>          AppImages in the AppImageHub catalogue, JSON
+  nullroot-apps setup [--remove]        double-clicking an AppImage opens it here; update check
+                                        after login and every 6 hours (a systemd user timer)
+  nullroot-apps version
+
+What it does differently from downloading by hand:
+  * every app has ONE file with a fixed name and ONE launcher. Adding a newer download
+    of the same app replaces the old one, it doesn't make a second launcher
+  * updates come from where the app says (its update information: GitHub releases or a
+    zsync link), or from a GitHub page you give. When the app publishes a checksum, an
+    update is only offered for a really different file, and the download must match it
+  * the version before an update is kept, so a bad update is one `undo` away
+  * a download only replaces the old file once it's complete and really is an AppImage;
+    a stalled download on a slow connection carries on where it stopped
+  * terminal apps also get their command (nvim, …) in ~/.local/bin
+
+<file|link|github> may be a path, a direct https link to an .AppImage, or a GitHub
+repository page (github.com/owner/repo): the AppImage of its latest release is fetched.
+
+Long jobs print "status <text>" and "progress <0-100>" lines, then one last line:
+"ok <json>" or "error <text>".
+
+MIT licence, (c) 2026 Prabhu Mishra. https://github.com/prabhu-mishra/NullRoot-Apps
+"""
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
+
+VERSION = "1.0.0"
+HOME = os.path.expanduser("~")
+APPS = os.path.join(HOME, "Applications")
+PREVIOUS = os.path.join(APPS, ".previous")      # the version before the last update, for undo
+DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
+CACHE = os.environ.get("XDG_CACHE_HOME") or os.path.join(HOME, ".cache")
+STATE = os.path.join(DATA, "nullroot-apps", "apps.json")
+ICONS = os.path.join(DATA, "nullroot-apps", "icons")
+LAUNCHERS = os.path.join(DATA, "applications")
+BIN = os.path.join(HOME, ".local", "bin")
+FEED = "https://appimage.github.io/feed.json"
+FEED_CACHE = os.path.join(CACHE, "nullroot-apps", "feed.json")
+UA = {"User-Agent": "nullroot-apps/" + VERSION}
+ARCH = os.uname().machine                       # x86_64, aarch64
+SELF = os.path.realpath(__file__)
+
+
+# ── small things ──
+def say(kind, text=""):
+    print(kind, text, flush=True)
+
+
+def fail(text):
+    say("error", text)
+    sys.exit(1)
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            st = json.load(f)
+        st.setdefault("apps", {})
+        return st
+    except (OSError, ValueError):
+        return {"apps": {}}
+
+
+def save(st):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(st, f, indent=2)
+    os.replace(tmp, STATE)
+
+
+def slug(s):
+    s = re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    return s or "app"
+
+
+def sha1(path):
+    h = hashlib.sha1()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def is_appimage(path):
+    """an ELF file with the AppImage mark (type 1 or 2)"""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(11)
+        return head[:4] == b"\x7fELF" and head[8:10] == b"AI" and head[10] in (1, 2)
+    except OSError:
+        return False
+
+
+def fetch(url, timeout=30):
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout)
+
+
+def get_json(url):
+    with fetch(url) as r:
+        return json.load(r)
+
+
+def download(url, dest):
+    """to dest, with progress lines; https only. On a slow or patchy connection a
+    stalled download carries on from where it stopped (up to 5 times)"""
+    if not url.startswith("https://"):
+        raise RuntimeError("only https downloads")
+    got, total, last = 0, 0, -1
+    for attempt in range(6):
+        try:
+            headers = dict(UA)
+            if got:
+                headers["Range"] = f"bytes={got}-"
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=60) as r, open(dest, "ab" if got else "wb") as f:
+                if got and r.status != 206:              # the server can't resume: start again
+                    f.seek(0)
+                    f.truncate()
+                    got = 0
+                if not total:
+                    total = int(r.headers.get("Content-Length") or 0) + got
+                while True:
+                    b = r.read(1 << 16)
+                    if not b:
+                        break
+                    f.write(b)
+                    got += len(b)
+                    if total:
+                        p = int(got * 100 / total)
+                        if p != last:
+                            say("progress", p)
+                            last = p
+            if not total or got >= total:
+                return got
+        except (OSError, TimeoutError):
+            if attempt == 5:
+                raise
+            say("status", f"The connection stalled, carrying on… ({attempt + 1})")
+            time.sleep(2 + attempt * 2)
+    raise RuntimeError("the download didn't finish")
+
+
+def trash(path):
+    if not path or not os.path.lexists(path):
+        return
+    if shutil.which("gio") and subprocess.run(["gio", "trash", path], capture_output=True).returncode == 0:
+        return
+    os.remove(path)
+
+
+def refresh_menu():
+    if shutil.which("update-desktop-database"):
+        subprocess.run(["update-desktop-database", "-q", LAUNCHERS], capture_output=True)
+
+
+def notify(title, body="", actions=(), icon="system-software-update"):
+    """a desktop notification; with actions, waits and returns the one clicked"""
+    if not shutil.which("notify-send"):
+        return ""
+    # (no icon: themes name them differently, and the notification server has its own)
+    cmd = ["notify-send", "-a", "NullRoot Apps", title, body]
+    for key, label in actions:
+        cmd[1:1] = ["-A", f"{key}={label}"]
+    if not actions:
+        subprocess.run(cmd, capture_output=True)
+        return ""
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    return r.stdout.strip()
+
+
+# ── what's inside an AppImage ──
+def desktop_fields(text):
+    out, section = {}, ""
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("["):
+            section = line
+            continue
+        if section != "[Desktop Entry]" or "=" not in line or line.startswith("#"):
+            continue
+        k, v = line.split("=", 1)
+        out.setdefault(k.strip(), v.strip())
+    return out
+
+
+def extract(path, patterns, cwd):
+    """the AppImage's own --appimage-extract, a pattern at a time (no FUSE needed)"""
+    for p in patterns:
+        subprocess.run([path, "--appimage-extract", p], cwd=cwd, capture_output=True, timeout=120)
+
+
+def inspect(path):
+    """name, icon file (in a temp dir), desktop fields, update information"""
+    os.chmod(path, 0o755)
+    tmp = tempfile.mkdtemp(prefix="nullroot-apps-")
+    info = {"tmp": tmp, "fields": {}, "desktop_id": "", "icon": "", "update": ""}
+    try:
+        extract(path, ["*.desktop", ".DirIcon"], tmp)
+        root = os.path.join(tmp, "squashfs-root")
+        desks = sorted(f for f in os.listdir(root) if f.endswith(".desktop")) if os.path.isdir(root) else []
+        if desks:
+            info["desktop_id"] = desks[0][:-8]
+            with open(os.path.join(root, desks[0]), errors="replace") as f:
+                info["fields"] = desktop_fields(f.read())
+        icon_name = info["fields"].get("Icon", "")
+        # .DirIcon is the app's icon (often a link to it): get the file it points to
+        dir_icon = os.path.join(root, ".DirIcon")
+        # (often a chain: .DirIcon -> app.png -> usr/share/icons/…/app.png)
+        link = dir_icon
+        for _ in range(5):
+            if not os.path.islink(link) or os.path.exists(link):
+                break
+            target = os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(link)))
+            if not target.startswith(root + os.sep):
+                break
+            extract(path, [os.path.relpath(target, root)], tmp)
+            link = target
+        if icon_name and not os.path.isfile(dir_icon):
+            extract(path, [icon_name + ".png", icon_name + ".svg"], tmp)
+        cands = [dir_icon] + ([os.path.join(root, icon_name + e) for e in (".png", ".svg")] if icon_name else [])
+        info["icon"] = next((os.path.realpath(c) for c in cands if os.path.isfile(c)), "")
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:
+        r = subprocess.run([path, "--appimage-updateinformation"], capture_output=True, text=True, timeout=20)
+        u = r.stdout.strip().splitlines()
+        info["update"] = u[0].strip() if u and "|" in u[0] else ""
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return info
+
+
+def version_of(fields, filename, tag=""):
+    v = fields.get("X-AppImage-Version", "")
+    if v:
+        return v
+    plain = re.sub(r"[-_.]?(x86[-_]64|amd64|aarch64|arm64|armhf|i[36]86|linux|appimage)", "", filename, flags=re.I)
+    m = re.search(r"(\d+(?:\.\d+)+(?:[-+][0-9A-Za-z.]+)?)", plain)
+    if m:
+        return m.group(1).rstrip(".-")
+    return re.sub(r"^v(?=\d)", "", tag) if tag else ""
+
+
+def icon_ext(path):
+    with open(path, "rb") as f:
+        head = f.read(512)
+    return ".svg" if b"<svg" in head or head.lstrip().startswith(b"<?xml") else ".png"
+
+
+# ── where updates come from ──
+def parse_update(s):
+    """the AppImage's update information -> a source dict"""
+    p = s.split("|")
+    if p[0] == "gh-releases-zsync" and len(p) >= 5:
+        return {"kind": "github", "repo": p[1] + "/" + p[2], "tag": p[3], "pattern": p[4], "from": "app"}
+    if p[0] == "zsync" and len(p) >= 2 and p[1].startswith("https://"):
+        return {"kind": "zsync", "url": p[1], "from": "app"}
+    return None
+
+
+def github_repo(url):
+    m = re.match(r"^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/.*)?$", url.strip())
+    return (m.group(1) + "/" + m.group(2)) if m else ""
+
+
+def zsync_header(url):
+    """the few header lines of a .zsync file: SHA-1, URL, Filename"""
+    h = {}
+    with fetch(url) as r:
+        for _ in range(40):
+            line = r.readline().decode(errors="replace").strip()
+            if not line:
+                break
+            k, _, v = line.partition(":")
+            h[k.strip()] = v.strip()
+    return h
+
+
+def pick_asset(assets, pattern, current):
+    """the release file to use: the app's pattern, else an AppImage for this machine"""
+    names = [a for a in assets if a["name"].lower().endswith(".appimage")]
+    if pattern:
+        pat = pattern[:-6] if pattern.endswith(".zsync") else pattern
+        hit = [a for a in names if fnmatch.fnmatch(a["name"], pat)]
+        if hit:
+            return hit[0]
+    other = ("aarch64", "arm64", "armhf", "armv7", "i386", "i686") if ARCH == "x86_64" else ("x86_64", "amd64")
+    mine = [a for a in names if not any(o in a["name"].lower() for o in other)]
+    if not mine:
+        return None
+    # the one most like the file we have (same words besides the version)
+    base = re.sub(r"[\d.]+", "", current.lower())
+    mine.sort(key=lambda a: (re.sub(r"[\d.]+", "", a["name"].lower()) != base, len(a["name"])))
+    return mine[0]
+
+
+def latest(app):
+    """-> {version, url, name, sha1?, size?} of the newest file, or raises"""
+    src = app.get("source") or {}
+    if src.get("kind") == "zsync":
+        h = zsync_header(src["url"])
+        u = h.get("URL", "")
+        return {"version": h.get("Filename", ""), "url": urllib.parse.urljoin(src["url"], u) if u else "",
+                "sha1": h.get("SHA-1", "").lower(), "name": h.get("Filename", "")}
+    if src.get("kind") == "github":
+        tag = src.get("tag") or "latest"
+        if tag == "latest":
+            rel = get_json(f"https://api.github.com/repos/{src['repo']}/releases/latest")
+        elif tag in ("latest-all", "latest-pre"):
+            rel = get_json(f"https://api.github.com/repos/{src['repo']}/releases?per_page=5")[0]
+        else:
+            rel = get_json(f"https://api.github.com/repos/{src['repo']}/releases/tags/{urllib.parse.quote(tag)}")
+        a = pick_asset(rel.get("assets", []), src.get("pattern", ""), os.path.basename(app.get("file", "")))
+        if not a:
+            raise RuntimeError("no AppImage in the latest release of " + src["repo"])
+        out = {"version": rel.get("tag_name", ""), "url": a["browser_download_url"], "size": a.get("size", 0),
+               "name": a["name"]}
+        # the app's own checksum file (.zsync) next to it, when there is one
+        z = [x for x in rel.get("assets", []) if x["name"] == a["name"] + ".zsync"]
+        if z:
+            try:
+                out["sha1"] = zsync_header(z[0]["browser_download_url"]).get("SHA-1", "").lower()
+            except Exception:
+                pass
+        return out
+    raise RuntimeError("no update source")
+
+
+def newer(app, new):
+    """is `new` a different file from the one we have?"""
+    if new.get("sha1"):
+        return new["sha1"] != app.get("sha1")
+    if app.get("tag") and new.get("version"):
+        return new["version"] != app["tag"]
+    if new.get("size"):
+        return new["size"] != app.get("size")
+    return False
+
+
+# ── adding / replacing ──
+def launcher(app, fields):
+    exe = app["file"]
+    args = " ".join(a for a in (fields.get("Exec", "").split()[1:]) if a in ("%U", "%u", "%F", "%f"))
+    lines = ["[Desktop Entry]", "Type=Application", "Name=" + app["name"].replace("\n", " "),
+             f'Exec="{exe}"' + (" " + args if args else ""), f"TryExec={exe}",
+             "Icon=" + (app.get("icon") or "application-x-executable")]
+    for k in ("GenericName", "Comment", "Categories", "MimeType", "Keywords", "StartupWMClass", "Terminal", "StartupNotify"):
+        if fields.get(k):
+            lines.append(f"{k}={fields[k]}")
+    lines += ["X-NullRoot-Apps=" + app["id"], ""]
+    os.makedirs(LAUNCHERS, exist_ok=True)
+    path = os.path.join(LAUNCHERS, f"nullroot-apps-{app['id']}.desktop")
+    with open(path, "w") as f:
+        f.write("\n".join(lines))
+    return path
+
+
+def command_link(app, fields, old):
+    """terminal apps: their command (nvim, …) in ~/.local/bin, if nothing else has that name"""
+    if old and old.get("command"):
+        return old["command"]
+    if fields.get("Terminal", "").lower() != "true":
+        return ""
+    exe = fields.get("Exec", "").split()
+    name = os.path.basename(exe[0]) if exe else ""
+    name = re.sub(r"\.appimage$", "", name, flags=re.I)
+    if not re.match(r"^[\w.+-]+$", name or "") or name in ("AppRun", "AppRun.wrapped"):
+        return ""
+    link = os.path.join(BIN, name)
+    if os.path.lexists(link) or shutil.which(name):
+        return ""
+    os.makedirs(BIN, exist_ok=True)
+    os.symlink(app["file"], link)
+    return link
+
+
+def install(src_path, source=None, tag="", version=""):
+    """put an AppImage in its place (new, or replacing the same app), make its launcher"""
+    if not is_appimage(src_path):
+        fail("That isn't an AppImage.")
+    say("status", "Looking inside…")
+    info = inspect(src_path)
+    try:
+        f = info["fields"]
+        name = f.get("Name") or re.sub(r"[-_ ]?(x86_64|amd64|linux)?\.appimage$", "", os.path.basename(src_path), flags=re.I)
+        name = re.sub(r"[-_ ]v?\d+(\.\d+)+.*$", "", name) or name
+        aid = slug(info["desktop_id"].split(".")[-1] if info["desktop_id"] else name)
+        st = load()
+        old = st["apps"].get(aid)
+        os.makedirs(APPS, exist_ok=True)
+        safe = re.sub(r"[^\w .+-]", "-", name).strip(" .-") or aid     # a plain file name, safe in a launcher
+        dest = old["file"] if old else os.path.join(APPS, safe + ".AppImage")
+        if not old and os.path.exists(dest) and os.path.realpath(dest) != os.path.realpath(src_path):
+            dest = os.path.join(APPS, f"{safe}-{aid}.AppImage")
+        new_sha = sha1(src_path)
+        previous = (old or {}).get("previous")
+        if os.path.realpath(src_path) != os.path.realpath(dest):
+            # the version we're replacing is kept for undo (only one, the last)
+            if old and os.path.isfile(dest) and old.get("sha1") != new_sha:
+                os.makedirs(PREVIOUS, exist_ok=True)
+                keep = os.path.join(PREVIOUS, aid + ".AppImage")
+                os.replace(dest, keep)
+                previous = {"file": keep, "version": old.get("version", ""), "tag": old.get("tag", ""),
+                            "sha1": old.get("sha1", ""), "size": old.get("size", 0), "replaced": int(time.time())}
+            # swap in: the new file goes next to the old one, then takes its name in one step
+            part = dest + ".part"
+            shutil.copy2(src_path, part)
+            os.chmod(part, 0o755)
+            os.replace(part, dest)
+        icon = ""
+        if info["icon"]:
+            os.makedirs(ICONS, exist_ok=True)
+            for e in (".png", ".svg"):
+                p = os.path.join(ICONS, aid + e)
+                if os.path.exists(p):
+                    os.remove(p)
+            icon = os.path.join(ICONS, aid + icon_ext(info["icon"]))
+            shutil.copyfile(info["icon"], icon)
+        upd = parse_update(info["update"]) if info["update"] else None
+        app = {"id": aid, "name": name, "file": dest, "icon": icon,
+               "version": version or version_of(f, os.path.basename(src_path), tag), "comment": f.get("Comment", ""),
+               "source": upd or source or (old or {}).get("source"), "tag": tag or "",
+               "sha1": new_sha, "size": os.path.getsize(dest),
+               "added": (old or {}).get("added") or int(time.time()), "updated": int(time.time()),
+               "update": None, "previous": previous, "terminal": f.get("Terminal", "").lower() == "true"}
+        app["launcher"] = launcher(app, f)
+        app["command"] = command_link(app, f, old)
+        st["apps"][aid] = app
+        save(st)
+        refresh_menu()
+        return app, bool(old)
+    finally:
+        shutil.rmtree(info["tmp"], ignore_errors=True)
+
+
+def add(target):
+    target = target.strip()
+    if target.startswith("file://"):
+        target = urllib.parse.unquote(target[7:])
+    if target.startswith("http://"):
+        fail("Only https links, so the download can't be swapped on the way.")
+    repo = github_repo(target)
+    if repo or target.startswith("https://"):
+        tmpd = tempfile.mkdtemp(prefix="nullroot-apps-dl-")
+        try:
+            source, tag = None, ""
+            if repo and not target.lower().split("?")[0].endswith(".appimage"):
+                say("status", "Finding the latest release of " + repo + "…")
+                new = latest({"source": {"kind": "github", "repo": repo, "tag": "latest", "pattern": ""}, "file": ""})
+                url, fname, tag = new["url"], new["name"], new["version"]
+                source = {"kind": "github", "repo": repo, "tag": "latest", "pattern": "", "from": "you"}
+            else:
+                url = target
+                fname = os.path.basename(urllib.parse.urlparse(url).path) or "app.AppImage"
+                if repo:
+                    source = {"kind": "github", "repo": repo, "tag": "latest", "pattern": "", "from": "link"}
+            say("status", "Downloading " + fname + "…")
+            path = os.path.join(tmpd, fname)
+            download(url, path)
+            app, replaced = install(path, source, tag)
+        except SystemExit:
+            raise
+        except Exception as e:
+            fail(f"Couldn't download it: {e}")
+        finally:
+            shutil.rmtree(tmpd, ignore_errors=True)
+    else:
+        path = os.path.abspath(os.path.expanduser(target))
+        if not os.path.isfile(path):
+            fail("No such file.")
+        app, replaced = install(path)
+        # the download it came from isn't needed any more (it's in ~/Applications now)
+        if os.path.realpath(path) != os.path.realpath(app["file"]):
+            trash(path)
+    say("ok", json.dumps({"app": app["id"], "name": app["name"], "replaced": replaced, "command": app.get("command", "")}))
+    return app
+
+
+def update(aid, quiet=False):
+    st = load()
+    app = st["apps"].get(aid)
+    if not app:
+        fail("Not added.")
+    try:
+        say("status", "Looking for the new version of " + app["name"] + "…")
+        new = latest(app)
+        if not new.get("url"):
+            fail("The app's update link has no download.")
+        tmpd = tempfile.mkdtemp(prefix="nullroot-apps-dl-")
+        try:
+            say("status", "Downloading " + (new.get("name") or app["name"]) + "…")
+            path = os.path.join(tmpd, new.get("name") or "update.AppImage")
+            download(new["url"], path)
+            if new.get("sha1") and sha1(path) != new["sha1"]:
+                fail("The download doesn't match the app's checksum; nothing was changed.")
+            gh = (app.get("source") or {}).get("kind") == "github"
+            app2, _ = install(path, app.get("source"), new.get("version") if gh else "")
+        finally:
+            shutil.rmtree(tmpd, ignore_errors=True)
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail(f"Couldn't update {app['name']}: {e}")
+    if not quiet:
+        say("ok", json.dumps({"app": aid, "name": app2["name"], "version": app2["version"]}))
+    return app2
+
+
+def update_all(tell=False):
+    st = load()
+    todo = [a["id"] for a in st["apps"].values() if (a.get("update") or {}).get("available")]
+    done, bad = [], []
+    for aid in todo:
+        r = subprocess.run([sys.executable, "-I", SELF, "update", aid], capture_output=True, text=True)
+        last = (r.stdout.strip().splitlines() or [""])[-1]
+        (done if last.startswith("ok") else bad).append(st["apps"][aid]["name"])
+        say("status", ("Updated " if last.startswith("ok") else "Couldn't update ") + st["apps"][aid]["name"])
+    if tell:
+        if done:
+            notify("Updated " + ", ".join(done), "The new versions are ready. If one doesn't work, you can go back to the old one.", icon="emblem-ok-symbolic")
+        if bad:
+            notify("Couldn't update " + ", ".join(bad), "Try again later from Install / remove apps → AppImages.", icon="dialog-warning")
+    say("ok", json.dumps({"updated": done, "failed": bad}))
+
+
+def undo(aid):
+    st = load()
+    app = st["apps"].get(aid)
+    prev = (app or {}).get("previous")
+    if not app or not prev or not os.path.isfile(prev.get("file", "")):
+        fail("There's no earlier version to go back to.")
+    # the earlier file goes in like an update would: the current one becomes the "previous"
+    tmpd = tempfile.mkdtemp(prefix="nullroot-apps-undo-")
+    try:
+        # a copy: if anything goes wrong, the earlier version is still where it was
+        back = os.path.join(tmpd, os.path.basename(app["file"]))
+        shutil.copy2(prev["file"], back)
+        app2, _ = install(back, app.get("source"), prev.get("tag", ""), prev.get("version", ""))
+    finally:
+        shutil.rmtree(tmpd, ignore_errors=True)
+    say("ok", json.dumps({"app": aid, "name": app2["name"], "version": app2["version"]}))
+
+
+def check(tell=False):
+    st = load()
+    fresh = []
+    for app in st["apps"].values():
+        if not app.get("source"):
+            app["update"] = None
+            continue
+        try:
+            new = latest(app)
+            avail = newer(app, new)
+            app["update"] = {"available": avail, "version": new.get("version", ""), "checked": int(time.time())}
+            # first check of a GitHub source given by hand: what we have counts as the release we saw
+            if not app.get("tag") and (app["source"] or {}).get("kind") == "github" and not new.get("sha1") \
+                    and new.get("size") and new["size"] == app.get("size"):
+                app["tag"] = new.get("version", "")
+            if avail and app.get("notified") != new.get("version"):
+                fresh.append(app)
+        except Exception as e:
+            app["update"] = {"available": False, "error": str(e)[:120], "checked": int(time.time())}
+    if tell and fresh:
+        for a in fresh:                    # one notification per new version, however often we check
+            a["notified"] = a["update"]["version"]
+    save(st)
+    if tell and fresh:
+        names = [a["name"] for a in fresh]
+        title = (names[0] + " has an update") if len(names) == 1 else f"{len(names)} apps have updates"
+        body = ", ".join(n + (" → " + a["update"]["version"] if a["update"]["version"] else "") for n, a in zip(names, fresh))
+        # wait for a click. From the systemd timer it's waited for right here (systemd
+        # would end a process left behind); otherwise in the background, so whoever
+        # asked for the check isn't held up
+        if os.environ.get("INVOCATION_ID") or os.fork() == 0:
+            if not os.environ.get("INVOCATION_ID"):
+                os.setsid()
+            if notify(title, body, [("update", "Update now")]) == "update":
+                subprocess.run([sys.executable, "-I", SELF, "update", "--all", "--notify"], capture_output=True)
+            if not os.environ.get("INVOCATION_ID"):
+                os._exit(0)
+
+
+def set_source(aid, url):
+    st = load()
+    app = st["apps"].get(aid)
+    repo = github_repo(url)
+    if not app or not repo:
+        fail("Give a GitHub page, like github.com/owner/app")
+    app["source"] = {"kind": "github", "repo": repo, "tag": "latest", "pattern": "", "from": "you"}
+    app["update"] = None
+    save(st)
+    say("ok", json.dumps({"app": aid, "repo": repo}))
+
+
+def remove(aid):
+    st = load()
+    app = st["apps"].pop(aid, None)
+    if not app:
+        fail("Not added.")
+    trash(app.get("file"))                         # the app itself to the Trash, in case
+    trash((app.get("previous") or {}).get("file"))
+    for p in (app.get("icon"), app.get("launcher")):
+        if p and os.path.exists(p):
+            os.remove(p)
+    c = app.get("command")
+    if c and os.path.islink(c) and os.path.realpath(c) == os.path.realpath(app["file"]) or (c and os.path.islink(c) and not os.path.exists(c)):
+        os.remove(c)
+    save(st)
+    refresh_menu()
+    say("ok", json.dumps({"app": aid, "name": app["name"]}))
+
+
+# ── double-click on an AppImage ──
+def open_file(path):
+    """with NullRoot running, its panel asks (Add / Run once); otherwise a simple
+    dialog if there is one, else it's added and a notification says so"""
+    path = os.path.abspath(os.path.expanduser(urllib.parse.unquote(path[7:]) if path.startswith("file://") else path))
+    if not is_appimage(path):
+        notify("That isn't an AppImage", os.path.basename(path), icon="dialog-warning")
+        sys.exit(1)
+    if shutil.which("qs"):
+        r = subprocess.run(["qs", "-c", "nullroot", "ipc", "call", "packages", "appimage", path], capture_output=True)
+        if r.returncode == 0:
+            return
+    name = os.path.basename(path)
+    choice = "add"
+    if shutil.which("zenity"):
+        r = subprocess.run(["zenity", "--question", "--title=NullRoot Apps", f"--text=Add {name} to your apps?\n\nIt's kept in ~/Applications with one launcher, and updated when a new version comes.",
+                            "--ok-label=Add", "--cancel-label=Run once", "--extra-button=Cancel"], capture_output=True, text=True)
+        choice = "add" if r.returncode == 0 else ("cancel" if "Cancel" in r.stdout else "run")
+    elif shutil.which("kdialog"):
+        r = subprocess.run(["kdialog", "--title", "NullRoot Apps", "--yesnocancel", f"Add {name} to your apps?", "--yes-label", "Add", "--no-label", "Run once"])
+        choice = {0: "add", 1: "run"}.get(r.returncode, "cancel")
+    if choice == "run":
+        os.chmod(path, 0o755)
+        subprocess.Popen([path], start_new_session=True)
+    elif choice == "add":
+        r = subprocess.run([sys.executable, "-I", SELF, "add", path], capture_output=True, text=True)
+        last = (r.stdout.strip().splitlines() or [""])[-1]
+        if last.startswith("ok"):
+            a = json.loads(last[3:])
+            notify(a["name"] + " is in your apps", "Open it from the app menu like any other app.", icon="emblem-ok-symbolic")
+        else:
+            notify("Couldn't add it", last[6:] if last.startswith("error") else name, icon="dialog-warning")
+
+
+# ── finding AppImages: the AppImageHub catalogue ──
+def catalogue():
+    fresh = os.path.isfile(FEED_CACHE) and time.time() - os.path.getmtime(FEED_CACHE) < 86400
+    if not fresh:
+        try:
+            os.makedirs(os.path.dirname(FEED_CACHE), exist_ok=True)
+            tmp = FEED_CACHE + ".part"
+            with fetch(FEED, timeout=60) as r, open(tmp, "wb") as f:
+                shutil.copyfileobj(r, f)
+            os.replace(tmp, FEED_CACHE)
+        except Exception:
+            if not os.path.isfile(FEED_CACHE):
+                raise
+    with open(FEED_CACHE) as f:
+        return json.load(f).get("items", [])
+
+
+def search(text):
+    words = [w for w in text.lower().split() if w]
+    if not words:
+        return []
+    have = {(a.get("source") or {}).get("repo", "").lower() for a in load()["apps"].values()}
+    out = []
+    for it in catalogue():
+        name = (it.get("name") or "").replace("_", " ")
+        cats = [c for c in it.get("categories") or [] if isinstance(c, str)]
+        hay = (name + " " + (it.get("description") or "") + " " + " ".join(cats)).lower()
+        if not all(w in hay for w in words):
+            continue
+        links = {l.get("type"): l.get("url") or "" for l in it.get("links") or [] if isinstance(l, dict)}
+        repo = links.get("GitHub", "")
+        authors = [a["name"] for a in it.get("authors") or [] if isinstance(a, dict) and isinstance(a.get("name"), str)]
+        icon = (it.get("icons") or [""])[0]
+        n = name.lower()
+        score = (0 if n == text.lower() else 1 if n.startswith(words[0]) else 2 if words[0] in n else 3)
+        out.append({"name": name, "desc": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", it.get("description") or "")).strip(), "categories": cats,
+                    "by": authors[0] if authors else (repo.split("/")[0] if repo else ""),
+                    "license": it.get("license") or "", "repo": repo, "download": links.get("Download", ""),
+                    "icon": ("https://appimage.github.io/database/" + icon) if icon else "",
+                    "added": repo.lower() in have if repo else False, "score": score})
+    out.sort(key=lambda x: (x["score"], not x["repo"], x["name"].lower()))
+    return out[:40]
+
+
+# ── setup: double-click handler, update timer ──
+MIMES = ["application/vnd.appimage", "application/x-iso9660-appimage"]
+
+
+def setup(remove_it=False):
+    units = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config"), "systemd", "user")
+    desk = os.path.join(LAUNCHERS, "nullroot-apps-open.desktop")
+    service = os.path.join(units, "nullroot-apps-check.service")
+    timer = os.path.join(units, "nullroot-apps-check.timer")
+    ctl = shutil.which("systemctl")
+    if remove_it:
+        if ctl:
+            subprocess.run([ctl, "--user", "disable", "--now", "nullroot-apps-check.timer"], capture_output=True)
+        for p in (desk, service, timer):
+            if os.path.exists(p):
+                os.remove(p)
+        if ctl:
+            subprocess.run([ctl, "--user", "daemon-reload"], capture_output=True)
+        refresh_menu()
+        say("ok", json.dumps({"setup": False}))
+        return
+    os.makedirs(LAUNCHERS, exist_ok=True)
+    with open(desk, "w") as f:
+        f.write("\n".join([
+            "[Desktop Entry]", "Type=Application", "Name=NullRoot Apps", "GenericName=AppImage manager",
+            "Comment=Add AppImages to your apps and keep them updated",
+            f'Exec="{SELF}" open %f', "Icon=system-software-install", "Terminal=false", "NoDisplay=true",
+            "MimeType=" + ";".join(MIMES) + ";", ""]))
+    refresh_menu()
+    if shutil.which("xdg-mime"):
+        subprocess.run(["xdg-mime", "default", "nullroot-apps-open.desktop"] + MIMES, capture_output=True)
+    os.makedirs(units, exist_ok=True)
+    with open(service, "w") as f:
+        f.write("[Unit]\nDescription=NullRoot-Apps: look for AppImage updates\n\n[Service]\nType=oneshot\n"
+                f'ExecStart=/usr/bin/env python3 -I "{SELF}" check --notify\n')
+    with open(timer, "w") as f:
+        f.write("[Unit]\nDescription=NullRoot-Apps: look for AppImage updates now and then\n\n"
+                "[Timer]\nOnStartupSec=5min\nOnUnitActiveSec=6h\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n")
+    timer_on = False
+    if ctl and subprocess.run([ctl, "--user", "daemon-reload"], capture_output=True).returncode == 0:
+        timer_on = subprocess.run([ctl, "--user", "enable", "--now", "nullroot-apps-check.timer"], capture_output=True).returncode == 0
+    say("ok", json.dumps({"setup": True, "timer": timer_on}))
+
+
+# ── listing ──
+def found(st):
+    """AppImages in the usual places that aren't added yet"""
+    have = {os.path.realpath(a["file"]) for a in st["apps"].values()}
+    out = []
+    for d in [os.path.join(HOME, "Downloads"), os.path.join(HOME, "Desktop"), HOME, APPS]:
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for n in names:
+            p = os.path.join(d, n)
+            if n.lower().endswith(".appimage") and os.path.isfile(p) and os.path.realpath(p) not in have:
+                out.append({"path": p, "name": n, "size": os.path.getsize(p),
+                            "where": os.path.basename(d) if d != HOME else "Home", "modified": int(os.path.getmtime(p))})
+    return sorted(out, key=lambda x: -x["modified"])
+
+
+def listing():
+    st = load()
+    apps = []
+    for a in st["apps"].values():
+        a = dict(a)
+        a["missing"] = not os.path.isfile(a["file"])
+        a["canUndo"] = bool(a.get("previous")) and os.path.isfile((a.get("previous") or {}).get("file", ""))
+        apps.append(a)
+    apps.sort(key=lambda a: a["name"].lower())
+    print(json.dumps({"apps": apps, "found": found(st)}))
+
+
+def main():
+    a = sys.argv[1:]
+    if not a or a[0] in ("-h", "--help", "help"):
+        sys.exit(__doc__)
+    cmd = a[0]
+    if cmd == "list":
+        listing()
+    elif cmd == "check":
+        check("--notify" in a)
+        if "--notify" not in a:
+            listing()
+    elif cmd == "add" and len(a) >= 2:
+        add(" ".join(a[1:]))
+    elif cmd == "open" and len(a) >= 2:
+        open_file(" ".join(a[1:]))
+    elif cmd == "update" and len(a) >= 2:
+        if a[1] == "--all":
+            update_all("--notify" in a)
+        else:
+            update(a[1])
+    elif cmd == "undo" and len(a) >= 2:
+        undo(a[1])
+    elif cmd == "source" and len(a) >= 3:
+        set_source(a[1], a[2])
+    elif cmd == "remove" and len(a) >= 2:
+        remove(a[1])
+    elif cmd == "search":
+        try:
+            print(json.dumps(search(" ".join(a[1:]))))
+        except Exception as e:
+            fail(f"Couldn't get the catalogue: {e}")
+    elif cmd == "setup":
+        setup("--remove" in a)
+    elif cmd == "version":
+        print("nullroot-apps", VERSION)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

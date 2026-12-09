@@ -97,6 +97,9 @@ ShellRoot {
         function search(text: string): void { Ui.pkgQuery = text; Ui.open("packages") }
         // everything about one package: qs -c nullroot ipc call packages info yay
         function info(name: string): void { Ui.pkgInfo = name; Ui.open("packages") }
+        // an AppImage: a file asks Add / Run once, an https link or GitHub page is added, words search the catalogue: qs -c nullroot ipc call packages appimage ~/Downloads/App.AppImage
+        function tab(name: string): void { Ui.pkgTab = name; Ui.open("packages") }
+        function appimage(target: string): void { Ui.pkgAppImage = target; Ui.open("packages") }
     }
     IpcHandler {
         target: "screensaver"

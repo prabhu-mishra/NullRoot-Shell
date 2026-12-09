@@ -239,6 +239,7 @@ mkdir -p ~/.local/share/applications
 sed "s|@NR_QS@|$NR_QS|" "$here/system/applications/nullroot-settings.desktop" >~/.local/share/applications/nullroot-settings.desktop
 command -v update-desktop-database >/dev/null && update-desktop-database -q ~/.local/share/applications 2>/dev/null || true
 ok "NullRoot Settings added to your apps"
+"$here/scripts/apps-setup.sh" && ok "AppImages: double-click one to add it, updates are looked for"
 STARTED=0
 if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
     if [[ $CHANGED_HYPR == 1 ]]; then
