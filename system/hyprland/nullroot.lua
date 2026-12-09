@@ -46,6 +46,33 @@ local skipped = setmetatable({}, { __index = function() return function() return
 
 dofile(dir .. "/autostart.lua")            -- start the shell, and what it needs
 
+-- The screen right after you log in, before the shell is up (a few seconds): not
+-- Hyprland's logo / anime wallpaper, but your theme's background colour, which the
+-- shell saves in ~/.cache/nullroot/background. The wallpaper then fades in over it.
+local function nr_background()
+  local f = io.open(os.getenv("HOME") .. "/.cache/nullroot/background", "r")
+  local c = f and f:read("*l")
+  if f then f:close() end
+  return (c and c:match("^rgb%(%x%x%x%x%x%x%)$")) and c or "rgb(111111)"
+end
+hl.config({ misc = { disable_hyprland_logo = true, disable_splash_rendering = true,
+                     force_default_wallpaper = 0, background_color = nr_background() } })
+-- …and your config can't turn the logo wallpaper back on underneath NullRoot's
+local nr_bg_keys = { disable_hyprland_logo = true, disable_splash_rendering = true,
+                     force_default_wallpaper = true, background_color = true }
+local real_config = hl.config
+hl.config = function(t, ...)
+  if type(t) == "table" and type(t.misc) == "table" then
+    local misc = {}
+    for k, v in pairs(t.misc) do if not nr_bg_keys[k] then misc[k] = v end end
+    local copy = {}
+    for k, v in pairs(t) do copy[k] = v end
+    copy.misc = misc
+    t = copy
+  end
+  return real_config(t, ...)
+end
+
 -- NullRoot's own keys first; they claim their key
 hl.bind = function(keys, d, opts)
   taken[norm(keys, opts)] = true

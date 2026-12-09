@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import Quickshell
 import Quickshell.Wayland
 import "../../services"
+import "../../config"
 
 // Draws the wallpaper on the background layer. Two images cross-fade with a
 // slight settle-in zoom whenever Wallpapers.current changes.
@@ -16,7 +17,9 @@ PanelWindow {
     WlrLayershell.namespace: "nullroot-wallpaper"
     exclusionMode: ExclusionMode.Ignore
     anchors { top: true; bottom: true; left: true; right: true }
-    color: "black"
+    // the theme colour, the same one Hyprland shows before the shell starts, so login is
+    // one calm colour and then the wallpaper fading in (never a black flash)
+    color: Theme.surface
 
     readonly property string target: "file://" + Wallpapers.still
     property Image front: imgA
@@ -43,7 +46,14 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         cache: false
-        onStatusChanged: win.settle(imgA)
+        // the first wallpaper fades in (at login: over Hyprland's background colour)
+        opacity: 0
+        property bool shown: false
+        onStatusChanged: {
+            if (status === Image.Ready && !shown) { shown = true; firstIn.start() }
+            win.settle(imgA)
+        }
+        NumberAnimation on opacity { id: firstIn; running: false; to: 1; duration: 450; easing.type: Easing.OutCubic }
     }
     Image {
         id: imgB

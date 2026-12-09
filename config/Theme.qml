@@ -27,6 +27,14 @@ Singleton {
     property color errorContainer:          pal.errorContainer
     property color colOnErrorContainer:     pal.colOnErrorContainer
     property color surface:                 pal.surface
+    // Hyprland shows this colour at login until the shell (and its wallpaper) is up,
+    // instead of its own logo wallpaper: system/hyprland/nullroot.lua reads the file
+    onSurfaceChanged: hyprBg.restart()
+    property Timer hyprBg: Timer {
+        interval: 1500; running: true
+        onTriggered: Quickshell.execDetached(["sh", "-c", 'mkdir -p "$HOME/.cache/nullroot" && echo "$1" > "$HOME/.cache/nullroot/background"',
+                                              "sh", "rgb(" + root.surface.toString().replace("#", "").slice(-6) + ")"])
+    }
     property color surfaceDim:              pal.surfaceDim
     property color surfaceBright:           pal.surfaceBright
     property color surfaceContainerLowest:  pal.surfaceContainerLowest
