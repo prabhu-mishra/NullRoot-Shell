@@ -149,7 +149,7 @@ Singleton {
     property var bars: []                // 0..1 each
     property bool cavaMissing: false
     // the notch shows bars while something plays (not in Developer mode)
-    readonly property bool notchWants: Theme.barless && !Modes.dev && Mpris.players.values.some(p => p.isPlaying)
+    readonly property bool notchWants: Theme.barless && !Modes.light && Mpris.players.values.some(p => p.isPlaying)
     readonly property int barCount: 32
     Process {
         id: cavaP

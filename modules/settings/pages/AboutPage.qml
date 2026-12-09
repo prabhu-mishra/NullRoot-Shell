@@ -85,6 +85,10 @@ Page {
 
     // ── Share my hardware: a report the person sees first, then posts themselves ──
     property string report: ""
+    property bool copied: false
+    property bool saved: false
+    onReportChanged: { copied = false; saved = false }
+    function message() { return "NullRoot hardware report\n\n" + report }
     readonly property string repoUrl: "https://github.com/prabhu-mishra/NullRoot-Shell"
     function issueUrl() {
         const cpu = (report.match(/^Processor: (.*?) \(/m)?.[1] ?? "").replace(/\(R\)|\(TM\)|CPU|Processor|with .*$/gi, "").replace(/\s+/g, " ").trim()
@@ -132,12 +136,23 @@ Page {
                     wrapMode: Text.Wrap
                     font.pixelSize: 12
                     color: Theme.colOnSurfaceVariant
-                    text: "That's all of it: no names, serial numbers, network addresses, files or apps. Send opens a GitHub issue that you post from your own account (GitHub issues are public; you can add how NullRoot feels on this computer). Or copy it and send it however you like."
+                    text: "That's all of it: no names, serial numbers, network addresses, files or apps. Send it to whoever looks after your NullRoot: WhatsApp and Telegram let you pick the chat, Save puts it in Downloads, and GitHub opens an issue you post from your own account (GitHub issues are public)."
                 }
-                Row {
+                Flow {
+                    width: parent.width
                     spacing: 8
-                    Chip { icon: "send"; text: "Send on GitHub"; filled: true; onClicked: Qt.openUrlExternally(page.issueUrl()) }
-                    Chip { icon: "content_copy"; text: "Copy"; onClicked: Quickshell.execDetached(["wl-copy", page.report]) }
+                    // no account needed: the chat app asks who to send it to
+                    Chip { icon: "chat"; text: "WhatsApp"; filled: true; onClicked: Qt.openUrlExternally("https://wa.me/?text=" + encodeURIComponent(page.message())) }
+                    Chip { icon: "send"; text: "Telegram"; onClicked: Qt.openUrlExternally("https://t.me/share/url?url=" + encodeURIComponent(page.repoUrl) + "&text=" + encodeURIComponent(page.message())) }
+                    Chip { icon: "content_copy"; text: page.copied ? "Copied" : "Copy"; onClicked: { Quickshell.execDetached(["wl-copy", page.message()]); page.copied = true } }
+                    Chip {
+                        icon: page.saved ? "check" : "download"; text: page.saved ? "In Downloads" : "Save"
+                        onClicked: {
+                            Quickshell.execDetached(["sh", "-c", 'd="$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME/Downloads")"; mkdir -p "$d" && printf "%s\\n" "$1" > "$d/NullRoot hardware report.txt"', "sh", page.message()])
+                            page.saved = true
+                        }
+                    }
+                    Chip { icon: "code"; text: "GitHub"; onClicked: Qt.openUrlExternally(page.issueUrl()) }
                 }
             }
         }

@@ -63,7 +63,7 @@ Singleton {
         case "dark": return Config.o.darkMode ? "Dark" : "Light"
         case "record": return Capture.recording ? Capture.clock(Capture.elapsed) : "Record"
         case "phones": return Phones.main && Phones.main.battery >= 0 ? Phones.main.battery + "%" : "Phones"
-        case "devmode": return Modes.dev ? "Developer" : "Normal"
+        case "devmode": return Modes.name
         case "ports": return Ports.dev.length === 1 ? Ports.dev[0].label + " · " + Ports.dev[0].port : Ports.dev.length > 1 ? Ports.dev.length + " servers" : "Ports"
         case "android": return Android.online.length === 1 ? Android.online[0].name : Android.online.length > 1 ? Android.online.length + " devices" : "Android"
         }
@@ -80,7 +80,7 @@ Singleton {
         case "widgets": return Ui.widgetEdit
         case "momo": return Config.o.momoEnabled
         case "phones": return Phones.connected.length > 0
-        case "devmode": return Modes.dev
+        case "devmode": return Modes.light
         case "android": return Android.online.length > 0
         case "ports": return Ports.dev.length > 0
         }

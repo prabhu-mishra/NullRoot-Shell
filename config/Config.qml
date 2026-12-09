@@ -236,7 +236,7 @@ Singleton {
             property var wsLayouts: ({})
             property bool floatBar: true
             property bool themeIntro: true
-            property string mode: "normal"      // normal | developer (services/Modes.qml)
+            property string mode: "normal"      // normal | developer | lite (services/Modes.qml)
             property var modeSaved: ({})        // your settings from before Developer mode
             property string palette: "wallpaper"   // wallpaper | a ready-made theme (services/Palettes.qml)
             property string paletteAccent: ""      // that theme's main colour; "" = its own

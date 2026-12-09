@@ -89,12 +89,12 @@ PanelWindow {
         id: vid
         anchors.fill: parent
         z: 5
-        source: Wallpapers.live && !Modes.dev ? "file://" + Wallpapers.current : ""
+        source: Wallpapers.live && !Modes.light ? "file://" + Wallpapers.current : ""
         fillMode: VideoOutput.PreserveAspectCrop
         loops: MediaPlayer.Infinite
         muted: true
         autoPlay: true
-        opacity: Wallpapers.live && !Modes.dev && playbackState === MediaPlayer.PlayingState && position > 0 ? 1 : 0
+        opacity: Wallpapers.live && !Modes.light && playbackState === MediaPlayer.PlayingState && position > 0 ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.OutCubic } }
         onSourceChanged: if (source.toString() !== "") play()
     }
