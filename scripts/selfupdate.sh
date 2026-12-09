@@ -49,13 +49,21 @@ migrate() {
 }
 
 restart() {
-    old=$(pgrep -f "^qs -p $dir" | tr '\n' ' '; pgrep -x quickshell | tr '\n' ' ')
+    # started the way Hyprland starts it (system/hyprland/nullroot.lua): installed in
+    # ~/.config/quickshell/nullroot it runs as "qs -c nullroot", anywhere else as "qs -p <dir>"
+    if [ "$dir" = "$HOME/.config/quickshell/nullroot" ]; then
+        set -- -c nullroot
+    else
+        set -- -p "$dir"
+    fi
+    # the running shell, however it was started (only this one: other Quickshell shells stay)
+    old=$({ pgrep -f "^(qs|quickshell) -c nullroot\$"; pgrep -f "^(qs|quickshell) -p $dir/?\$"; } | sort -u | tr '\n' ' ')
     run="/run/user/$(id -u)/quickshell/by-id"
     before=$(ls -t "$run" 2>/dev/null | head -1)
     if command -v hyprctl >/dev/null; then
-        hyprctl dispatch "hl.dsp.exec_cmd(\"qs -p $dir\")" >/dev/null 2>&1 || setsid qs -p "$dir" >/dev/null 2>&1 &
+        hyprctl dispatch "hl.dsp.exec_cmd(\"qs $*\")" >/dev/null 2>&1 || setsid qs "$@" >/dev/null 2>&1 &
     else
-        setsid qs -p "$dir" >/dev/null 2>&1 &
+        setsid qs "$@" >/dev/null 2>&1 &
     fi
     for _ in $(seq 1 40); do
         sleep 0.5
@@ -91,6 +99,10 @@ apply() {
     fi
     [ "$stashed" = 1 ] && { g stash pop -q || echo "your changes clash with the update; they are kept in git stash"; }
     echo "updated $(echo "$before" | cut -c1-7) → $(g rev-parse --short HEAD)"
+    # new keys or window rules: Hyprland reads them on a reload
+    if g diff --name-only "$before" HEAD | grep -q '^system/hyprland/' && command -v hyprctl >/dev/null; then
+        hyprctl reload >/dev/null 2>&1 && echo "reloaded Hyprland (new keys or rules)"
+    fi
     migrate
     restart
 }
