@@ -1,5 +1,5 @@
 import QtQuick
-import qs.settings.parts
+import qs.modules.settings.parts
 
 // Settings part: shown under the plugin in NullRoot Settings → Plugins.
 SettingGroup {

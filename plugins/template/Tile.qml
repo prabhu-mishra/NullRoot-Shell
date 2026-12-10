@@ -1,5 +1,5 @@
 import QtQuick
-import qs.cc
+import qs.modules.controlcenter
 
 // Control centre part: a round quick toggle under the built-in ones.
 RoundToggle {
