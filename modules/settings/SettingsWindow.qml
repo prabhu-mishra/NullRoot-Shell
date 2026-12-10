@@ -23,8 +23,11 @@ FloatingWindow {
     // closed with the window manager (SUPER + Q, the X…)
     onVisibleChanged: {
         if (!visible) Ui.settingsOpen = false
-        else HyprOpts.refresh()
+        else { HyprOpts.refresh(); here.restart() }
     }
+    // Hyprland may put it on the workspace where the shell was started
+    // (initial workspace tracking); it belongs where you are
+    Timer { id: here; interval: 150; onTriggered: Ui.bringSettings() }
 
     // grouped the way people look for things; the rail shows each section's name
     readonly property var pages: [

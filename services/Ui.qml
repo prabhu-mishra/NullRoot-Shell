@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 
 // Which overlay panel is open. Only one at a time: opening one closes the rest.
 // The Settings window and widget edit mode live alongside the panels.
@@ -33,8 +34,18 @@ Singleton {
     property string settingsPage: "appearance"
     function openSettings(page) {
         if (page) settingsPage = page
+        if (settingsOpen) bringSettings()
         settingsOpen = true
         panel = ""
+    }
+    // Settings already open, maybe on another workspace: bring it here and focus it
+    // (otherwise the gear seems to do nothing)
+    function bringSettings() {
+        const ws = Hyprland.focusedWorkspace?.name
+        if (!ws) return
+        const win = 'window = "title:^NullRoot Settings$"'
+        Quickshell.execDetached(["sh", "-c", 'hyprctl dispatch "$1" >/dev/null && hyprctl dispatch "$2" >/dev/null', "sh",
+            `hl.dsp.window.move({ workspace = "${ws}", ${win} })`, `hl.dsp.focus({ ${win} })`])
     }
 
     // Desktop widgets: drag / add / remove mode
