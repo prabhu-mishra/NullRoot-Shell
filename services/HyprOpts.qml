@@ -96,6 +96,20 @@ Singleton {
         }
         return best
     }
+    // the sizes this screen can really take, for Settings → Display. Some panels
+    // (1366 × 768) have no whole-pixel scale between 1x and 2x at all, so asking
+    // for 1.2x there used to quietly give 1x. Only ones that leave a desktop at
+    // least 1000 px wide, and each once.
+    function scaleChoices(m) {
+        if (!m) return [1]
+        const out = []
+        for (const t of [1, 1.2, 1.25, 1.333, 1.5, 1.6, 1.75, 2, 2.5, 3]) {
+            const s = Math.round(cleanScale(m.width, m.height, t) * 1000) / 1000
+            if (Math.abs(s - t) > 0.1 || m.width / s < 1000 || out.includes(s)) continue
+            out.push(s)
+        }
+        return out.length ? out : [1]
+    }
     function logicalSize(m, target) {
         const s = cleanScale(m.width, m.height, target)
         return Math.round(m.width / s) + " × " + Math.round(m.height / s)

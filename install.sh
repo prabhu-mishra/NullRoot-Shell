@@ -21,7 +21,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 PKGS=(
     quickshell qt6-svg qt6-imageformats
     ttf-material-symbols-variable ttf-roboto noto-fonts-emoji kdeconnect sshfs
-    adw-gtk-theme qt6ct git
+    adw-gtk-theme qt6ct dconf git
     networkmanager pipewire wireplumber upower
     matugen brightnessctl bluez bluez-utils libnotify python
     grim slurp ffmpeg qt6-multimedia-ffmpeg

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../../../config"
 import "../../../components"
 import "../../../services"
@@ -13,21 +14,47 @@ Page {
         title: "Scale and layout"
         ChoiceRow {
             id: scaleRow
+            readonly property var mon: HyprOpts.monitors[0] ?? null
+            readonly property var choices: HyprOpts.scaleChoices(mon)
             icon: "aspect_ratio"
             title: "Desktop layout size"
-            sub: Config.o.displayScale > 0
-                 ? "Your desktop is " + (HyprOpts.monitors.length ? HyprOpts.logicalSize(HyprOpts.monitors[0], Config.o.displayScale) : "…")
-                 : "Using the size from hyprland.lua (" + (HyprOpts.monitors[0]?.scale ?? 1) + "x)"
-            current: Config.o.displayScale
+            sub: choices.length < 2 && mon
+                 ? "This screen (" + mon.width + " × " + mon.height + ") can't be scaled to a size in between: Hyprland needs a scale that divides it into whole pixels, and the next one is 2x, which is too big. It stays at 1x."
+                 : Config.o.displayScale > 0
+                 ? "Your desktop is " + (mon ? HyprOpts.logicalSize(mon, Config.o.displayScale) : "…")
+                 : "Using the size from hyprland.lua (" + (mon?.scale ?? 1) + "x)"
+            current: Config.o.displayScale > 0 && mon ? Math.round(HyprOpts.cleanScale(mon.width, mon.height, Config.o.displayScale) * 1000) / 1000 : 0
             changed: Config.o.displayScale !== 0
             onReset: HyprOpts.setScale(0)
-            options: [
-                { label: "1x",    value: 1 },
-                { label: "1.20x", value: 1.2 },
-                { label: "1.30x", value: 1.3 },
-                { label: "1.50x", value: 1.5 }
-            ]
+            options: choices.length < 2 ? [] : choices.map(v => ({ label: (Math.round(v * 100) / 100) + "x", value: v }))
             onChosen: v => HyprOpts.setScale(v)
+        }
+
+        // text in apps: GTK, browsers and Electron follow GNOME's text scaling,
+        // Qt apps the font size in qt6ct (scripts/textsize.py)
+        ChoiceRow {
+            id: textRow
+            property real factor: 1
+            property bool saved: true
+            icon: "format_size"
+            title: "Text size in apps"
+            sub: !saved ? "The size didn't stick: install the dconf package (sudo pacman -S dconf) and choose again."
+                 : "Bigger or smaller text in your apps, without changing anything else. Apps that are open may need a restart."
+            current: Math.round(factor * 100) / 100
+            changed: Math.abs(factor - 1) > 0.01
+            onReset: textSet.go(1)
+            options: [{ label: "100%", value: 1 }, { label: "110%", value: 1.1 }, { label: "125%", value: 1.25 }, { label: "150%", value: 1.5 }]
+            onChosen: v => textSet.go(v)
+            Process {
+                running: true
+                command: ["python3", "-I", Quickshell.shellDir + "/scripts/textsize.py", "get"]
+                stdout: StdioCollector { onStreamFinished: { try { textRow.factor = JSON.parse(text).factor } catch (e) {} } }
+            }
+            Process {
+                id: textSet
+                function go(v) { if (running) return; command = ["python3", "-I", Quickshell.shellDir + "/scripts/textsize.py", "set", String(v)]; textRow.factor = v; running = true }
+                stdout: StdioCollector { onStreamFinished: { try { const r = JSON.parse(text); textRow.saved = r.saved; textRow.factor = r.saved ? r.factor : textRow.factor } catch (e) {} } }
+            }
         }
     }
 
@@ -168,7 +195,7 @@ Page {
     StyledText {
         width: parent.width
         wrapMode: Text.Wrap
-        text: "Hyprland needs a scale that divides your screen into whole pixels, so a size can be rounded a little (1.30x on a 1920 × 1080 screen becomes 1.33x). The ↶ arrow goes back to your hyprland.lua."
+        text: "Hyprland needs a scale that divides your screen into whole pixels, so only the sizes your screen can take are shown. The ↶ arrow goes back to your hyprland.lua."
         color: Theme.colOnSurfaceVariant
         font.pixelSize: 12
     }
