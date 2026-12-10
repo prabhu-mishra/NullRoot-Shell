@@ -7,7 +7,7 @@ local nr = NR_QS                  -- set by nullroot.lua
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")   -- Qt apps take NullRoot colours
 
 hl.on("hyprland.start", function ()
-  hl.exec_cmd(nr)
+  hl.exec_cmd(NR_START or nr)
   hl.exec_cmd("command -v kdeconnectd >/dev/null && kdeconnectd")   -- phones (KDE Connect)
 end)
 

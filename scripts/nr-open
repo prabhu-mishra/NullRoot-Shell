@@ -1,3 +1,4 @@
 #!/bin/sh
 # Open your default app: nr-open terminal|browser|files|editor|ai|video|music|images|pdf|mail [args]
+unset QT_SCALE_FACTOR    # NullRoot's own size (Settings → Display) is for the shell, not your apps
 exec python3 "$(dirname "$(readlink -f "$0")")/defaults.py" open "$@"

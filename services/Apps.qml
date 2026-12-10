@@ -52,8 +52,18 @@ Singleton {
         usage.counts = c
         usageFile.writeAdapter()
         if (e.runInTerminal) Quickshell.execDetached([nrOpen, "terminal", "-e", ...e.command])
+        else if (Quickshell.env("QT_SCALE_FACTOR")) {      // the shell's own size stays with the shell
+            starter.command = e.command
+            starter.workingDirectory = e.workingDirectory || Quickshell.env("HOME")
+            starter.startDetached()
+        }
         else e.execute()
         Ui.close()
+    }
+
+    Process {
+        id: starter
+        environment: ({ QT_SCALE_FACTOR: null })
     }
 
     FileView {

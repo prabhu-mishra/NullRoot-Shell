@@ -30,6 +30,24 @@ Page {
             onChosen: v => HyprOpts.setScale(v)
         }
 
+        // the shell itself (bar, notch, panels, Settings): a Qt scale factor it
+        // starts with (system/hyprland/nullroot.lua, scripts/selfupdate.sh)
+        ChoiceRow {
+            readonly property real now: Number(Quickshell.env("QT_SCALE_FACTOR") || 1)
+            icon: "zoom_in_map"
+            title: "NullRoot size"
+            sub: "The bar, notch, panels and Settings, bigger or smaller (your apps stay the same). The shell restarts to change it."
+            current: Math.round(now * 100) / 100
+            changed: Math.abs(now - 1) > 0.01
+            onReset: chosen(1)
+            options: [{ label: "80%", value: 0.8 }, { label: "90%", value: 0.9 }, { label: "100%", value: 1 }, { label: "110%", value: 1.1 }, { label: "125%", value: 1.25 }]
+            onChosen: v => Quickshell.execDetached(["sh", "-c",
+                'f="${XDG_STATE_HOME:-$HOME/.local/state}/nullroot/shell-size"; mkdir -p "${f%/*}"; '
+                + 'if [ "$2" = 1 ]; then rm -f "$f"; else echo "$2" > "$f"; fi; '
+                + 'out=$(bash "$1/scripts/selfupdate.sh" restart 2>&1) || notify-send -u critical -a NullRoot "The shell didn\'t restart" "$out"',
+                "_", Quickshell.shellDir, String(v)])
+        }
+
         // text in apps: GTK, browsers and Electron follow GNOME's text scaling,
         // Qt apps the font size in qt6ct (scripts/textsize.py)
         ChoiceRow {
@@ -43,7 +61,7 @@ Page {
             current: Math.round(factor * 100) / 100
             changed: Math.abs(factor - 1) > 0.01
             onReset: textSet.go(1)
-            options: [{ label: "100%", value: 1 }, { label: "110%", value: 1.1 }, { label: "125%", value: 1.25 }, { label: "150%", value: 1.5 }]
+            options: [{ label: "85%", value: 0.85 }, { label: "90%", value: 0.9 }, { label: "100%", value: 1 }, { label: "110%", value: 1.1 }, { label: "125%", value: 1.25 }, { label: "150%", value: 1.5 }]
             onChosen: v => textSet.go(v)
             Process {
                 running: true

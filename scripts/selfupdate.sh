@@ -60,10 +60,13 @@ restart() {
     old=$({ pgrep -f "^(qs|quickshell) -c nullroot\$"; pgrep -f "^(qs|quickshell) -p $dir/?\$"; } | sort -u | tr '\n' ' ')
     run="/run/user/$(id -u)/quickshell/by-id"
     before=$(ls -t "$run" 2>/dev/null | head -1)
+    # at the size from Settings → Display → NullRoot size
+    size=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/nullroot/shell-size" 2>/dev/null)
+    case "$size" in 0.[5-9]*|1.[0-9]*|2|2.0) [ "$size" != 1 ] && pre="env QT_SCALE_FACTOR=$size " ;; esac
     if command -v hyprctl >/dev/null; then
-        hyprctl dispatch "hl.dsp.exec_cmd(\"qs $*\")" >/dev/null 2>&1 || setsid qs "$@" >/dev/null 2>&1 &
+        hyprctl dispatch "hl.dsp.exec_cmd(\"${pre:-}qs $*\")" >/dev/null 2>&1 || setsid ${pre:-} qs "$@" >/dev/null 2>&1 &
     else
-        setsid qs "$@" >/dev/null 2>&1 &
+        setsid ${pre:-} qs "$@" >/dev/null 2>&1 &
     fi
     for _ in $(seq 1 40); do
         sleep 0.5

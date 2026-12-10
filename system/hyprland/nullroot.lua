@@ -21,6 +21,16 @@ local dir = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$")
 NR_HOME = dir:gsub("/system/hyprland$", "")
 -- installed as ~/.config/quickshell/nullroot: the short "qs -c nullroot" works
 NR_QS = (NR_HOME == os.getenv("HOME") .. "/.config/quickshell/nullroot") and "qs -c nullroot" or ("qs -p " .. NR_HOME)
+-- starting the shell: at the size from Settings → Display → NullRoot size (a Qt
+-- scale factor for the shell alone; it keeps it from the apps it opens)
+local function nr_size()
+  local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
+  local f = io.open(state .. "/nullroot/shell-size", "r")
+  local v = f and tonumber(f:read("*l") or "")
+  if f then f:close() end
+  return (v and v >= 0.5 and v <= 2 and v ~= 1) and v or nil
+end
+NR_START = nr_size() and ("env QT_SCALE_FACTOR=" .. nr_size() .. " " .. NR_QS) or NR_QS
 
 -- "SUPER + SHIFT + w" and "shift+super+W" are the same key
 local alias = { MOD4 = "SUPER", WIN = "SUPER", LOGO = "SUPER", META = "SUPER", CONTROL = "CTRL",
