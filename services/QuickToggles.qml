@@ -104,7 +104,7 @@ Singleton {
         case "wallpaper": Ui.open("wallpaper"); break
         case "lock": Ui.close(); LockState.lock(); break
         case "momo": Config.set("momoEnabled", !Config.o.momoEnabled); break
-        case "devmode": Modes.toggle(); break
+        case "devmode": Modes.cycle(); break
         case "android": Ui.ccPage = "android"; break
         case "ports": Ui.ccPage = "ports"; break
         }

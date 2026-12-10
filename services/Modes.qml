@@ -38,11 +38,18 @@ Singleton {
         if (mode !== "developer" && mode !== "lite") mode = "normal"
         const was = Config.o.mode
         if (mode === was) return
+        // Developer ⇄ Lite: the same settings are turned down, so only the name changes
+        if ((was === "developer" || was === "lite") && mode !== "normal") {
+            Config.set("mode", mode)
+            say(mode, why)
+            return
+        }
         // leaving Developer or Lite: your own settings come back first
         if (was === "developer" || was === "lite") {
             const saved = Config.o.modeSaved ?? {}
             for (const k in lean) Config.set(k, saved[k] !== undefined ? saved[k] : Config.defaults[k])
             if (saved.widgetsEnabled !== undefined) Config.set("widgetsEnabled", saved.widgetsEnabled)
+            restoreHypr(saved.hypr)
             Config.set("modeSaved", {})
         }
         if (mode !== "normal") {
@@ -52,8 +59,10 @@ Singleton {
             for (const k in lean) Config.set(k, lean[k])
         }
         Config.set("mode", mode)
-        if (mode !== "normal") applyHypr()
-        else Quickshell.execDetached(["hyprctl", "reload"])     // hyprland.lua + your Settings overrides come back
+        if (mode !== "normal") hyprRead.running = true     // remember Hyprland's own values, then turn them down
+        say(mode, why)
+    }
+    function say(mode, why) {
         Quickshell.execDetached(["notify-send", "-a", "NullRoot",
             mode === "developer" ? "Developer mode" : mode === "lite" ? "Lite mode" : "Normal mode",
             mode === "developer" ? "Animations, blur and busy widgets are off. More power for your work."
@@ -61,13 +70,45 @@ Singleton {
             : "Everything is back the way you had it."])
     }
     function toggle() { set(light ? "normal" : "developer") }
+    // the control centre tile: Normal → Developer → Lite → Normal
+    function cycle() { set(lite ? "normal" : dev ? "lite" : "developer") }
 
     function applyHypr() {
         Quickshell.execDetached(["hyprctl", "eval",
             "hl.config({ animations = { enabled = false }, decoration = { blur = { enabled = false }, shadow = { enabled = false }, dim_inactive = false } })"])
     }
+    // Hyprland's own animation, blur, shadow and dim settings, read before a
+    // mode turns them down and put back when it ends. (Not a config reload:
+    // that also redoes the monitors, and with scale "auto" the screen and any
+    // open panel jump to another size for a moment.)
+    readonly property var hyprKeys: ["animations:enabled", "decoration:blur:enabled", "decoration:shadow:enabled", "decoration:dim_inactive"]
+    Process {
+        id: hyprRead
+        command: ["sh", "-c", 'for o in "$@"; do hyprctl getoption "$o" -j | tr -d "\n"; echo; done', "sh"].concat(root.hyprKeys)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const vals = {}
+                for (const line of text.split("\n")) {
+                    try { const o = JSON.parse(line); vals[o.option] = !!(o.bool ?? o.int) } catch (e) {}
+                }
+                if (!root.light) return                       // already back to Normal
+                if (root.hyprKeys.every(k => vals[k] !== undefined))
+                    Config.set("modeSaved", Object.assign({}, Config.o.modeSaved ?? {}, { hypr: vals }))
+                root.applyHypr()
+            }
+        }
+    }
+    function restoreHypr(v) {
+        if (!v || hyprKeys.some(k => v[k] === undefined)) {  // a mode from an older version: start from hyprland.lua
+            Quickshell.execDetached(["hyprctl", "reload"])
+            return
+        }
+        const b = k => v[k] ? "true" : "false"
+        Quickshell.execDetached(["hyprctl", "eval",
+            `hl.config({ animations = { enabled = ${b("animations:enabled")} }, decoration = { blur = { enabled = ${b("decoration:blur:enabled")} }, shadow = { enabled = ${b("decoration:shadow:enabled")} }, dim_inactive = ${b("decoration:dim_inactive")} } })`])
+    }
     // after a login or a config reload, Hyprland starts from hyprland.lua again
-    Timer { id: again; interval: 900; onTriggered: if (root.dev) root.applyHypr() }
+    Timer { id: again; interval: 900; onTriggered: if (root.light) root.applyHypr() }
     Connections { target: Hyprland; function onRawEvent(e) { if (e.name === "configreloaded") again.restart() } }
     Component.onCompleted: { if (light) again.restart(); firstLook.running = true; widgetsBack.start() }
     // (1.29) the modes used to hide every widget; now they keep the light ones.
