@@ -37,7 +37,7 @@ Singleton {
         // sound
         volumeBoost: false,
         // widgets
-        widgetsEnabled: true,
+        widgetsEnabled: true, modeWidgets: "light",
         // notifications
         popupTimeout: 6, popupPosition: "right",
         // display scale for every monitor; 0 = whatever hyprland.lua says
@@ -145,6 +145,7 @@ Singleton {
             property bool volumeBoost: false    // output volume up to 150%
 
             property bool widgetsEnabled: true
+            property string modeWidgets: "light"   // Developer / Lite mode: light | none | all (services/Widgets.qml)
 
             property int popupTimeout: 6
             property string popupPosition: "right"

@@ -11,7 +11,7 @@ Singleton {
     id: root
     readonly property string tool: Quickshell.shellDir + "/scripts/widgetdata.py"
     readonly property bool on: Config.o.widgetsEnabled
-    function has(t) { return (on && Widgets.onDesktop(t)) || Widgets.lockHas(t) }
+    function has(t) { return (on && Widgets.onDesktop(t) && !Widgets.hiddenByMode(t)) || Widgets.lockHas(t) }
 
     // ── network speed from /proc/net/dev, once a second ──
     property real rx: 0                  // bytes/s
@@ -149,7 +149,7 @@ Singleton {
     property var bars: []                // 0..1 each
     property bool cavaMissing: false
     // the notch shows bars while something plays (not in Developer mode)
-    readonly property bool notchWants: Theme.barless && !Modes.light && Mpris.players.values.some(p => p.isPlaying)
+    readonly property bool notchWants: Theme.barless && Mpris.players.values.some(p => p.isPlaying)
     readonly property int barCount: 32
     Process {
         id: cavaP

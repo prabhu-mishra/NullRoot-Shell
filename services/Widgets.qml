@@ -99,6 +99,15 @@ Singleton {
     // on the desktop, or on the lock screen while it's up: their data sources run
     function has(type) { return items.some(w => w.type === type) || lockHas(type) }
     function onDesktop(type) { return items.some(w => w.type === type) }
+    // Developer and Lite mode hide the widgets that keep the CPU or GPU busy
+    // (constant redraws, polling, big pictures); light ones like the clock, to-do
+    // and plugin widgets (Screen time, Habits…) stay. Settings → Widgets.
+    readonly property var heavyTypes: ["visualiser", "lyrics", "system", "network", "thermal", "photo", "sticker", "games", "fetch", "github"]
+    function hiddenByMode(type) {
+        if (!Modes.light) return false
+        const m = Config.o.modeWidgets
+        return m === "none" || (m !== "all" && heavyTypes.includes(type))
+    }
 
     // ── lock screen widgets (modules/lock/LockSurface.qml, Settings → Lock screen) ──
     // just to look at: nothing private (notes, photos) and nothing that changes the system

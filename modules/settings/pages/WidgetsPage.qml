@@ -12,6 +12,16 @@ Page {
 
     SettingGroup {
         SwitchRow { key: "widgetsEnabled"; icon: "widgets"; title: "Show desktop widgets" }
+        ChoiceRow {
+            key: "modeWidgets"
+            icon: "speed"
+            title: "In Developer and Lite mode"
+            sub: Config.o.modeWidgets === "none" ? "Every widget is hidden while Developer or Lite mode is on."
+               : Config.o.modeWidgets === "all" ? "Every widget stays, even the busy ones."
+               : "Light widgets stay (clock, calendar, to-do, notes, plugin widgets like Screen time); busy ones hide (visualiser, lyrics, graphs, pictures)."
+            options: [{ label: "Keep light ones", value: "light" }, { label: "Hide all", value: "none" }, { label: "Keep all", value: "all" }]
+            onChosen: v => Config.set("modeWidgets", v)
+        }
         SettingRow {
             icon: "add_box"
             title: "Add widgets"

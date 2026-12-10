@@ -85,6 +85,7 @@ PanelWindow {
                 scale: holder.sc
                 transformOrigin: Item.TopLeft
                 sourceComponent: {
+                    if (Widgets.hiddenByMode(holder.w.type)) return null      // Developer / Lite mode
                     switch (holder.w.type) {
                     case "clock": return clockC
                     case "calendar": return calendarC
