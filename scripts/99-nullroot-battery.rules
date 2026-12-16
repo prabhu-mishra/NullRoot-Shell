@@ -3,3 +3,7 @@
 ACTION=="add|change", SUBSYSTEM=="power_supply", KERNEL=="BAT*", TEST=="charge_control_end_threshold", \
     RUN+="/usr/bin/chgrp wheel /sys%p/charge_control_end_threshold", \
     RUN+="/usr/bin/chmod 664 /sys%p/charge_control_end_threshold"
+# On many laptops the limit appears only when the vendor driver loads, after the
+# battery itself was announced, so the rule above misses it at boot.
+ACTION=="bind", SUBSYSTEM=="platform", DRIVER=="asus-nb-wmi|thinkpad_acpi|lg-laptop|huawei-wmi|msi-ec", \
+    RUN+="/bin/sh -c 'for f in /sys/class/power_supply/BAT*/charge_control_end_threshold; do [ -e $$f ] && chgrp wheel $$f && chmod 664 $$f; done'"

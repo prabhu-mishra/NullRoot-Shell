@@ -170,8 +170,8 @@ Singleton {
         const exprs = [
             `hl.config({ general = { col = { active_border = { colors = {${colors.join(", ")}}, angle = 45 }, inactive_border = ${rgba(Theme.outlineVariant, "55")} } } })`,
             `hl.animation({ leaf = "borderangle", enabled = ${moving}, speed = ${speed}, bezier = "linear", style = "loop" })`,
-            glow ? `hl.config({ decoration = { shadow = { enabled = true, range = 16, render_power = 2, color = ${rgba(p, "66")}, color_inactive = "rgba(00000044)" } } })`
-                 : `hl.config({ decoration = { shadow = { range = 4, render_power = 3, color = "rgba(1a1a1aee)", color_inactive = "rgba(1a1a1aee)" } } })`
+            glow ? `hl.config({ decoration = { shadow = { enabled = true, range = ${overrides["decoration:shadow:range"] ?? 16}, render_power = 2, color = ${rgba(p, "66")}, color_inactive = "rgba(00000044)" } } })`
+                 : `hl.config({ decoration = { shadow = { range = ${overrides["decoration:shadow:range"] ?? 4}, render_power = 3, color = "rgba(1a1a1aee)", color_inactive = "rgba(1a1a1aee)" } } })`
         ]
         Quickshell.execDetached(["hyprctl", "eval", exprs.join("\n")])
     }

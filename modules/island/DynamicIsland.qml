@@ -129,7 +129,7 @@ PanelWindow {
     readonly property string batTitle: !plugged ? (batLow ? "Low battery" : "On battery") : batFull ? "Fully charged" : batHeld ? "Plugged in" : "Charging"
     readonly property string batSub: {
         if (!plugged) return battery?.timeToEmpty > 0 ? span(battery.timeToEmpty) + " left" : batLow ? "Plug in soon" : ""
-        if (batFull) return "Charger connected"
+        if (batFull) return "Running on the charger"
         if (batHeld) return Battery.limit < 100 ? "Held at " + Battery.limit + "% to last longer" : "Not charging right now"
         return battery?.timeToFull > 0 ? "Full in " + span(battery.timeToFull) : ""
     }

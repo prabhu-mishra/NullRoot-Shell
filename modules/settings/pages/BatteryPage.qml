@@ -70,6 +70,8 @@ Page {
             icon: "battery_saver"
             title: "Stop charging at"
             sub: !Battery.limitWritable ? "Needs a one-time setup first (below)."
+                 : Battery.limit < 100 && Battery.status !== "Discharging" && Battery.capacity > Battery.limit + 1
+                   ? "Set to " + Battery.limit + "%, and the battery is at " + Math.round(Battery.capacity) + "% from before. It isn't charging; the laptop runs on the charger. Use it unplugged below " + Battery.limit + "% once and from then on it stops there."
                  : Battery.limit < 100 ? "Charging stops at " + Battery.limit + "%. Keeping a battery below full slows down wear."
                  : "Charging all the way to 100%."
             enabled: Battery.limitWritable
@@ -106,7 +108,7 @@ Page {
         Repeater {
             model: [
                 { icon: "battery_full", t: "Charge", v: Math.round(Battery.capacity) + "% · " + Battery.energyNow.toFixed(1) + " Wh" },
-                { icon: "power", t: "Status", v: Battery.status === "Not charging" ? "Plugged in, not charging (limit reached)" : Battery.status },
+                { icon: "power", t: "Status", v: Battery.status === "Not charging" ? "Plugged in, not charging (limit reached)" : Battery.status === "Full" ? "Full, running on the charger" : Battery.status },
                 { icon: "bolt", t: Battery.status === "Charging" ? "Charging at" : "Power draw",
                   v: Battery.powerNow > 0.05 ? Battery.powerNow.toFixed(1) + " W" : "–" },
                 { icon: "electric_meter", t: "Voltage", v: Battery.voltage.toFixed(2) + " V" },

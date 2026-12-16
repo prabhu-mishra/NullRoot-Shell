@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import "../config"
 
 // Battery details straight from /sys/class/power_supply/BAT*:
@@ -71,19 +72,25 @@ Singleton {
                 root.limitSupported = v.charge_control_end_threshold !== undefined
                 root.limit = root.limitSupported ? Math.round(n("charge_control_end_threshold")) : 100
                 root.limitWritable = v.writable === "1"
-                // ASUS forgets the limit on every boot: put the saved one back
-                if (!root.applied && root.limitWritable && Config.o.chargeLimit > 0 && root.limit !== Config.o.chargeLimit) {
-                    root.applied = true
+                // Laptops forget the limit when they're off: put the saved one back.
+                // Not just once: after a boot the file can become writable later
+                // (the udev rule runs again when the charger goes in or out).
+                if (root.limit === Config.o.chargeLimit) root.tries = 0
+                else if (root.limitWritable && Config.o.chargeLimit > 0 && root.tries < 5) {
+                    root.tries++
                     root.write(Config.o.chargeLimit)
                 }
-                root.applied = true
             }
         }
     }
-    property bool applied: false
+    property int tries: 0                // a battery that won't take the value isn't asked forever
+    // the charger went in or out: look again once udev is done
+    Connections { target: UPower; function onOnBatteryChanged() { root.tries = 0; settle.restart() } }
+    Timer { id: settle; interval: 1500; onTriggered: root.refresh() }
 
     function setLimit(pct) {
         Config.set("chargeLimit", pct)
+        tries = 0
         write(pct)
     }
     function write(pct) {

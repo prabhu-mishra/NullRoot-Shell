@@ -104,6 +104,10 @@ Singleton {
         hypr: ({})
     })
 
+    // Your settings are read before anyone uses them. Without this they arrive a
+    // moment later, and whatever a service applies as it starts (Hyprland options,
+    // layouts, the mode) used the defaults, so it was lost after every login.
+    Component.onCompleted: file.waitForJob()
     Timer { id: saveTimer; interval: 400; onTriggered: file.writeAdapter() }
 
     FileView {
