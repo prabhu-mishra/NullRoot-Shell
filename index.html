@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NullRoot: a complete desktop for Hyprland</title>
+<meta name="description" content="Bar, launcher, control centre, lock screen, widgets and one Settings app for Hyprland, all in the colours of your wallpaper. Free and open source, for Arch Linux.">
+<meta property="og:title" content="NullRoot: a complete desktop for Hyprland">
+<meta property="og:description" content="Bar, launcher, control centre, lock screen, widgets and one Settings app, all in the colours of your wallpaper.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prabhu-mishra.github.io/NullRoot-Shell/">
+<link rel="canonical" href="https://prabhu-mishra.github.io/NullRoot-Shell/">
+<meta property="og:image" content="https://raw.githubusercontent.com/prabhu-mishra/NullRoot-Shell/main/assets/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/GoogleSansFlex.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Google Sans Flex";src:url(assets/GoogleSansFlex.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(assets/JetBrainsMono.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--bg:#1a110e;--low:#231a16;--card:#271e1a;--high:#3d322e;--ink:#f1dfd8;--soft:#d8c2ba;--line:#53443d;--pri:#ffb596;--onpri:#542106;--sec:#5d4034;--onsec:#ffdbcd;--ter:#d2c78f;--onter:#373106;--pc:#71361a;--onpc:#ffdbcd;--tc:#4e471b;--ontc:#efe3a9;
+  --spring:linear(0,.12 5%,.45 12%,.82 21%,1.03 30%,1.08 37%,1.06 46%,1 62%,.99 75%,1);--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Google Sans Flex",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0}ul,ol{padding:0;list-style:none}
+h1{font-size:clamp(2.6rem,5.6vw,4.7rem);line-height:.98;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.04;font-weight:700;letter-spacing:-.028em;text-wrap:balance}
+h3{font-size:1.3rem;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+img{display:block;max-width:100%}
+svg{display:block;fill:currentColor}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(5vw,18px)}
+.lead{font-size:clamp(1.06rem,1.5vw,1.25rem);max-width:38em}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:26px;font-weight:650;text-decoration:none;transition:border-radius .3s var(--spring),background .2s}
+.btn:active,.btn:hover{border-radius:14px}
+.main{background:var(--pri);color:var(--onpri)}.tonal{background:var(--sec);color:var(--onsec)}
+
+/* header */
+header{display:flex;align-items:center;gap:8px 28px;padding-block:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem;text-decoration:none;margin-right:auto}
+header nav{display:flex;gap:26px}header nav a{text-decoration:none;padding:10px 0;color:var(--soft)}header nav a:hover{color:var(--ink)}
+header .btn{min-height:44px;padding:0 20px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px 56px;align-items:end;padding-block:clamp(20px,2.6vw,36px) clamp(28px,3vw,40px)}
+.hero .lead{color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+/* the live desktop */
+.desk{position:relative;border-radius:36px;overflow:hidden;aspect-ratio:16/9;background:var(--card) center/cover;isolation:isolate;container-type:inline-size}
+.notch{position:absolute;top:0;left:50%;translate:-50% 0;z-index:3;background:#000;color:#fff;border-radius:0 0 24px 24px;width:230px;height:36px;overflow:hidden;transition:width .55s var(--spring),height .55s var(--spring);max-width:94%}
+.notch>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;opacity:0;transition:opacity .18s;white-space:nowrap}
+.notch[data-on=rest] .rest,.notch[data-on=charge] .charge,.notch[data-on=song] .song,.notch[data-on=volume] .volume,.notch[data-on=ask] .ask,.notch[data-on=say] .say{opacity:1;transition-delay:.12s}
+.notch>div:not(.rest){pointer-events:none}.notch[data-on=ask] .ask{pointer-events:auto}
+.notch[data-on=charge]{width:430px;height:78px}.notch[data-on=song]{width:430px;height:84px}.notch[data-on=volume]{width:350px;height:54px}.notch[data-on=ask]{width:460px;height:146px}.notch[data-on=say]{width:330px;height:52px}
+.rest{font-size:14px;font-weight:600}.rest b{display:flex;align-items:center;gap:4px;font-weight:600}
+.notch small{display:block;font-size:13px;color:#b8b8b8;font-weight:400}
+.cell{position:relative;width:88px;height:36px;border-radius:12px;background:#1d4a2b;overflow:hidden;display:grid;place-items:center;font-weight:700;font-size:15px}
+.cell i{position:absolute;inset:0 auto 0 0;background:#4cd964;width:0}.notch[data-on=charge] .cell i{width:84%;transition:width 1.1s .25s cubic-bezier(.2,.8,.2,1)}
+.cell span{position:relative;color:#04210c;display:flex;align-items:center;gap:2px}
+.cover{width:54px;height:54px;border-radius:14px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;flex:none}
+.song>p{margin-right:auto;line-height:1.25}
+.bars{display:flex;gap:4px;align-items:center;height:34px}.bars i{width:5px;border-radius:3px;background:var(--pri);height:30%}
+.track{flex:1;height:12px;border-radius:6px;background:#3a3a3a;overflow:hidden}.track i{display:block;height:100%;width:25%;border-radius:6px;background:var(--pri)}
+.notch[data-on=volume] .track i{width:68%;transition:width .9s .2s cubic-bezier(.2,.8,.2,1)}
+.notch .ask{flex-direction:column;align-items:stretch;justify-content:center;gap:12px}.ask p{font-weight:600;line-height:1.3}.ask code{font:500 13px var(--mono);color:#cfcfcf}
+.ask div{display:flex;gap:8px}.ask button{min-height:44px;flex:1;border-radius:22px;background:#2a2a2a;color:#fff;font-weight:600;font-size:15px}.ask button:first-child{background:var(--pri);color:var(--onpri)}
+
+.clock{position:absolute;right:5.5%;top:13%;width:23cqw;color:var(--pri)}
+.clock text{fill:var(--onpri);font:750 46px/1 "Google Sans Flex",sans-serif;text-anchor:middle;letter-spacing:-.03em}.clock .d{font-size:12px;font-weight:600;letter-spacing:0}
+.term{position:absolute;left:5%;top:17%;width:46cqw;border-radius:22px;background:color-mix(in srgb,var(--bg) 94%,transparent);border:2px solid var(--pri);padding:clamp(10px,2cqw,24px);font:500 clamp(10px,1.45cqw,16px)/1.7 var(--mono);color:var(--ink)}
+.term b{font-weight:500;color:var(--pri)}.term em{font-style:normal;color:var(--ter)}
+.term .pill{display:inline-block;background:var(--pri);color:var(--onpri);border-radius:99px;padding:0 .8em}.term .pill+.pill{background:var(--tc);color:var(--ontc);margin-left:.3em}
+.term{cursor:text;z-index:2}.log{height:8.5em;overflow-y:auto;overscroll-behavior:contain;margin-top:.5em;scrollbar-width:none;overflow-wrap:anywhere}.log button{font:inherit;color:var(--pri);text-decoration:underline;text-underline-offset:.2em;padding:0}.log .no{color:var(--soft)}
+#line{display:flex;gap:.7em;align-items:center}#ps{color:var(--pri);transition:font-size .4s var(--spring)}#ps.root{font-size:1.5em;line-height:1;color:var(--ter)}#in{flex:1;font:inherit;color:inherit;background:none;border:0;outline:0;padding:.2em 0;caret-color:var(--pri)}.term:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 35%,transparent)}
+.dock{position:absolute;inset:auto 0 4.5%;margin-inline:auto;width:min(80%,880px);display:flex;gap:8px;padding:10px;border-radius:26px;background:var(--bg);max-width:96%}
+.dock button{flex:1 1 0px;height:max(40px,5.8cqw);border-radius:16px;background:center/cover;padding:0;transition:flex-grow .4s var(--spring)}
+.dock button[aria-pressed=true]{flex-grow:1.55;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--pri)}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding-block:22px 0}.try p{flex:1 1 300px;color:var(--soft);font-size:16px;line-height:1.45;max-width:34em}.nt{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.desk.drop::after{content:"Drop it, and watch";position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:color-mix(in srgb,var(--pri) 92%,transparent);color:var(--onpri);font-size:clamp(1.6rem,4vw,3rem);font-weight:700}
+.chip{min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);font-weight:600;font-size:15px}.chip:hover{background:var(--high)}
+
+/* bands */
+section{padding-block:clamp(64px,9vw,124px)}
+.count{background:var(--pri);color:var(--onpri);margin-top:clamp(56px,7vw,96px)}
+.count .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px 72px;align-items:center}
+.count ul{display:flex;flex-wrap:wrap;gap:10px}.count li{padding:9px 18px;border-radius:24px;background:var(--onpri);color:var(--pri);font-weight:600;font-size:clamp(1rem,1.5vw,1.2rem)}
+.count li:nth-child(3n+2){border-radius:10px}.count li:nth-child(4n){background:none;color:var(--onpri);box-shadow:inset 0 0 0 2px var(--onpri)}
+
+.tour{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;margin-top:44px}
+.tile{border-radius:36px;overflow:hidden;display:flex;flex-direction:column;background:var(--card)}
+.tile div{padding:30px 32px 26px}.tile p{margin-top:8px;max-width:34em}
+.tile img{width:100%;flex:1 1 0px;object-fit:cover}
+.a{grid-column:span 7;background:var(--pc);color:var(--onpc)}.a img{flex:none;height:auto;margin-top:auto}.b{grid-column:span 5;background:var(--tc);color:var(--ontc)}.b img{object-position:top left;height:0;min-height:360px}
+.c{grid-column:span 5;background:var(--sec);color:var(--onsec)}.c img{height:0;min-height:400px;object-position:50% 12%}.d{grid-column:span 7}.d img{height:0;min-height:400px}
+.e{grid-column:span 12;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:center;background:var(--high)}
+
+.modes{background:var(--low)}
+.modes .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 72px;align-items:center}
+.seg{display:inline-flex;gap:4px;padding:5px;border-radius:30px;background:var(--high);margin-top:28px;max-width:100%}
+.seg button{min-height:48px;padding:0 clamp(14px,2vw,24px);border-radius:24px;font-weight:650;transition:border-radius .3s var(--spring)}.seg [aria-pressed=true]{background:var(--pri);color:var(--onpri);border-radius:14px}
+#mtext{margin-top:20px;color:var(--soft);min-height:6.2em}
+.off li{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 24px;border-radius:10px;background:var(--card);margin-bottom:4px;font-weight:550}
+.off li:first-child{border-radius:28px 28px 10px 10px}.off li:last-child{border-radius:10px 10px 28px 28px}
+.off i{flex:none;width:52px;height:32px;border-radius:16px;background:var(--high);position:relative;transition:background .25s}.off i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;left:8px;top:8px;background:var(--soft);transition:all .35s var(--spring)}
+.off .on i{background:var(--pri)}.off .on i::after{left:24px;top:4px;width:24px;height:24px;background:var(--onpri)}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 72px}
+.more p{margin-top:16px;color:var(--soft);max-width:32em}.more .btn{margin-top:26px}
+.items li{padding:16px 0;border-bottom:1.5px solid var(--line);display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 20px}.items li:first-child{padding-top:6px}.items b{font-weight:650}.items span{color:var(--soft)}
+
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:40px}
+.keys li{background:var(--card);border-radius:24px;padding:20px 22px}.keys div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+kbd{font:500 14px/1 var(--mono);padding:9px 11px;border-radius:10px;background:var(--high);box-shadow:inset 0 -3px 0 var(--line)}
+
+.get{background:var(--pc);color:var(--onpc)}
+.code{position:relative;background:var(--bg);color:var(--ink);border-radius:30px;padding:26px 28px;margin-top:32px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.code pre{margin:0;font:500 clamp(13px,1.6vw,18px)/1.9 var(--mono);overflow-x:auto;max-width:100%}.code pre i{font-style:normal;color:var(--pri);user-select:none}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 44px;margin-top:40px}.steps p{margin-top:6px}
+footer{padding-block:48px 56px}footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;align-items:center}footer a{padding:10px 0;color:var(--soft)}footer a:hover{color:var(--ink)}footer .logo{color:var(--ink);text-decoration:none}
+footer p{flex-basis:100%;color:var(--soft);font-size:15px}
+
+::view-transition-old(root){animation:none}::view-transition-new(root){animation:reveal .75s cubic-bezier(.2,.7,.2,1)}
+@keyframes reveal{from{clip-path:circle(0 at var(--x,50%) var(--y,50%))}to{clip-path:circle(150vmax at var(--x,50%) var(--y,50%))}}
+@keyframes bar{50%{height:100%}}
+.notch[data-on=song] .bars i{animation:bar .7s infinite ease-in-out}.bars i:nth-child(2n){animation-delay:-.25s!important}.bars i:nth-child(3n){animation-delay:-.45s!important}
+@media(max-width:900px){
+  header nav{display:none}.hero,.count .wrap,.modes .wrap,.two{grid-template-columns:minmax(0,1fr)}
+  .tour>*{grid-column:1/-1!important}.e{display:flex}.keys{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}#mtext{min-height:0}
+}
+@media(max-width:640px){
+  .desk{aspect-ratio:auto;height:576px;border-radius:28px}.term{width:90%;top:208px;font-size:12px;padding:14px 16px}.clock{width:42cqw;right:auto;left:50%;translate:-50% 0;max-width:148px;top:52px}
+  .dock{flex-wrap:wrap;width:94%;border-radius:22px}.dock button,.dock button[aria-pressed=true]{flex:0 0 calc(25% - 6px);height:48px;border-radius:12px}
+  .notch[data-on=ask]{height:162px}.notch>div{padding:0 16px;white-space:normal}#in{font-size:16px}.nt{margin-left:0}
+  .desk{background-size:cover!important}.code pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  .tile div{padding:24px 22px 20px}.b img,.c img,.d img{min-height:330px}.code{padding:20px;border-radius:24px}.items li{grid-template-columns:minmax(0,1fr)}.seg{display:flex}.seg button{flex:1;padding:0 8px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-new(root){animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="104 118 316 276"><g transform="rotate(-12 236 256)"><g fill="var(--pri)"><rect x="186" y="132" width="34" height="248" rx="17"/><rect x="266" y="132" width="34" height="248" rx="17"/></g><g fill="var(--ter)"><rect x="128" y="198" width="230" height="34" rx="17"/><rect x="118" y="280" width="230" height="34" rx="17"/></g></g><rect x="352" y="318" width="64" height="30" rx="9" fill="var(--pri)"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 9-13h-6z"/></symbol></svg>
+
+<header class="wrap">
+  <a class="logo" href="#top" id="top"><svg width="36" height="32"><use href="#mark"/></svg>NullRoot</a>
+  <nav aria-label="Page"><a href="#tour">Tour</a><a href="#modes">Modes</a><a href="#market">Marketplace</a><a href="#keys">Shortcuts</a></nav>
+  <a class="btn tonal" href="https://github.com/prabhu-mishra/NullRoot-Shell">GitHub</a>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <h1>Drop in a photo.<br>Get a whole desktop.</h1>
+    <div>
+      <p class="lead">NullRoot gives Hyprland a bar, launcher, control centre, lock screen, widgets and one Settings app, all in the colours of the picture you choose. Try it below with yours.</p>
+      <div class="acts"><a class="btn main" href="#install">Install NullRoot</a><a class="btn tonal" href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2">Watch the tour</a></div>
+    </div>
+  </div>
+
+  <div class="desk" id="desk">
+    <div class="notch" id="notch" data-on="rest" role="status">
+      <div class="rest"><span id="t1">7:30 PM</span><b><svg width="14" height="14" color="#4cd964"><use href="#bolt"/></svg>84</b></div>
+      <div class="charge"><p>Charging<small>Full in 18 min</small></p><span class="cell"><i></i><span><svg width="15" height="15"><use href="#bolt"/></svg>84%</span></span></div>
+      <div class="song"><span class="cover"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M9 3v11.2A3.8 3.8 0 1 0 11.500 17.500V7.500H18V3z"/></svg></span><p>Your song<small>The artist</small></p><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="volume"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm13.500 3A4.500 4.500 0 0 0 14 8v8a4.500 4.500 0 0 0 2.500-4z"/></svg><span class="track"><i></i></span><b>68</b></div>
+      <div class="ask"><p>Claude wants to run a command<br><code>npm run build</code></p><div><button type="button" data-a="Allowed">Allow</button><button type="button" data-a="Denied">Deny</button></div></div>
+      <div class="say"><span id="say"></span></div>
+    </div>
+    <div class="term" id="term">
+      <span class="pill">~</span><span class="pill">main</span>
+      <div class="log" id="log" role="log"><div><b>$</b> NullRoot-Shell/install.sh</div><div><em>theme</em> &nbsp;<span id="tname">NullRoot Night</span></div><div><em>config files to edit</em> &nbsp;0</div><div>This terminal works. Type <button type="button" data-c="help">help</button> or <button type="button" data-c="theme cyber">theme cyber</button></div></div>
+      <form id="line"><label for="in" id="ps">$</label><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Type a command"></form>
+    </div>
+    <svg class="clock" viewBox="0 0 200 200" aria-hidden="true"><path id="cookie"/><text x="100" y="96" id="hh">19</text><text x="100" y="140" id="mm" opacity=".72">30</text><text class="d" x="100" y="163" id="dd"></text></svg>
+    <div class="dock" id="dock" role="group" aria-label="Pick a wallpaper"></div>
+  </div>
+  <div class="try"><input type="file" id="file" accept="image/*" hidden><button type="button" class="btn main" id="mine">Use your own photo</button>
+    <p id="note">Pick a wallpaper above or drop in any photo, and the page takes its colours. Your photo stays in your browser.</p>
+    <div class="nt" role="group" aria-label="Try the notch"><button type="button" class="chip" data-n="charge">Charge</button><button type="button" class="chip" data-n="song">Play</button><button type="button" class="chip" data-n="volume">Volume</button><button type="button" class="chip" data-n="ask">Claude</button></div></div>
+</div>
+
+<section class="count"><div class="wrap">
+  <h2>One install, instead of a list of programs to glue together</h2>
+  <ul><li>Bar</li><li>Launcher</li><li>Control centre</li><li>Notifications</li><li>Lock screen</li><li>Login screen</li><li>Screenshots</li><li>Screen recording</li><li>Clipboard history</li><li>Wallpaper picker</li><li>App store</li><li>Phone sync</li><li>Night light</li><li>Screensaver</li><li>Dictation</li></ul>
+</div></section>
+
+<section id="tour"><div class="wrap">
+  <h2>Everything has a place, and you can search it</h2>
+  <div class="tour">
+    <figure class="tile a"><div><h3>Settings that finds what you mean</h3><p>Open it and start typing. Switches work right in the results, and a wrong letter doesn't matter. No config file to edit.</p></div><img src="assets/settings.webp" width="1120" height="760" alt="NullRoot Settings with dark typed in the search and switches in the results" loading="lazy"></figure>
+    <figure class="tile b"><div><h3>25 widgets for your desktop</h3><p>Clocks, calendar, weather, music, to-do, lyrics. Drag them from the gallery, put some on the lock screen too.</p></div><img src="assets/widgets.webp" width="840" height="1040" alt="The widget gallery showing eight clock and calendar looks" loading="lazy"></figure>
+    <figure class="tile c"><div><h3>Momo, if you want company</h3><p>Reminders, timers and tasks in Hinglish or English. Works without any AI account.</p></div><img src="assets/momo.webp" width="620" height="700" alt="Momo's chat panel suggesting what to ask" loading="lazy"></figure>
+    <figure class="tile d"><div><h3>A launcher that also does the maths</h3><p>Apps you use most come first. Type a sum, an emoji or a web search in the same box.</p></div><img src="assets/launcher.webp" width="800" height="620" alt="The launcher listing apps over a dimmed wallpaper" loading="lazy"></figure>
+    <figure class="tile e"><div><h3>No room for a bar? Open the notch</h3><p>Four styles: floating islands, a full strip, a small island, or a notch that holds the whole bar until you click it.</p></div><img src="assets/notch.webp" width="900" height="420" alt="The opened notch with workspaces, battery, notifications and status icons" loading="lazy"></figure>
+  </div>
+</div></section>
+
+<section class="modes" id="modes"><div class="wrap">
+  <div><h2>Runs well on the old laptop too</h2>
+    <div class="seg" role="group" aria-label="Mode"><button type="button" data-m="normal">Normal</button><button type="button" data-m="developer">Developer</button><button type="button" data-m="lite">Lite</button></div>
+    <p class="lead" id="mtext" aria-live="polite"></p></div>
+  <ul class="off" id="off"><li>Animations<i></i></li><li>Blur and shadows<i></i></li><li>Moving window border<i></i></li><li>Live wallpaper<i></i></li><li>Busy widgets, like the visualiser<i></i></li><li data-keep>Clock, to-do and other light widgets<i></i></li></ul>
+</div></section>
+
+<section id="market"><div class="wrap two">
+  <div class="more"><h2>Starts small. Add only what you like</h2><p>Themes, wallpapers, plugins and widgets install from Settings in one click, and go away the same way. You can share your own.</p><a class="btn tonal" href="https://github.com/prabhu-mishra/NullRoot-Marketplace">See the marketplace</a></div>
+  <ul class="items"><li><b>Study tracker</b><span>Time per subject, a daily goal and your streak</span></li><li><b>UPSC and SSC syllabus</b><span>Tick off and revise every topic, right on the desktop</span></li><li><b>Screen Time</b><span>How long you used each app today and this week</span></li><li><b>Habits</b><span>Tap to tick off today, see your last 7 days</span></li><li><b>GitHub</b><span>Reviews waiting for you and failing checks, in the bar</span></li><li><b>AI Usage</b><span>Your plan limits and how fast you're using them</span></li></ul>
+</div></section>
+
+<section id="keys" style="padding-top:0"><div class="wrap">
+  <h2>Eight shortcuts are enough to start</h2>
+  <ul class="keys" id="klist"></ul>
+</div></section>
+
+<section class="get" id="install"><div class="wrap">
+  <h2>Two commands, and you're in</h2>
+  <p class="lead" style="margin-top:16px">For Arch Linux and distros based on it. Free and open source, under the MIT licence.</p>
+  <div class="code"><pre id="cmd"><i>$ </i>git clone https://github.com/prabhu-mishra/NullRoot-Shell
+<i>$ </i>NullRoot-Shell/install.sh</pre><button type="button" class="btn main" id="copy">Copy</button></div>
+  <div class="steps"><div><h3>Your config stays yours</h3><p>One line goes at the top of your hyprland.lua, after a backup. No Hyprland yet? It installs that too.</p></div><div><h3>Updates in one click</h3><p>From Settings. If a new version doesn't start, the old one keeps running.</p></div><div><h3>No tracking</h3><p>It goes online only for things you use, like weather, updates and the marketplace.</p></div></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <a class="logo" href="#top"><svg width="36" height="32"><use href="#mark"/></svg>NullRoot</a>
+  <a href="https://github.com/prabhu-mishra/NullRoot-Shell/blob/main/docs/FEATURES.md">Every feature</a><a href="https://github.com/prabhu-mishra/NullRoot-Shell/blob/main/docs/DEVELOPING.md">Write a plugin</a><a href="https://github.com/prabhu-mishra/NullRoot-Shell#uninstall">Uninstall</a><a href="https://github.com/prabhu-mishra/NullRoot-Shell/issues">Report a problem</a>
+  <p>Built on Quickshell, Hyprland and matugen.</p>
+</div></footer>
+
+<script>
+{
+const PAL={"night": {"bg": "#1a110e", "low": "#231a16", "card": "#271e1a", "high": "#3d322e", "ink": "#f1dfd8", "soft": "#d8c2ba", "line": "#53443d", "pri": "#ffb596", "onpri": "#542106", "sec": "#5d4034", "onsec": "#ffdbcd", "ter": "#d2c78f", "onter": "#373106", "pc": "#71361a", "onpc": "#ffdbcd", "tc": "#4e471b", "ontc": "#efe3a9", "mode": "dark"}, "day": {"bg": "#fff8f6", "low": "#fff1eb", "card": "#fceae3", "high": "#f0dfd7", "ink": "#221a15", "soft": "#52443c", "line": "#d7c2b9", "pri": "#8c4e29", "onpri": "#ffffff", "sec": "#ffdbca", "onsec": "#2b160a", "ter": "#636032", "onter": "#ffffff", "pc": "#ffdbca", "onpc": "#331200", "tc": "#eae5ab", "ontc": "#1e1c00", "mode": "light"}, "battleground": {"bg": "#1b1206", "low": "#231a0d", "card": "#281e11", "high": "#3e3325", "ink": "#f3dfcb", "soft": "#d6c4b0", "line": "#514536", "pri": "#ffb953", "onpri": "#452b00", "sec": "#584419", "onsec": "#fedea6", "ter": "#dec578", "onter": "#3c2f00", "pc": "#633f00", "onpc": "#ffddb4", "tc": "#564502", "ontc": "#fbe191", "mode": "dark"}, "tactical": {"bg": "#111318", "low": "#191c20", "card": "#1d2024", "high": "#32353a", "ink": "#e1e2e9", "soft": "#c3c6cf", "line": "#43474e", "pri": "#a6c8ff", "onpri": "#01315e", "sec": "#3d4758", "onsec": "#d8e3f8", "ter": "#dabde2", "onter": "#3d2846", "pc": "#224876", "onpc": "#d4e3ff", "tc": "#553f5d", "ontc": "#f7d8ff", "mode": "dark"}, "fortress": {"bg": "#fff7ff", "low": "#fbf0ff", "card": "#f5eaf9", "high": "#e9dfee", "ink": "#1e1a24", "soft": "#4b4450", "line": "#cdc3d1", "pri": "#8500f0", "onpri": "#ffffff", "sec": "#f7d8ff", "onsec": "#27132f", "ter": "#7b5077", "onter": "#ffffff", "pc": "#eedbff", "onpc": "#2a0053", "tc": "#ffd6f7", "ontc": "#300c30", "mode": "light"}, "clay": {"bg": "#1a110f", "low": "#221a17", "card": "#271e1b", "high": "#3d322f", "ink": "#f0dfda", "soft": "#dbc1b9", "line": "#55433d", "pri": "#ffb59e", "onpri": "#5c1902", "sec": "#653c2f", "onsec": "#ffd8cc", "ter": "#5edac7", "onter": "#003731", "pc": "#d97757", "onpc": "#000000", "tc": "#09a493", "ontc": "#000000", "mode": "dark"}, "cyber": {"bg": "#0e150f", "low": "#161d17", "card": "#1a211b", "high": "#2f3730", "ink": "#dce5db", "soft": "#bbcbbc", "line": "#3c4a3f", "pri": "#60f99e", "onpri": "#00391c", "sec": "#18512f", "onsec": "#b2eec0", "ter": "#ffd6ba", "onter": "#4e2600", "pc": "#3ddc84", "onpc": "#003c1e", "tc": "#ffb175", "ontc": "#522800", "mode": "dark"}, "developer": {"bg": "#121318", "low": "#1a1b20", "card": "#1e1f25", "high": "#33353a", "ink": "#e2e2e9", "soft": "#c5c6d0", "line": "#44474f", "pri": "#aec6ff", "onpri": "#122f60", "sec": "#3f4759", "onsec": "#dbe2f9", "ter": "#dfbbde", "onter": "#402843", "pc": "#2c4678", "onpc": "#d8e2ff", "tc": "#583e5a", "ontc": "#fcd7fb", "mode": "dark"}};
+const NAMES={night:"NullRoot Night",day:"NullRoot Day",battleground:"Battleground",tactical:"Tactical",fortress:"Fortress",clay:"Clay",cyber:"Cyber",developer:"Developer"};
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],calm=matchMedia("(prefers-reduced-motion:reduce)");
+const notch=$("#notch");let back;
+const show=(k,ms=3600)=>{notch.dataset.on=k;clearTimeout(back);if(ms)back=setTimeout(()=>notch.dataset.on="rest",ms)};
+const say=t=>{$("#say").textContent=t;show("say",1800)};
+
+// wallpaper → colours of the whole page (real palettes, made by matugen like in the shell)
+$("#dock").innerHTML=Object.keys(NAMES).map(k=>`<button type="button" data-t="${k}" aria-label="${NAMES[k]}" title="${NAMES[k]}" style="background-image:url(assets/wall-${k}.webp)"></button>`).join("");
+const wear=(pal,name)=>{const r=document.documentElement;for(const[a,v]of Object.entries(pal))a==="mode"?r.style.colorScheme=v:r.style.setProperty("--"+a,v);const t=$("#tname");if(t)t.textContent=name};
+const paint=k=>{wear(PAL[k],NAMES[k]);const d=$("#desk").style;d.backgroundImage=`url(assets/wall-${k}.webp)`;d.backgroundSize=k==="night"||k==="day"?"124%":"";d.backgroundPosition=d.backgroundSize?"100% 0":"";all("#dock button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k))};
+let saved;try{saved=localStorage.getItem("theme")}catch{}
+paint(PAL[saved]?saved:matchMedia("(prefers-color-scheme:light)").matches?"day":"night");
+const turn=(fn,el)=>{const q=(el??$("#desk")).getBoundingClientRect(),st=document.documentElement.style;st.setProperty("--x",q.x+q.width/2+"px");st.setProperty("--y",q.y+q.height/2+"px");document.startViewTransition&&!calm.matches?document.startViewTransition(fn):fn()};
+const use=(k,el)=>{const img=new Image;img.onload=img.onerror=()=>turn(()=>paint(k),el);img.src=`assets/wall-${k}.webp`;try{localStorage.setItem("theme",k)}catch{}};
+$("#dock").onclick=e=>{const b=e.target.closest("button");if(b)use(b.dataset.t,b)};
+
+// your own photo: its strongest colour becomes the palette, right here in the browser
+const lch=(r,g,b)=>{const f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;r=f(r);g=f(g);b=f(b);
+  const l=Math.cbrt(.4122*r+.5363*g+.0515*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),n=Math.cbrt(.0883*r+.2817*g+.6300*b);
+  const A=1.978*l-2.4286*m+.4506*n,B=.0259*l+.7828*m-.8087*n;return[.2105*l+.7936*m-.0041*n,Math.hypot(A,B),(Math.atan2(B,A)*180/Math.PI+360)%360]};
+const palette=img=>{const c=document.createElement("canvas"),k=96/Math.max(img.naturalWidth,img.naturalHeight);c.width=Math.max(1,img.naturalWidth*k|0);c.height=Math.max(1,img.naturalHeight*k|0);
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(img,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height).data;
+  const bin=Array.from({length:36},()=>[0,0]);let light=0,n=0;
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<128)continue;const[L,C,H]=lch(d[i],d[i+1],d[i+2]);light+=L;n++;if(C>.035&&L>.18&&L<.96){const b=bin[H/10%36|0],w=C*C;b[0]+=w;b[1]+=C*w}}
+  const sum=i=>bin[(i+35)%36][0]*.6+bin[i][0]+bin[(i+1)%36][0]*.6,best=bin.map((_,i)=>i).sort((a,b)=>sum(b)-sum(a))[0];
+  const grey=sum(best)<n*.00012,h=best*10+5,v=grey?.006:Math.min(.17,Math.max(.085,bin[best][1]/bin[best][0])),t=(h+60)%360,dark=light/Math.max(1,n)<.62;
+  const o=(l,c,H=h)=>`oklch(${l} ${grey?Math.min(c,.006):c} ${H})`;
+  return dark?{bg:o(.18,.014),low:o(.215,.016),card:o(.24,.018),high:o(.33,.02),ink:o(.92,.012),soft:o(.82,.025),line:o(.4,.025),pri:o(.83,Math.min(v,.13)),onpri:o(.3,.08),sec:o(.4,.05),onsec:o(.92,.035),ter:o(.84,.08,t),onter:o(.3,.06,t),pc:o(.4,.1),onpc:o(.93,.035),tc:o(.4,.07,t),ontc:o(.93,.04,t),mode:"dark"}
+    :{bg:o(.985,.006),low:o(.965,.011),card:o(.945,.015),high:o(.91,.018),ink:o(.22,.018),soft:o(.4,.025),line:o(.83,.025),pri:o(.48,Math.max(v,.12)),onpri:o(.99,.005),sec:o(.91,.045),onsec:o(.28,.05),ter:o(.48,.09,t),onter:o(.99,.005,t),pc:o(.91,.05),onpc:o(.28,.08),tc:o(.91,.05,t),ontc:o(.28,.06,t),mode:"light"}};
+const note=$("#note"),first=note.textContent;let old;
+const photo=f=>{if(!f)return;const url=URL.createObjectURL(f),img=new Image;
+  img.onload=()=>{const pal=palette(img);turn(()=>{wear(pal,"Your photo");const d=$("#desk").style;d.backgroundImage=`url(${url})`;d.backgroundSize=d.backgroundPosition="";all("#dock button").forEach(b=>b.setAttribute("aria-pressed","false"));note.textContent="That's your photo, and its colours everywhere. NullRoot does this to your whole desktop."});if(old)URL.revokeObjectURL(old);old=url};
+  img.onerror=()=>{URL.revokeObjectURL(url);note.textContent="That file isn't a picture this browser can open. Try a JPG or PNG."};img.src=url};
+$("#mine").onclick=()=>$("#file").click();$("#file").onchange=e=>{photo(e.target.files[0]);e.target.value=""};
+let deep=0;const files=e=>[...e.dataTransfer?.types??[]].includes("Files");
+addEventListener("dragenter",e=>{if(files(e)){deep++;$("#desk").classList.add("drop")}});addEventListener("dragleave",e=>{if(files(e)&&--deep<=0){deep=0;$("#desk").classList.remove("drop")}});
+addEventListener("dragover",e=>files(e)&&e.preventDefault());addEventListener("drop",e=>{if(!files(e))return;e.preventDefault();deep=0;$("#desk").classList.remove("drop");photo(e.dataTransfer.files[0])});
+addEventListener("paste",e=>{const f=[...e.clipboardData.files].find(f=>f.type.startsWith("image/"));if(f)photo(f)});
+
+all("[data-n]").forEach(b=>b.onclick=()=>show(b.dataset.n,b.dataset.n==="ask"?0:3600));
+all("[data-a]").forEach(b=>b.onclick=()=>say(b.dataset.a==="Allowed"?"Allowed. Claude carries on":"Denied. Claude was told no"));
+
+// the clock widget: a twelve-sided cookie
+let p="";for(let i=0;i<=180;i++){const a=i*Math.PI/90,r=92+5.5*Math.cos(12*a);p+=(i?"L":"M")+(100+r*Math.sin(a)).toFixed(1)+" "+(100-r*Math.cos(a)).toFixed(1)}$("#cookie").setAttribute("d",p+"z");
+const tick=()=>{const d=new Date,z=n=>String(n).padStart(2,"0");$("#hh").textContent=z(d.getHours());$("#mm").textContent=z(d.getMinutes());$("#dd").textContent=d.toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short"});$("#t1").textContent=d.toLocaleTimeString("en",{hour:"numeric",minute:"2-digit"})};tick();setInterval(tick,5000);
+
+const M={normal:"Everything on: springy motion, blur, and a border that travels around the window you're using.",developer:"What costs power only for looks goes off, so your IDE and emulator get it. One click puts it all back.",lite:"The same savings, made for older computers. It turns itself on once if yours has less than 4.5 GB of memory."};
+const mode=m=>{all("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));$("#mtext").textContent=M[m];all("#off li").forEach(l=>l.classList.toggle("on",m==="normal"||"keep"in l.dataset))};
+mode("lite");all("[data-m]").forEach(b=>b.onclick=()=>mode(b.dataset.m));
+
+$("#klist").innerHTML=[["Super A","Launcher"],["Super I","Settings"],["Super C","Control centre"],["Super Shift W","Wallpapers"],["Super Tab","Switch windows"],["Super V","Clipboard history"],["Super L","Lock"],["Super K","Every other shortcut"]].map(([k,t])=>`<li><div>${k.split(" ").map(x=>`<kbd>${x}</kbd>`).join("")}</div>${t}</li>`).join("");
+
+$("#copy").onclick=async()=>{const t=$("#cmd").textContent.replace(/^\$ /gm,""),b=$("#copy");try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{getSelection().selectAllChildren($("#cmd"));b.textContent="Press Ctrl + C"}setTimeout(()=>b.textContent="Copy",1800)};
+// the terminal
+const log=$("#log"),inp=$("#in"),ps=$("#ps"),hist=[];let at=0,root=false;
+const out=(t,c)=>{const d=document.createElement("div");if(c)d.className=c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight};
+const jump=id=>{$(id).scrollIntoView();return"Down the page you go."};
+const keys=Object.keys(NAMES);
+const CMD={help:()=>"theme, photo, random, charge, play, volume, claude, lite, developer, normal, install, momo, ls, clear. One more is hidden in the logo.",
+  theme:a=>{if(!a)return"theme "+keys.join(" | ");const k=keys.find(x=>x===a)??keys.find(x=>x.startsWith(a));if(!k)return`No theme called ${a}. There's ${keys.join(", ")}.`;use(k);return NAMES[k]+". Look around you."},
+  random:()=>CMD.theme(keys[Math.random()*keys.length|0]),photo:()=>{$("#file").click();return"Pick any picture."},
+  charge:()=>{show("charge");return"Plugged in. Look up."},play:()=>{show("song");return"Look at the notch."},volume:()=>{show("volume");return"Louder."},claude:()=>{show("ask",0);return"It's asking you, up in the notch."},
+  lite:()=>{mode("lite");return jump("#modes")},developer:()=>{mode("developer");return jump("#modes")},normal:()=>{mode("normal");return jump("#modes")},
+  install:()=>jump("#install"),momo:()=>{say("Momo: aaj kya karna hai?");return"Momo waved from the notch."},
+  ls:()=>"bar  launcher  lockscreen  widgets  settings  momo",whoami:()=>root?"root":"guest. You could be more.",
+  su:()=>{if(root)return"You already are.";root=true;ps.textContent="#";ps.className="root";return"You are root now. This # is the prompt, and it's our logo: a shell that's yours."},
+  sudo:a=>/^rm/.test(a)?"Nice try. The old version keeps running.":CMD.su(),rm:()=>"Removed nothing. It's a web page.",
+  exit:()=>{if(!root)return"There's a whole page left.";root=false;ps.textContent="$";ps.className="";return"Back to guest."},clear:()=>{log.textContent=""},
+  neofetch:()=>"NullRoot on Hyprland. Config files to edit: 0",hello:()=>"Hello! Try theme fortress.",vim:()=>"You're out already. That's the good part."};
+Object.assign(CMD,{root:CMD.su,"#":CMD.su,hi:CMD.hello,fastfetch:CMD.neofetch,song:CMD.play,nvim:CMD.vim});
+const run=t=>{t=t.trim().slice(0,80);if(!t)return;hist.push(t);at=hist.length;out(ps.textContent+" "+t);const[c,...a]=t.toLowerCase().split(/\s+/),m=Object.hasOwn(CMD,c)?CMD[c](a.join(" ")):keys.includes(c)?CMD.theme(c):`${c}: not found. Type help`;if(m)out(m,"no")};
+$("#line").onsubmit=e=>{e.preventDefault();run(inp.value);inp.value=""};
+inp.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();at=Math.max(0,Math.min(hist.length,at+(e.key==="ArrowUp"?-1:1)));inp.value=hist[at]??""}
+  else if(e.key==="Tab"&&inp.value&&!e.shiftKey){const w=inp.value.split(" "),l=w.pop(),m=(w.length?keys:Object.keys(CMD)).filter(x=>x.startsWith(l));if(m[0]&&l&&m[0]!==l){e.preventDefault();inp.value=[...w,m[0]].join(" ")}}};
+$("#term").onclick=e=>{const b=e.target.closest("[data-c]");if(b)run(b.dataset.c);if(getSelection().isCollapsed&&!(b&&matchMedia("(pointer:coarse)").matches))inp.focus({preventScroll:true})};
+
+setTimeout(()=>notch.dataset.on==="rest"&&show("charge"),1400);
+}
+</script>
+</body>
+</html>
