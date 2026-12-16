@@ -100,7 +100,7 @@ textarea{width:100%;height:100%;background:none;border:0;outline:0;resize:none;p
   <div id="boot"><img src="assets/logo.svg" alt=""></div>
 </div>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="assets/nr.js"></script><script src="assets/settings-index.js"></script>
+<script src="assets/nr.js"></script><script src="assets/settings-index.js"></script><script src="assets/momo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),ic=n=>`<i class="m" aria-hidden="true">${n}</i>`;
@@ -110,7 +110,7 @@ const desk=$("#desk"),tiles=$("#tiles"),notch=$("#notch"),root=document.document
 const dflt={gaps:8,edge:14,round:20,anim:true,blur:true,border:true,widgets:true,night:false,silent:false,layout:"split",mode:"normal"};
 const o={...dflt,...keep.get("opts",{})};let theme=keep.get("theme",null),dark=keep.get("dark",null),photoImg=null,photoUrl="",ws=1,wins=[],focus=null,nid=0;
 if(!theme){let t;try{t=localStorage.getItem("theme")}catch{}theme=THEMES[t]?t:matchMedia("(prefers-color-scheme:light)").matches?"day":"night"}if(!THEMES[theme])theme="night";if(dark===null)dark=THEMES[theme].own==="dark";
-const small=()=>innerWidth<=820;
+const small=()=>innerWidth<=820;let momo;
 
 // ── the notch ──
 let back;const rest=()=>{notch.dataset.on="rest"},say=(t,i="info")=>{if(o.silent&&i!=="do_not_disturb_on")return;$("#st").textContent=t;$("#si").textContent=i;notch.dataset.on="say";clearTimeout(back);back=setTimeout(rest,2400)};
@@ -123,8 +123,8 @@ const dress=()=>{const p=photoImg?palette(photoImg,dark?"dark":"light"):colours(
   const still=!o.anim;desk.className=[o.blur&&"blur",still&&"still",!o.widgets&&"nowid"].filter(Boolean).join(" ");root.style.setProperty("--rad",o.round+"px");$("#night").style.opacity=o.night?.34:0};
 const turn=f=>document.startViewTransition&&o.anim&&!matchMedia("(prefers-reduced-motion:reduce)").matches?document.startViewTransition(f):f();
 const save=()=>{keep.set("opts",o);keep.set("theme",theme);if(!photoImg)keep.set("dark",dark);try{localStorage.setItem("theme",theme)}catch{}};
-const wear=k=>{const go=()=>turn(()=>{photoImg=null;theme=k;dark=THEMES[k].own==="dark";dress();redraw()});const im=new Image;im.onload=im.onerror=()=>{go();save();say(NAMES[k],"palette")};im.src=`assets/wall-${k}.webp`};
-const photo=f=>{if(!f)return;const u=URL.createObjectURL(f),im=new Image;im.onload=()=>turn(()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=u;photoImg=im;dark=palette(im).mode==="dark";dress();redraw();say("Colours from your photo","palette")});im.onerror=()=>{URL.revokeObjectURL(u);say("Couldn't open that as a picture")};im.src=u};
+const wear=k=>{const go=()=>turn(()=>{photoImg=null;theme=k;dark=THEMES[k].own==="dark";dress();redraw()});const im=new Image;im.onload=im.onerror=()=>{go();save();say(NAMES[k],"palette");momo?.note(k)};im.src=`assets/wall-${k}.webp`};
+const photo=f=>{if(!f)return;const u=URL.createObjectURL(f),im=new Image;im.onload=()=>turn(()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=u;photoImg=im;dark=palette(im).mode==="dark";dress();redraw();say("Colours from your photo","palette");momo?.note("photo")});im.onerror=()=>{URL.revokeObjectURL(u);say("Couldn't open that as a picture")};im.src=u};
 $("#file").onchange=e=>{photo(e.target.files[0]);e.target.value=""};
 const hasF=e=>[...e.dataTransfer?.types??[]].includes("Files");let deep=0;addEventListener("dragenter",e=>{if(hasF(e)){deep++;desk.classList.add("drop")}});addEventListener("dragleave",e=>{if(hasF(e)&&--deep<=0){deep=0;desk.classList.remove("drop")}});addEventListener("dragover",e=>hasF(e)&&e.preventDefault());addEventListener("drop",e=>{if(!hasF(e))return;e.preventDefault();deep=0;desk.classList.remove("drop");photo(e.dataTransfer.files[0])});
 
@@ -139,7 +139,7 @@ const rects=(n,a,g,vert)=>{const out=[];if(o.layout==="one"&&n>1){const m=a.w>a.
 const place=()=>{const l=here(),W=innerWidth,H=innerHeight,e=small()?8:o.edge,area={x:e,y:Math.max(e,44),w:W-2*e,h:H-Math.max(e,44)-82},one=small();
   const R=one?l.map(()=>area):rects(l.length,area,o.gaps);
   wins.forEach(w=>{const i=l.indexOf(w),r=i<0?{x:w.ws<ws?-W:W*1.05,y:area.y,w:area.w,h:area.h}:R[i],s=w.el.style;if(!w.el.classList.contains("drag")){s.left=r.x+"px";s.top=r.y+"px";s.width=r.w+"px";s.height=r.h+"px"}w.el.inert=i<0||(one&&w!==focus);s.zIndex=one?(w===focus?2:1):"";w.el.classList.toggle("on",w===focus&&o.border)});
-  $("#dots").innerHTML=[1,2,3,4].map(n=>`<i class="${n===ws?"c":wins.some(w=>w.ws===n)?"h":""}"></i>`).join("");$("#wsb").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-ws="${n}" class="${n===ws?"c":""}">${n}</button>`).join("")};
+  $("#dots").innerHTML=[1,2,3,4].map(n=>`<i class="${n===ws?"c":wins.some(w=>w.ws===n)?"h":""}"></i>`).join("");$("#wsb").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-ws="${n}" class="${n===ws?"c":""}">${n}</button>`).join("");momo?.settle()};
 const pickWin=w=>{focus=w;place();const f=w?.el.querySelector(".term input,textarea");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus({preventScroll:true});else if(!w||!w.el.contains(document.activeElement))document.activeElement?.blur?.()};
 const open=(app,arg)=>{let w=here().find(x=>x.app===app);if(w&&app!=="terminal"){pickWin(w);if(arg)w.go?.(arg);return w}if(here().length>=6){say("This workspace is full. Try Alt 2");return}
   const el=document.createElement("section");el.className="win new";el.setAttribute("aria-label",APPS[app].n);el.innerHTML=`<div class="bar">${ic(APPS[app].i)}<span>${APPS[app].n}</span><button type="button" aria-label="Close ${APPS[app].n}">${ic("close")}</button></div><div class="body"></div>`;
@@ -183,14 +183,14 @@ const BUILD={
  walls(w,b){wallsOn(b);w.draw=()=>b.innerHTML=wallsH();w.draw()},
  notes(w,b){b.innerHTML=`<textarea aria-label="Notes" placeholder="Write something. It stays in this browser."></textarea>`;const t=b.firstChild;t.value=keep.get("notes","");t.oninput=()=>keep.set("notes",t.value)},
  get(w,b){b.innerHTML=`<div class="get"><h2>Like it? The real one does a lot more</h2><p>On Arch Linux, or a distro based on it:</p><br><pre>git clone https://github.com/prabhu-mishra/NullRoot-Shell
-NullRoot-Shell/install.sh</pre><br><button type="button" class="btn">Copy</button><a class="btn t" href="https://github.com/prabhu-mishra/NullRoot-Shell">GitHub</a></div>`;const c=b.querySelector("button");c.onclick=async()=>{try{await navigator.clipboard.writeText(b.querySelector("pre").textContent);say("Copied. Paste it in a terminal","check")}catch{say("Select the text and press Ctrl + C")}}},
+NullRoot-Shell/install.sh</pre><br><button type="button" class="btn">Copy</button><a class="btn t" href="https://github.com/prabhu-mishra/NullRoot-Shell">GitHub</a></div>`;const c=b.querySelector("button");c.onclick=async()=>{try{await navigator.clipboard.writeText(b.querySelector("pre").textContent);say("Copied. Paste it in a terminal","check");momo.note("copy")}catch{say("Select the text and press Ctrl + C")}}},
  terminal(w,b){b.innerHTML=`<div class="term"><pre></pre><form><b>$</b><input aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>`;const pre=b.querySelector("pre"),inp=b.querySelector("input"),ps=b.querySelector("form b"),h=[];let at=0;
   const put=(t,c)=>{const d=document.createElement("div");d.textContent=t;if(c)d.className=c;pre.append(d);b.scrollTop=b.scrollHeight};
-  const C={help:()=>"apps:     open settings | themes | notes | terminal | install\nlook:     theme <name>, photo, dark, light, gaps <0-40>, round <0-36>\nmodes:    normal, developer, lite\nwindows:  ws <1-4>, close, lock, full\nand:      neofetch, clear, exit, sudo su",
+  const C={help:()=>"apps:     open settings | themes | notes | terminal | install\nlook:     theme <name>, photo, dark, light, gaps <0-40>, round <0-36>\nmodes:    normal, developer, lite\nwindows:  ws <1-4>, close, lock, full\nand:      momo, neofetch, clear, exit, sudo su",
    open:a=>{const k={themes:"walls",theme:"walls",wallpaper:"walls",install:"get"}[a]??a;if(!Object.hasOwn(APPS,k))return"open settings | themes | notes | terminal | install";setTimeout(()=>open(k));return"Opening "+APPS[k].n},
    theme:a=>{const k=Object.keys(NAMES),m=k.find(x=>x===a)??(a&&k.find(x=>x.startsWith(a)));if(!m)return k.join("  ");wear(m);return NAMES[m]},photo:()=>{$("#file").click();return"Pick any picture. It stays in your browser."},
    dark:()=>{byT["Dark mode"].set(true);return"Dark it is."},light:()=>{byT["Dark mode"].set(false);return"Good morning."},gaps:a=>num("gaps",a,40),round:a=>num("round",a,36),normal:()=>(setMode("normal"),"Everything on."),lite:()=>(setMode("lite"),"Animations, blur and glow are off."),developer:()=>(setMode("developer"),"Power goes to your work."),
-   ws:a=>{const n=+a;if(!(n>=1&&n<=4))return"ws 1 to 4";setTimeout(()=>goWs(n));return"Workspace "+n},close:()=>{setTimeout(()=>shut(w))},exit:()=>{setTimeout(()=>shut(w))},lock:()=>{setTimeout(lock)},full:()=>{full()},install:()=>C.open("get"),clear:()=>{pre.textContent=""},ls:()=>"bar  launcher  lockscreen  widgets  settings  momo",
+   ws:a=>{const n=+a;if(!(n>=1&&n<=4))return"ws 1 to 4";setTimeout(()=>goWs(n));return"Workspace "+n},close:()=>{setTimeout(()=>shut(w))},exit:()=>{setTimeout(()=>shut(w))},lock:()=>{setTimeout(lock)},full:()=>{full()},install:()=>C.open("get"),momo:()=>{setTimeout(()=>momo.chat());return"She's on her way."},clear:()=>{pre.textContent=""},ls:()=>"bar  launcher  lockscreen  widgets  settings  momo",
    neofetch:()=>`   # #      NullRoot, in a browser\n # # # #    theme     ${photoImg?"your photo":NAMES[theme]}\n   # #      mode      ${o.mode}\n # # # #    windows   ${wins.length}\n   # #  _   installed nothing`,su:()=>{ps.textContent="#";ps.style.color="var(--ter)";return"You are root now. This # is our logo: a shell that's yours."},sudo:a=>/^rm/.test(a)?"Nice try. It's a web page.":C.su(),vim:()=>"You're out already. That's the good part.",hello:()=>"Hello! Try: theme fortress"};
   const num=(k,a,m)=>{const n=parseInt(a);if(!(n>=0&&n<=m))return`${k} 0 to ${m} (now ${o[k]})`;o[k]=n;change();return k+" "+n};C.hi=C.hello;C.fastfetch=C.neofetch;C.settings=()=>C.open("settings");C.themes=()=>C.open("walls");C.notes=()=>C.open("notes");
   put("NullRoot in your browser. Type help, or try: theme cyber","n");
@@ -202,9 +202,8 @@ NullRoot-Shell/install.sh</pre><br><button type="button" class="btn">Copy</butto
 // ── launcher ──
 const ov=id=>{all(".ov").forEach(x=>x.classList.toggle("show",x.id===id));rest();if(id==="launch"){lq.value="";drawL();lq.focus()}};
 const lq=$("#lq");let sel=0,items=[];
-const sum=t=>{if(!/^[\d\s+\-*/().%]+$/.test(t)||!/\d\s*[+\-*/%]/.test(t))return;let i=0;const s=t.replace(/\s/g,""),f=()=>{if(s[i]==="-"){i++;return-f()}if(s[i]==="("){i++;const v=a();if(s[i++]!==")")throw 0;return v}const m=/^\d*\.?\d+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return+m[0]},p=()=>{let v=f();while("*/%".includes(s[i]||"_")){const c=s[i++],r=f();v=c==="*"?v*r:c==="/"?v/r:v%r}return v},a=()=>{let v=p();while("+-".includes(s[i]||"_")){const c=s[i++],r=p();v=c==="+"?v+r:v-r}return v};try{const v=a();return i===s.length&&isFinite(v)?String(+v.toFixed(10)):undefined}catch{}};
 const drawL=()=>{const q=lq.value.trim().toLowerCase(),m=sum(q);items=[];if(m!==undefined)items.push({i:"calculate",n:m,d:"Enter copies it",f:()=>{navigator.clipboard?.writeText(m).catch(()=>{});say(m+" copied","calculate")}});
-  const A=[...Object.entries(APPS).map(([k,a])=>({i:a.i,n:a.n,d:a.d,f:()=>open(k)})),{i:"lock",n:"Lock",d:"Any password opens it",f:()=>lock()},{i:"tune",n:"Control centre",d:"Night light, volume, brightness",f:()=>ov("cc")},{i:"fullscreen",n:"Full screen",d:"Feels more like the real thing",f:()=>full()}];
+  const A=[...Object.entries(APPS).map(([k,a])=>({i:a.i,n:a.n,d:a.d,f:()=>open(k)})),{i:"auto_awesome",n:"Momo",d:"Ask her something, or pick her up",f:()=>momo.chat()},{i:"lock",n:"Lock",d:"Any password opens it",f:()=>lock()},{i:"tune",n:"Control centre",d:"Night light, volume, brightness",f:()=>ov("cc")},{i:"fullscreen",n:"Full screen",d:"Feels more like the real thing",f:()=>full()}];
   items.push(...A.filter(a=>!q||a.n.toLowerCase().includes(q)||a.d.toLowerCase().includes(q)));if(q)items.push(...Object.keys(NAMES).filter(k=>NAMES[k].toLowerCase().includes(q)||"theme".startsWith(q)).map(k=>({i:"palette",n:NAMES[k],d:"Theme",f:()=>wear(k)})),...(q.length>1?seek(q).slice(0,4).map(e=>({i:"settings",n:e.t,d:"Settings, "+e.w,f:()=>open("settings",e.t)})):[]));
   sel=0;$("#ll").innerHTML=items.map((x,i)=>`<button type="button" tabindex="-1" class="it ${i?"":"sel"}" data-i="${i}">${ic(x.i)}<div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></button>`).join("")||`<p style="padding:16px">Nothing by that name.</p>`};
 lq.oninput=drawL;lq.onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==="ArrowDown"?1:-1)));all("#ll .it").forEach((x,i)=>{x.classList.toggle("sel",i===sel);if(i===sel)x.scrollIntoView({block:"nearest"})})}else if(e.key==="Enter"){const x=items[sel];if(x){ov();x.f()}}};
@@ -219,7 +218,7 @@ const fill=r=>r.style.setProperty("--v",100*(r.value-r.min)/(r.max-r.min)+"%");f
 
 // ── lock: every letter is a shape, any password works ──
 const SH=["M12 2 22 12 12 22 2 12z","M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z","M4 3h16v18H4z","M12 2l2.600 6.200 6.600.500-5 4.400 1.600 6.500L12 16l-5.800 3.600 1.600-6.500-5-4.400 6.600-.500z","M12 3 22 20H2z","M8 2h8l6 6v8l-6 6H8l-6-6V8z"];
-const pin=$("#pill input"),lock=()=>{ov();pin.value="";drawP();$("#lock").classList.add("show");tiles.inert=true;pin.focus()},unlock=()=>{$("#lock").classList.remove("show");tiles.inert=false;pin.blur();say("Welcome back","lock");pickWin(focus)},drawP=()=>{all("#pill svg").forEach(x=>x.remove());const n=Math.min(9,pin.value.length);$("#pill em").style.display=n?"none":"";for(let i=0;i<n;i++)pin.insertAdjacentHTML("beforebegin",`<svg viewBox="0 0 24 24" ${i<n-1?'style="animation:none"':""}><path d="${SH[(i*5+2)%6]}"/></svg>`)};
+const pin=$("#pill input"),lock=()=>{ov();pin.value="";drawP();momo.away(true);$("#lock").classList.add("show");tiles.inert=true;pin.focus()},unlock=()=>{$("#lock").classList.remove("show");tiles.inert=false;momo.away(false);pin.blur();say("Welcome back","lock");pickWin(focus)},drawP=()=>{all("#pill svg").forEach(x=>x.remove());const n=Math.min(9,pin.value.length);$("#pill em").style.display=n?"none":"";for(let i=0;i<n;i++)pin.insertAdjacentHTML("beforebegin",`<svg viewBox="0 0 24 24" ${i<n-1?'style="animation:none"':""}><path d="${SH[(i*5+2)%6]}"/></svg>`)};
 pin.oninput=drawP;pin.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")pin.value?unlock():$("#pill em").textContent="At least one letter"};
 const full=()=>{if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen?.().then(()=>navigator.keyboard?.lock?.()).catch(()=>say("Your browser didn't allow full screen"));rest()};
 
@@ -227,7 +226,7 @@ const full=()=>{if(document.fullscreenElement)document.exitFullscreen();else roo
 const DO={launch:()=>ov("launch"),settings:()=>open("settings"),walls:()=>open("walls"),terminal:()=>open("terminal"),lock,cc:()=>ov("cc"),full,leave:()=>location.href="./"};
 desk.addEventListener("click",e=>{const d=e.target.closest("[data-do]");if(d)return DO[d.dataset.do]();const w=e.target.closest("[data-ws]");if(w)return goWs(+w.dataset.ws);if(!e.target.closest("#notch")&&notch.dataset.on==="open")rest()});
 addEventListener("keydown",e=>{if($("#lock").classList.contains("show")){pin.focus();return}if(e.key==="Escape"){ov();return}if(!(e.altKey||e.metaKey)||e.ctrlKey)return;const c=e.code,d=/^Digit([1-4])$/.exec(c);
-  const f=d?()=>goWs(+d[1],e.shiftKey):c==="KeyW"&&e.shiftKey?DO.walls:{KeyA:()=>$("#launch").classList.contains("show")?ov():ov("launch"),KeyW:DO.terminal,KeyI:DO.settings,KeyQ:()=>shut(focus),KeyC:()=>$("#cc").classList.contains("show")?ov():ov("cc"),KeyL:lock,KeyN:()=>open("notes"),ArrowRight:()=>step(1),ArrowDown:()=>step(1),ArrowLeft:()=>step(-1),ArrowUp:()=>step(-1)}[c];if(f){e.preventDefault();if(!/^Key[AC]$|Digit/.test(c))ov();f()}});
+  const f=d?()=>goWs(+d[1],e.shiftKey):c==="KeyW"&&e.shiftKey?DO.walls:{KeyA:()=>$("#launch").classList.contains("show")?ov():ov("launch"),KeyW:DO.terminal,KeyI:DO.settings,KeyQ:()=>shut(focus),KeyC:()=>$("#cc").classList.contains("show")?ov():ov("cc"),KeyL:lock,KeyN:()=>open("notes"),KeyM:()=>momo.toggle(),ArrowRight:()=>step(1),ArrowDown:()=>step(1),ArrowLeft:()=>step(-1),ArrowUp:()=>step(-1)}[c];if(f){e.preventDefault();if(!/^Key[AC]$|Digit/.test(c))ov();f()}});
 const step=d=>{const l=here();if(l.length)pickWin(l[(l.indexOf(focus)+d+l.length)%l.length])};
 addEventListener("resize",place);
 
@@ -241,6 +240,14 @@ all(".wid").forEach(w=>{w.onpointerdown=e=>{if(e.target.closest("input,label")||
 
 // ── start ──
 dress();drawCC();open("terminal");if(!small())open("settings");place();
+// ── Momo lives here too ──
+const slide=(id,v)=>{const r=$(id);r.value=v;r.dispatchEvent(new Event("input"))},flip=(k,v)=>{const l=LIVE.find(l=>l.k===k),n=v??!l.get();l.set(n);return n};
+momo=Momo({mount:desk,wait:4500,base:()=>small()?innerHeight-$("#hint").getBoundingClientRect().top-2:0,
+ floors:()=>small()?[]:[...here().filter(w=>!w.el.classList.contains("drag")).map(w=>({id:w.id,x:parseFloat(w.el.style.left),w:parseFloat(w.el.style.width),y:parseFloat(w.el.style.top)})),(r=>({id:"hint",x:r.left,w:r.width,y:r.top}))($("#hint").getBoundingClientRect())],
+ quiet:()=>o.silent,theme:wear,photo:()=>$("#file").click(),dark:v=>flip("dark",v),night:v=>flip("night",v),silent:v=>flip("silent",v),mode:setMode,volume:v=>slide("#vol",v),bright:v=>slide("#bri",Math.max(30,v)),gaps:v=>{o.gaps=v;change()},
+ open:a=>open(a),lock:()=>lock(),install:()=>open("get"),notify:t=>say(t,"info"),hidden:t=>say(t),
+ todo:t=>{todo=[...todo.filter(x=>!x[1]),[t,0]].slice(-5);keep.set("todo",todo);drawT()},find:q=>{q=W(q).filter(x=>!/^(kahan|kaha|hai|hain|where|is|are|do|i|can|milega|the|chahiye|mujhe)$/.test(x)).join(" ");const ws=W(q).filter(x=>!FILLER.includes(x)),e=seek(q)[0];if(!e||!ws.every(x=>[x,...Object.hasOwn(SAME,x)?SAME[x]:[]].some(y=>sc(e,y)>=3)))return"";open("settings",e.t);return e.t}});
+
 setTimeout(()=>{$("#boot").remove();say(small()?"Tap Apps to start":"Alt is your Super key here","keyboard")},1250);
 }
 </script>

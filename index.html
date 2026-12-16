@@ -191,7 +191,7 @@ footer p{flex-basis:100%;color:var(--soft);font-size:15px}
   <div class="tour">
     <figure class="tile a"><div><h3>Settings that finds what you mean</h3><p>Open it and start typing. Switches work right in the results, and a wrong letter doesn't matter. No config file to edit.</p></div><img src="assets/settings.webp" width="1120" height="760" alt="NullRoot Settings with dark typed in the search and switches in the results" loading="lazy"></figure>
     <figure class="tile b"><div><h3>25 widgets for your desktop</h3><p>Clocks, calendar, weather, music, to-do, lyrics. Drag them from the gallery, put some on the lock screen too.</p></div><img src="assets/widgets.webp" width="840" height="1040" alt="The widget gallery showing eight clock and calendar looks" loading="lazy"></figure>
-    <figure class="tile c"><div><h3>Momo, if you want company</h3><p>Reminders, timers and tasks in Hinglish or English. Works without any AI account.</p></div><img src="assets/momo.webp" width="620" height="700" alt="Momo's chat panel suggesting what to ask" loading="lazy"></figure>
+    <figure class="tile c"><div><h3>Momo, if you want company</h3><p>Reminders, timers and tasks in Hinglish or English. Works without any AI account.</p><button class="btn main" id="momo" type="button" style="margin-top:14px">Talk to her here</button></div><img src="assets/momo.webp" width="620" height="700" alt="Momo's chat panel suggesting what to ask" loading="lazy"></figure>
     <figure class="tile d"><div><h3>A launcher that also does the maths</h3><p>Apps you use most come first. Type a sum, an emoji or a web search in the same box.</p></div><img src="assets/launcher.webp" width="800" height="620" alt="The launcher listing apps over a dimmed wallpaper" loading="lazy"></figure>
     <figure class="tile e"><div><h3>No room for a bar? Open the notch</h3><p>Four styles: floating islands, a full strip, a small island, or a notch that holds the whole bar until you click it.</p></div><img src="assets/notch.webp" width="900" height="420" alt="The opened notch with workspaces, battery, notifications and status icons" loading="lazy"></figure>
   </div>
@@ -229,11 +229,11 @@ footer p{flex-basis:100%;color:var(--soft);font-size:15px}
   <p>Built on Quickshell, Hyprland and matugen. <a href="https://github.com/prabhu-mishra/NullRoot-Shell/releases/tag/v1.18.2">Watch a tour of version 1.18</a></p>
 </div></footer>
 
-<script src="assets/nr.js"></script>
+<script src="assets/nr.js"></script><script src="assets/momo.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],calm=matchMedia("(prefers-reduced-motion:reduce)");
-const notch=$("#notch");let back;
+const notch=$("#notch");let back,momo;
 const show=(k,ms=3600)=>{notch.dataset.on=k;clearTimeout(back);if(ms)back=setTimeout(()=>notch.dataset.on="rest",ms)};
 const say=t=>{$("#say").textContent=t;show("say",1800)};
 
@@ -244,13 +244,13 @@ const paint=k=>{wear(colours(k),NAMES[k]);const d=$("#desk").style;d.backgroundI
 let saved;try{saved=localStorage.getItem("theme")}catch{}
 paint(THEMES[saved]?saved:matchMedia("(prefers-color-scheme:light)").matches?"day":"night");
 const turn=(fn,el)=>{const q=(el??$("#desk")).getBoundingClientRect(),st=document.documentElement.style;st.setProperty("--x",q.x+q.width/2+"px");st.setProperty("--y",q.y+q.height/2+"px");document.startViewTransition&&!calm.matches?document.startViewTransition(fn):fn()};
-const use=(k,el)=>{const img=new Image;img.onload=img.onerror=()=>turn(()=>paint(k),el);img.src=`assets/wall-${k}.webp`;try{localStorage.setItem("theme",k)}catch{}};
+const use=(k,el)=>{const img=new Image;img.onload=img.onerror=()=>turn(()=>paint(k),el);img.src=`assets/wall-${k}.webp`;momo?.note(k);try{localStorage.setItem("theme",k)}catch{}};
 $("#dock").onclick=e=>{const b=e.target.closest("button");if(b)use(b.dataset.t,b)};
 
 // your own photo: its strongest colour becomes the palette, right here in the browser
 const note=$("#note"),first=note.textContent;let old;
 const photo=f=>{if(!f)return;const url=URL.createObjectURL(f),img=new Image;
-  img.onload=()=>{const pal=palette(img);turn(()=>{wear(pal,"Your photo");const d=$("#desk").style;d.backgroundImage=`url(${url})`;d.backgroundSize=d.backgroundPosition="";all("#dock button").forEach(b=>b.setAttribute("aria-pressed","false"));note.textContent="That's your photo, and its colours everywhere. NullRoot does this to your whole desktop."});if(old)URL.revokeObjectURL(old);old=url};
+  img.onload=()=>{const pal=palette(img);turn(()=>{wear(pal,"Your photo");const d=$("#desk").style;d.backgroundImage=`url(${url})`;d.backgroundSize=d.backgroundPosition="";all("#dock button").forEach(b=>b.setAttribute("aria-pressed","false"));note.textContent="That's your photo, and its colours everywhere. NullRoot does this to your whole desktop.";momo?.note("photo")});if(old)URL.revokeObjectURL(old);old=url};
   img.onerror=()=>{URL.revokeObjectURL(url);note.textContent="That file isn't a picture this browser can open. Try a JPG or PNG."};img.src=url};
 $("#mine").onclick=()=>$("#file").click();$("#file").onchange=e=>{photo(e.target.files[0]);e.target.value=""};
 let deep=0;const files=e=>[...e.dataTransfer?.types??[]].includes("Files");
@@ -271,7 +271,7 @@ mode("lite");all("[data-m]").forEach(b=>b.onclick=()=>mode(b.dataset.m));
 
 $("#klist").innerHTML=[["Super A","Launcher"],["Super I","Settings"],["Super C","Control centre"],["Super Shift W","Wallpapers"],["Super Tab","Switch windows"],["Super V","Clipboard history"],["Super L","Lock"],["Super K","Every other shortcut"]].map(([k,t])=>`<li><div>${k.split(" ").map(x=>`<kbd>${x}</kbd>`).join("")}</div>${t}</li>`).join("");
 
-$("#copy").onclick=async()=>{const t=$("#cmd").textContent.replace(/^\$ /gm,""),b=$("#copy");try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch{getSelection().selectAllChildren($("#cmd"));b.textContent="Press Ctrl + C"}setTimeout(()=>b.textContent="Copy",1800)};
+$("#copy").onclick=async()=>{const t=$("#cmd").textContent.replace(/^\$ /gm,""),b=$("#copy");try{await navigator.clipboard.writeText(t);b.textContent="Copied";momo.note("copy")}catch{getSelection().selectAllChildren($("#cmd"));b.textContent="Press Ctrl + C"}setTimeout(()=>b.textContent="Copy",1800)};
 // the terminal
 const log=$("#log"),inp=$("#in"),ps=$("#ps"),hist=[];let at=0,root=false;
 const out=(t,c)=>{const d=document.createElement("div");if(c)d.className=c;d.textContent=t;log.append(d);log.scrollTop=log.scrollHeight};
@@ -282,7 +282,7 @@ const CMD={help:()=>"try, theme, photo, random, charge, play, volume, claude, li
   random:()=>CMD.theme(keys[Math.random()*keys.length|0]),photo:()=>{$("#file").click();return"Pick any picture."},
   charge:()=>{show("charge");return"Plugged in. Look up."},play:()=>{show("song");return"Look at the notch."},volume:()=>{show("volume");return"Louder."},claude:()=>{show("ask",0);return"It's asking you, up in the notch."},
   lite:()=>{mode("lite");return jump("#modes")},developer:()=>{mode("developer");return jump("#modes")},normal:()=>{mode("normal");return jump("#modes")},
-  install:()=>jump("#install"),try:()=>{location.href="try.html";return"Starting the desktop…"},momo:()=>{say("Momo: aaj kya karna hai?");return"Momo waved from the notch."},
+  install:()=>jump("#install"),try:()=>{location.href="try.html";return"Starting the desktop…"},momo:()=>{setTimeout(()=>momo.chat());return"She's on her way."},
   ls:()=>"bar  launcher  lockscreen  widgets  settings  momo",whoami:()=>root?"root":"guest. You could be more.",
   su:()=>{if(root)return"You already are.";root=true;ps.textContent="#";ps.className="root";return"You are root now. This # is the prompt, and it's our logo: a shell that's yours."},
   sudo:a=>/^rm/.test(a)?"Nice try. The old version keeps running.":CMD.su(),rm:()=>"Removed nothing. It's a web page.",
@@ -295,6 +295,7 @@ inp.onkeydown=e=>{if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();
   else if(e.key==="Tab"&&inp.value&&!e.shiftKey){const w=inp.value.split(" "),l=w.pop(),m=(w.length?keys:Object.keys(CMD)).filter(x=>x.startsWith(l));if(m[0]&&l&&m[0]!==l){e.preventDefault();inp.value=[...w,m[0]].join(" ")}}};
 $("#term").onclick=e=>{const b=e.target.closest("[data-c]");if(b)run(b.dataset.c);if(getSelection().isCollapsed&&!(b&&matchMedia("(pointer:coarse)").matches))inp.focus({preventScroll:true})};
 
+momo=Momo({theme:use,photo:()=>$("#file").click(),install:()=>jump("#install"),notify:say,hidden:say});$("#momo").onclick=()=>momo.chat();
 setTimeout(()=>notch.dataset.on==="rest"&&show("charge"),1400);
 }
 </script>
