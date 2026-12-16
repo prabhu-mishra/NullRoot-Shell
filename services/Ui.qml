@@ -23,6 +23,7 @@ Singleton {
         if (panel === "overview") { overviewSwitch = true; overviewStep(dir) }
         else { overviewSwitch = true; overviewFirst = dir; panel = "overview" }
     }
+    signal chargePeek(bool plugged)       // show the charging pop-up now (ipc call bar charging)
     property int barPopups: 0             // bar popups open right now (components/BarPopup.qml); the notch stays open for them
     property string pkgQuery: ""        // text for the Install / remove apps panel when it opens           // control centre quick-toggle edit mode
     property string pkgInfo: ""                 // packages panel: open on this package's details

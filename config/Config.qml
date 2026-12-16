@@ -72,7 +72,7 @@ Singleton {
         // optional AI: off | openai (any OpenAI-compatible API) | anthropic; key kept in ~/.config/nullroot/momo-keys.json
         momoAi: "off", momoAiModel: "", momoAiBase: "",
         // dynamic island in the bar instead of the bottom OSD; richer lock screen
-        dynIsland: true, lockWidgetsOn: true, drivesLockOff: false,
+        dynIsland: true, chargePop: true, lockWidgetsOn: true, drivesLockOff: false,
         claudeNotifyDone: true, claudeNotifyAsk: true, claudeQuietFocused: true, claudeAskWait: 120,
         iconTheme: "", cursorTheme: "", cursorSize: 24,
         sddmBackground: "wallpaper", sddmBlur: 0.7, sddmDim: 0.35, sddmClock: "stacked", sddmSeconds: false, sddmGreeting: true, sddmPower: true,
@@ -196,6 +196,7 @@ Singleton {
             property string momoAiModel: ""
             property string momoAiBase: ""
             property bool dynIsland: true
+            property bool chargePop: true        // the island grows when the charger goes in or out
             property bool lockWidgetsOn: true
             property bool drivesLockOff: false
             // Claude Code hook (services/ClaudeWatch.qml)

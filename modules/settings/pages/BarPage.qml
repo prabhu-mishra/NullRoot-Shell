@@ -46,7 +46,13 @@ Page {
                 onClicked: Config.set("barRadius", Math.min(16, Math.round(HyprOpts.values["decoration:rounding"] ?? 0)))
             }
         }
-        SwitchRow { key: "dynIsland"; icon: "pill"; title: "Dynamic island"; sub: "The clock grows to show volume, brightness, new songs, charging and toggles" }
+        SwitchRow { key: "dynIsland"; icon: "pill"; title: "Dynamic island"; sub: "The clock grows to show volume, brightness, new songs and toggles" }
+        SwitchRow {
+            key: "chargePop"
+            icon: "battery_charging_full"
+            title: "Charging pop-up"
+            sub: "Plug the charger in and the notch (or the clock) grows to show the battery filling and when it's full; a short one when you unplug. Top and bottom bars."
+        }
         SwitchRow {
             key: "barBorder"
             icon: "border_outer"

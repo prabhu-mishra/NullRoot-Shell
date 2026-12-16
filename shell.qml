@@ -181,6 +181,8 @@ ShellRoot {
         function style(name: string): void { Settings.setBarStyle(name) }
         // notch / island types: open or close it (bind it to a key)
         function open(): void { Ui.notchToggle() }
+        // the charging pop-up without touching the charger: in | out
+        function charging(plug: string): void { Ui.chargePeek(plug !== "out") }
     }
     IpcHandler {
         target: "settings"
