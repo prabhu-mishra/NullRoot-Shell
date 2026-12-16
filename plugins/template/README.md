@@ -35,6 +35,13 @@ import qs.modules.controlcenter    // RoundToggle, BigTile
 import qs.modules.settings.parts  // SettingGroup, SwitchRow, SliderRow…
 ```
 
+## Popups from the bar
+
+Use `BarPopup` (see `Bar.qml`): `BarPopup { id: pop; anchorItem: root; cardWidth: 340; cardHeight: … }`,
+then `pop.open = !pop.open`. Esc or a click anywhere else closes it, as everywhere in NullRoot.
+Don't use `PopupWindow` with `HyprlandFocusGrab`: those clicks no longer reach it. NullRoot closes
+such a popup for you when a click on your island opened it, but the Marketplace doesn't take new ones.
+
 After editing, press **Reload** in Settings → Plugins (or `qs -p ~/NullRoot-Shell ipc call plugins reload`).
 If a part has a mistake, the plugin is marked "failed to load" and the details are in
 `qs log -p ~/NullRoot-Shell`.

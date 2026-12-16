@@ -92,9 +92,11 @@ PanelWindow {
             Repeater {
                 model: Plugins.withPart("bar")
                 Loader {
+                    id: part
                     required property var modelData
                     Component.onCompleted: setSource(Plugins.file(modelData, "bar"), { plugin: Plugins.api(modelData.id) })
                     onStatusChanged: if (status === Loader.Error) Plugins.markFailed(modelData.id, "bar")
+                    PopupGuard { target: part.item }       // Esc / click-away for its popups
                 }
             }
             RecordIsland {}

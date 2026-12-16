@@ -33,6 +33,11 @@ PanelWindow {
     onOpenChanged: Ui.barPopups = Math.max(0, Ui.barPopups + (open ? 1 : -1))
     Component.onDestruction: if (open) Ui.barPopups = Math.max(0, Ui.barPopups - 1)
 
+    // what it hangs from went away (the notch hid for a fullscreen app or the lock
+    // screen, or the island itself is gone): close with it
+    readonly property bool anchorShown: anchorItem.visible && (anchorItem.QsWindow.window?.visible ?? false)
+    onAnchorShownChanged: if (!anchorShown) open = false
+
     // another panel (launcher, control centre, …) took over
     Connections {
         target: Ui
