@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>Try NullRoot in your browser</title>
+<meta name="description" content="A small NullRoot desktop that runs in your browser: tiling windows, launcher, searchable Settings, themes and a lock screen. Nothing to install.">
+<meta property="og:title" content="Try NullRoot in your browser">
+<meta property="og:description" content="Tiling windows, launcher, searchable Settings, themes and a lock screen. Nothing to install.">
+<meta property="og:image" content="https://raw.githubusercontent.com/prabhu-mishra/NullRoot-Shell/main/assets/banner.png">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Google Sans Flex";src:url(assets/GoogleSansFlex.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(assets/JetBrainsMono.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Icons";src:url(assets/icons.ttf);font-display:block}
+:root{--bg:#1a110e;--low:#231a16;--card:#271e1a;--high:#3d322e;--ink:#f1dfd8;--soft:#d8c2ba;--line:#53443d;--pri:#ffb596;--onpri:#542106;--sec:#5d4034;--onsec:#ffdbcd;--ter:#d2c78f;--onter:#373106;--pc:#71361a;--onpc:#ffdbcd;--tc:#4e471b;--ontc:#efe3a9;
+ --spring:linear(0,.12 5%,.45 12%,.82 21%,1.03 30%,1.06 37%,1.04 46%,1 62%,1);--move:.5s;--rad:20px;--blur:18px;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 "Google Sans Flex",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}p,h1,h2,h3,ul{margin:0;padding:0}input,textarea{font:inherit;color:inherit;user-select:text;-webkit-user-select:text}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+i.m{font:normal 22px/1 Icons;font-feature-settings:"liga";white-space:nowrap;width:1em;overflow:hidden;flex:none;display:inline-block}
+#desk{position:fixed;inset:0;overflow:hidden;background:var(--bg) center/cover}
+#tiles{position:absolute;inset:0}
+/* windows */
+.win{position:absolute;display:flex;flex-direction:column;border-radius:var(--rad);background:color-mix(in srgb,var(--bg) 96%,transparent);border:2px solid var(--line);overflow:hidden;transition:left var(--move) var(--spring),top var(--move) var(--spring),width var(--move) var(--spring),height var(--move) var(--spring),border-color .2s,opacity .2s}
+.blur .win{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(var(--blur))}
+.win.on{border-color:var(--pri);box-shadow:0 0 34px color-mix(in srgb,var(--pri) 30%,transparent)}
+.win.new{opacity:0;animation:pop .34s var(--spring) forwards}@keyframes pop{from{opacity:0;scale:.9}to{opacity:1;scale:1}}
+.win.drag{z-index:9;opacity:.85;transition:none;cursor:grabbing}.win.over{border-color:var(--ter)}
+.bar{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 16px;flex:none;cursor:grab;touch-action:none;font-weight:600;color:var(--soft)}.bar span{flex:1}.bar .m{font-size:19px}.on .bar{color:var(--ink)}
+.bar button{width:36px;height:36px;border-radius:18px;display:grid;place-items:center}.bar button:hover{background:var(--high)}
+.body{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+/* notch */
+#notch{position:absolute;z-index:30;top:0;left:50%;translate:-50% 0;width:270px;height:36px;border-radius:0 0 24px 24px;background:#000;color:#fff;overflow:hidden;transition:width .5s var(--spring),height .5s var(--spring);max-width:calc(100% - 20px)}
+#notch[data-on=say],#notch[data-on=level]{width:350px;height:42px}#notch[data-on=open]{width:600px;height:176px}
+#notch>*{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .15s}#notch[data-on=rest] .rest,#notch[data-on=say] .say,#notch[data-on=level] .level,#notch[data-on=open] .open{opacity:1;pointer-events:auto;transition-delay:.1s}
+.rest{display:flex;width:100%;align-items:center;justify-content:space-between;padding:0 18px!important;font-weight:600;font-size:14px}.dots{display:flex;gap:6px;align-items:center}.dots i{width:7px;height:7px;border-radius:4px;background:#5a5a5a;transition:width .3s var(--spring)}.dots i.h{background:#b5b5b5}.dots i.c{width:20px;background:var(--pri)}
+.say,.level{display:flex;align-items:center;gap:12px;padding:0 20px!important;font-weight:600}.level>div{flex:1;height:12px;border-radius:6px;background:#383838;overflow:hidden}.level>div i{display:block;height:100%;background:var(--pri);transition:width .25s}
+.open{padding:18px 20px!important;display:flex;flex-direction:column;gap:14px}.open>div{display:flex;gap:10px;align-items:center}.ws button{height:44px;flex:1;border-radius:22px;background:#1d1d1d;font-weight:600}.ws .c{background:var(--pri);color:var(--onpri);border-radius:14px}.big{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-right:auto}.open small{color:#b8b8b8;font-size:14px}.q button{width:44px;height:44px;border-radius:22px;background:#1d1d1d;display:grid;place-items:center}.q span{flex:1;color:#b8b8b8;font-size:14px}
+/* widgets */
+.wid{position:absolute;touch-action:none;cursor:grab;transition:opacity .25s,scale .3s var(--spring)}.wid:active{cursor:grabbing;scale:1.03}.nowid .wid{opacity:0;pointer-events:none}
+#clock{right:7%;top:16%;width:210px;color:var(--pri)}#clock svg{display:block;fill:currentColor}#clock text{fill:var(--onpri);font:750 46px/1 "Google Sans Flex";text-anchor:middle;letter-spacing:-.03em}#clock .d{font-size:12px;font-weight:600;letter-spacing:0}
+#todo{left:6%;bottom:17%;width:264px;border-radius:28px;background:var(--card);padding:18px 18px 14px}#todo h3{font-size:17px;margin-bottom:8px}#todo label{display:flex;gap:12px;align-items:center;min-height:38px}#todo input[type=checkbox]{appearance:none;width:22px;height:22px;border-radius:8px;border:2px solid var(--line);flex:none;margin:0;transition:.2s}#todo input:checked{background:var(--pri);border-color:var(--pri);border-radius:11px}#todo input:checked+span{color:var(--soft);text-decoration:line-through}#todo form{margin-top:6px}#todo [type=text]{width:100%;height:40px;border:0;border-radius:20px;background:var(--high);padding:0 16px;outline-offset:0}
+/* hint bar */
+#hint{position:absolute;z-index:20;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:6px;padding:7px;border-radius:32px;background:var(--bg);max-width:calc(100% - 20px);transition:translate .4s var(--spring)}
+#hint button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:23px;font-weight:600;white-space:nowrap}#hint button:hover{background:var(--high)}#hint .p{background:var(--pri);color:var(--onpri)}#hint kbd{font:500 12px/1 var(--mono);color:var(--soft)}
+/* overlays */
+.ov{position:absolute;inset:0;z-index:25;background:#0007;display:none}.ov.show{display:block}
+#launch>div{position:absolute;left:50%;top:15%;translate:-50% 0;width:min(580px,calc(100% - 24px));max-height:70%;display:flex;flex-direction:column;border-radius:30px;background:var(--bg);padding:12px;animation:pop .3s var(--spring)}
+.find{display:flex;align-items:center;gap:12px;height:54px;padding:0 18px;border-radius:27px;background:var(--high);flex:none}.find input{flex:1;border:0;background:none;outline:0;font-size:17px;height:100%}
+.list{overflow:auto;margin-top:8px;scrollbar-width:none}.it{display:flex;width:100%;text-align:left;align-items:center;gap:14px;min-height:58px;padding:8px 16px;border-radius:20px}.it.sel,.it:hover{background:var(--sec);color:var(--onsec)}.it div{flex:1}.it small{display:block;font-size:13px;opacity:.8}.it b{font-weight:600}
+#cc>div{position:absolute;right:14px;top:14px;width:min(370px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;border-radius:32px;background:var(--bg);padding:20px;animation:slide .4s var(--spring)}@keyframes slide{from{translate:60px 0;opacity:0}}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:14px}.tg button{display:flex;align-items:center;gap:12px;min-height:62px;padding:0 16px;border-radius:24px;background:var(--high);text-align:left;font-weight:600;transition:border-radius .3s var(--spring),background .2s}.tg button[aria-pressed=true]{background:var(--pri);color:var(--onpri);border-radius:16px}
+.sl{display:flex;align-items:center;gap:14px;min-height:50px}.sl span{flex:1}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;cursor:pointer;--v:50%}input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--pri) var(--v),var(--high) var(--v))}input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--pri) var(--v),var(--high) var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:38px;margin-top:-11px;border-radius:3px;background:var(--pri);box-shadow:0 0 0 5px var(--bg)}input[type=range]::-moz-range-thumb{width:6px;height:38px;border:0;border-radius:3px;background:var(--pri);box-shadow:0 0 0 5px var(--bg)}
+#night{position:absolute;inset:0;z-index:60;pointer-events:none;background:#ff8a1f;mix-blend-mode:multiply;opacity:0;transition:opacity .8s}#dim{position:absolute;inset:0;z-index:61;pointer-events:none;background:#000;opacity:0}
+/* settings */
+.set{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%}.set nav{padding:4px 8px 12px;overflow:auto;scrollbar-width:none}.set nav button{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:0 14px;border-radius:18px;font-weight:600;text-align:left}.set nav button:hover{background:var(--high)}.set nav .c{background:var(--sec);color:var(--onsec)}
+.set main{overflow:auto;padding:2px 16px 20px 8px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.set .find{height:46px;position:sticky;top:0;z-index:2}.set .find input{font-size:15px}.set h2{font-size:25px;letter-spacing:-.02em;margin:18px 6px 2px}.set main p{margin:0 6px 14px;color:var(--soft)}
+.row{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 18px;background:var(--card);border-radius:12px;margin-bottom:3px;flex-wrap:wrap}.row>div{flex:1 1 180px}.row small{display:block;color:var(--soft);font-size:13px}.row.w input{flex-basis:100%}.row output{font-weight:600;color:var(--pri)}.row.hit{outline:2px solid var(--pri);outline-offset:-2px}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:var(--high);position:relative;border:2px solid var(--line)}.sw::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;left:6px;top:6px;background:var(--soft);transition:all .3s var(--spring)}.sw[aria-checked=true]{background:var(--pri);border-color:var(--pri)}.sw[aria-checked=true]::after{left:22px;top:2px;width:24px;height:24px;background:var(--onpri)}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);font-weight:600}.seg [aria-pressed=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri);border-radius:12px}
+.walls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 14px 16px}.set .walls{padding:0}.walls button{border-radius:20px;aspect-ratio:16/10;background:center/cover;position:relative;overflow:hidden}.walls [aria-pressed=true]{outline:3px solid var(--pri);outline-offset:2px}.walls span{position:absolute;left:8px;bottom:8px;padding:3px 11px;border-radius:13px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:600}.walls .add{background:var(--pri);color:var(--onpri);display:grid;place-items:center;align-content:center;gap:4px;font-weight:650}
+/* terminal, notes, get */
+.term{font:500 14px/1.65 var(--mono);padding:4px 18px 16px;min-height:100%;cursor:text;user-select:text}.term b{font-weight:500;color:var(--pri)}.term .n{color:var(--soft)}.term form{display:flex;gap:.7em}.term input{flex:1;background:none;border:0;outline:0;caret-color:var(--pri)}.term pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;height:100%;background:none;border:0;outline:0;resize:none;padding:6px 20px 16px;font-size:16px;line-height:1.6}
+.get{padding:10px 24px 24px}.get h2{font-size:30px;line-height:1.1;letter-spacing:-.025em}.get p{margin-top:10px;color:var(--soft)}.get pre{font:500 13px/1.8 var(--mono);background:var(--high);border-radius:18px;padding:14px 18px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:24px;background:var(--pri);color:var(--onpri);font-weight:650;text-decoration:none;margin:4px 6px 0 0}.btn.t{background:var(--sec);color:var(--onsec)}
+/* lock */
+#lock{position:absolute;inset:0;z-index:50;display:none;background:center/cover;text-align:center}#lock.show{display:block;animation:fade .3s}@keyframes fade{from{opacity:0}}#lock>div{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(26px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px}
+#lock h1{font-size:clamp(7rem,19vh,12rem);line-height:.84;letter-spacing:-.05em;color:var(--pri)}#lock h1 span{display:block}#lock h1 span+span{color:var(--ter)}#lock p{font-size:18px;margin-top:14px}
+#pill{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:min(330px,90%);height:62px;border-radius:31px;background:var(--high);margin-top:26px;overflow:hidden}#pill svg{width:22px;height:22px;fill:var(--pri);animation:pop .3s var(--spring)}#pill svg:nth-of-type(3n+1){fill:var(--ter)}#pill input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%}#pill em{font-style:normal;color:var(--soft)}
+#boot{position:absolute;inset:0;z-index:70;background:#140d0a;display:grid;place-items:center;pointer-events:none;animation:out .35s .8s forwards}@keyframes out{to{opacity:0;visibility:hidden}}#boot img{width:120px;animation:pop .5s var(--spring)}
+.drop#desk::after{content:"Drop it, and watch";position:absolute;inset:0;z-index:80;display:grid;place-items:center;background:var(--pri);color:var(--onpri);font-size:clamp(1.8rem,5vw,3.4rem);font-weight:700}
+::view-transition-old(root){animation:none}::view-transition-new(root){animation:reveal .7s cubic-bezier(.2,.7,.2,1)}@keyframes reveal{from{clip-path:circle(0)}to{clip-path:circle(150vmax)}}
+.still{--move:0s;--blur:0px}.still *{animation-duration:.01s!important;transition-duration:.01s!important}
+@media(max-width:820px){#hint kbd,#hint .d{display:none}#hint button{padding:0 14px}.set{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.set nav{display:flex;gap:4px;overflow-x:auto;padding:0 10px 8px}.set nav button{width:auto;white-space:nowrap;flex:none}.set main{padding:2px 10px 16px}#todo{left:50%;translate:-50% 0;bottom:100px}#clock{right:auto;left:50%;translate:-50% 0;top:74px;width:190px}input{font-size:16px!important}#notch[data-on=open]{height:184px}}
+@media(max-height:640px){#todo{display:none}}
+@media(max-width:470px){#hint span{display:none}#hint .p span{display:inline}}
+@media(prefers-reduced-motion:reduce){*,::view-transition-new(root){animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="desk" class="blur">
+  <div class="wid" id="clock"><svg viewBox="0 0 200 200" aria-hidden="true"><path id="cookie"/><text x="100" y="96" id="hh"></text><text x="100" y="140" id="mm" opacity=".72"></text><text class="d" x="100" y="163" id="dd"></text></svg></div>
+  <div class="wid" id="todo"><h3>To-do</h3><div id="tl"></div><form><input type="text" aria-label="New task" placeholder="Add a task" maxlength="60" autocomplete="off"></form></div>
+  <div id="tiles"></div>
+  <div id="notch" data-on="rest" role="status">
+    <button class="rest" type="button" aria-label="Open the notch"><span data-time></span><span class="dots" id="dots"></span><span style="display:flex;align-items:center"><i class="m" style="font-size:17px;color:#4cd964">bolt</i>84</span></button>
+    <div class="say"><i class="m" id="si">info</i><span id="st"></span></div>
+    <div class="level"><i class="m" id="li">volume_up</i><div><i id="lv"></i></div><span id="lt"></span></div>
+    <div class="open"><div><span class="big" data-time></span><small id="long"></small></div><div class="ws" id="wsb"></div><div class="q"><span>Workspaces</span><button type="button" data-do="cc" aria-label="Control centre"><i class="m">tune</i></button><button type="button" data-do="lock" aria-label="Lock"><i class="m">lock</i></button><button type="button" data-do="full" aria-label="Full screen"><i class="m">fullscreen</i></button></div></div>
+  </div>
+  <div id="hint" role="toolbar" aria-label="Desktop"><button type="button" class="p" data-do="launch"><i class="m">apps</i><span>Apps</span></button><button type="button" data-do="settings" aria-label="Settings"><i class="m">settings</i><span>Settings</span> <kbd>Alt I</kbd></button><button type="button" data-do="walls" aria-label="Themes"><i class="m">palette</i><span>Themes</span> <kbd>Alt Shift W</kbd></button><button type="button" data-do="terminal" class="d"><i class="m">terminal</i><span>Terminal</span> <kbd>Alt W</kbd></button><button type="button" data-do="lock" aria-label="Lock"><i class="m">lock</i><span>Lock</span> <kbd>Alt L</kbd></button><button type="button" data-do="leave" aria-label="Back to the site"><i class="m">arrow_back</i><span>Site</span></button></div>
+  <div class="ov" id="launch"><div role="dialog" aria-label="Launcher"><label class="find"><i class="m">search</i><input id="lq" placeholder="Apps, a theme, or a sum like 18*24" autocomplete="off" spellcheck="false"></label><div class="list" id="ll"></div></div></div>
+  <div class="ov" id="cc"><div role="dialog" aria-label="Control centre"><h2 style="font-size:24px;letter-spacing:-.02em">Control centre</h2><div class="tg" id="tg"></div><div class="sl"><i class="m">volume_up</i><input type="range" id="vol" aria-label="Volume" min="0" max="100" value="45"></div><div class="sl"><i class="m">brightness_6</i><input type="range" id="bri" aria-label="Brightness" min="30" max="100" value="100"></div></div></div>
+  <div id="lock" role="dialog" aria-label="Lock screen"><div><h1><span id="lh"></span><span id="lm"></span></h1><p id="ld"></p><label id="pill"><em>Type anything, then Enter</em><input aria-label="Password: anything works" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div></div>
+  <div id="night"></div><div id="dim"></div>
+  <div id="boot"><img src="assets/logo.svg" alt=""></div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="assets/nr.js"></script><script src="assets/settings-index.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`),ic=n=>`<i class="m" aria-hidden="true">${n}</i>`;
+const desk=$("#desk"),tiles=$("#tiles"),notch=$("#notch"),root=document.documentElement,keep={get(k,d){try{return JSON.parse(localStorage.getItem("nr-"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("nr-"+k,JSON.stringify(v))}catch{}}};
+
+// ── state ──
+const dflt={gaps:8,edge:14,round:20,anim:true,blur:true,border:true,widgets:true,night:false,silent:false,layout:"split",mode:"normal"};
+const o={...dflt,...keep.get("opts",{})};let theme=keep.get("theme",null),dark=keep.get("dark",null),photoImg=null,photoUrl="",ws=1,wins=[],focus=null,nid=0;
+if(!theme){let t;try{t=localStorage.getItem("theme")}catch{}theme=THEMES[t]?t:matchMedia("(prefers-color-scheme:light)").matches?"day":"night"}if(!THEMES[theme])theme="night";if(dark===null)dark=THEMES[theme].own==="dark";
+const small=()=>innerWidth<=820;
+
+// ── the notch ──
+let back;const rest=()=>{notch.dataset.on="rest"},say=(t,i="info")=>{if(o.silent&&i!=="do_not_disturb_on")return;$("#st").textContent=t;$("#si").textContent=i;notch.dataset.on="say";clearTimeout(back);back=setTimeout(rest,2400)};
+const level=(i,v)=>{$("#li").textContent=i;$("#lv").style.width=v+"%";$("#lt").textContent=v;notch.dataset.on="level";clearTimeout(back);back=setTimeout(rest,1500)};
+$(".rest").onclick=()=>{clearTimeout(back);notch.dataset.on="open"};
+
+// ── look ──
+const dress=()=>{const p=photoImg?palette(photoImg,dark?"dark":"light"):colours(theme,dark?"dark":"light");for(const[a,v]of Object.entries(p))a==="mode"?root.style.colorScheme=v:root.style.setProperty("--"+a,v);
+  const u=`url("${photoImg?photoUrl:`assets/wall-${theme}.webp`}")`;desk.style.backgroundImage=u;$("#lock").style.backgroundImage=u;
+  const still=!o.anim;desk.className=[o.blur&&"blur",still&&"still",!o.widgets&&"nowid"].filter(Boolean).join(" ");root.style.setProperty("--rad",o.round+"px");$("#night").style.opacity=o.night?.34:0};
+const turn=f=>document.startViewTransition&&o.anim&&!matchMedia("(prefers-reduced-motion:reduce)").matches?document.startViewTransition(f):f();
+const save=()=>{keep.set("opts",o);keep.set("theme",theme);if(!photoImg)keep.set("dark",dark);try{localStorage.setItem("theme",theme)}catch{}};
+const wear=k=>{const go=()=>turn(()=>{photoImg=null;theme=k;dark=THEMES[k].own==="dark";dress();redraw()});const im=new Image;im.onload=im.onerror=()=>{go();save();say(NAMES[k],"palette")};im.src=`assets/wall-${k}.webp`};
+const photo=f=>{if(!f)return;const u=URL.createObjectURL(f),im=new Image;im.onload=()=>turn(()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=u;photoImg=im;dark=palette(im).mode==="dark";dress();redraw();say("Colours from your photo","palette")});im.onerror=()=>{URL.revokeObjectURL(u);say("Couldn't open that as a picture")};im.src=u};
+$("#file").onchange=e=>{photo(e.target.files[0]);e.target.value=""};
+const hasF=e=>[...e.dataTransfer?.types??[]].includes("Files");let deep=0;addEventListener("dragenter",e=>{if(hasF(e)){deep++;desk.classList.add("drop")}});addEventListener("dragleave",e=>{if(hasF(e)&&--deep<=0){deep=0;desk.classList.remove("drop")}});addEventListener("dragover",e=>hasF(e)&&e.preventDefault());addEventListener("drop",e=>{if(!hasF(e))return;e.preventDefault();deep=0;desk.classList.remove("drop");photo(e.dataTransfer.files[0])});
+
+const setMode=m=>{o.mode=m;const on=m==="normal";o.anim=o.blur=o.border=on;change();say(on?"Normal mode":m==="lite"?"Lite mode: light and quick":"Developer mode: power for your work",on?"auto_awesome":m==="lite"?"speed":"code")};
+const change=()=>{dress();place();redraw();save()};
+
+// ── windows ──
+const APPS={terminal:{n:"Terminal",i:"terminal",d:"Type help and see"},settings:{n:"Settings",i:"settings",d:"Search every setting"},walls:{n:"Themes",i:"palette",d:"Wallpapers, and your own photo"},notes:{n:"Notes",i:"edit_note",d:"Kept in this browser"},get:{n:"Install NullRoot",i:"download",d:"Two commands, on Arch Linux"}};
+const here=()=>wins.filter(w=>w.ws===ws);
+const rects=(n,a,g,vert)=>{const out=[];if(o.layout==="one"&&n>1){const m=a.w>a.h,big=m?a.w*.6:a.h*.6;out.push(m?{...a,w:big-g/2}:{...a,h:big-g/2});const r=m?{x:a.x+big+g/2,y:a.y,w:a.w-big-g/2,h:a.h}:{x:a.x,y:a.y+big+g/2,w:a.w,h:a.h-big-g/2},k=n-1;for(let i=0;i<k;i++)out.push(m?{x:r.x,y:r.y+i*(r.h+g)/k,w:r.w,h:(r.h-g*(k-1))/k}:{x:r.x+i*(r.w+g)/k,y:r.y,w:(r.w-g*(k-1))/k,h:r.h});return out}
+  let r={...a};for(let i=0;i<n;i++){if(i===n-1){out.push(r);break}if(r.w>r.h*1.05){const w=(r.w-g)/2;out.push({...r,w});r={...r,x:r.x+w+g,w}}else{const h=(r.h-g)/2;out.push({...r,h});r={...r,y:r.y+h+g,h}}}return out};
+const place=()=>{const l=here(),W=innerWidth,H=innerHeight,e=small()?8:o.edge,area={x:e,y:Math.max(e,44),w:W-2*e,h:H-Math.max(e,44)-82},one=small();
+  const R=one?l.map(()=>area):rects(l.length,area,o.gaps);
+  wins.forEach(w=>{const i=l.indexOf(w),r=i<0?{x:w.ws<ws?-W:W*1.05,y:area.y,w:area.w,h:area.h}:R[i],s=w.el.style;if(!w.el.classList.contains("drag")){s.left=r.x+"px";s.top=r.y+"px";s.width=r.w+"px";s.height=r.h+"px"}w.el.inert=i<0||(one&&w!==focus);s.zIndex=one?(w===focus?2:1):"";w.el.classList.toggle("on",w===focus&&o.border)});
+  $("#dots").innerHTML=[1,2,3,4].map(n=>`<i class="${n===ws?"c":wins.some(w=>w.ws===n)?"h":""}"></i>`).join("");$("#wsb").innerHTML=[1,2,3,4].map(n=>`<button type="button" data-ws="${n}" class="${n===ws?"c":""}">${n}</button>`).join("")};
+const pickWin=w=>{focus=w;place();const f=w?.el.querySelector(".term input,textarea");if(f&&!matchMedia("(pointer:coarse)").matches)f.focus({preventScroll:true});else if(!w||!w.el.contains(document.activeElement))document.activeElement?.blur?.()};
+const open=(app,arg)=>{let w=here().find(x=>x.app===app);if(w&&app!=="terminal"){pickWin(w);if(arg)w.go?.(arg);return w}if(here().length>=6){say("This workspace is full. Try Alt 2");return}
+  const el=document.createElement("section");el.className="win new";el.setAttribute("aria-label",APPS[app].n);el.innerHTML=`<div class="bar">${ic(APPS[app].i)}<span>${APPS[app].n}</span><button type="button" aria-label="Close ${APPS[app].n}">${ic("close")}</button></div><div class="body"></div>`;
+  w={id:++nid,app,ws,el};wins.push(w);tiles.append(el);BUILD[app](w,el.querySelector(".body"),arg);el.querySelector(".bar button").onclick=e=>{e.stopPropagation();shut(w)};el.addEventListener("pointerdown",()=>{if(focus!==w){focus=w;place()}});el.addEventListener("animationend",e=>e.target===el&&el.classList.remove("new"));grab(w);pickWin(w);return w};
+const shut=w=>{if(!w)return;const l=here(),i=l.indexOf(w);wins=wins.filter(x=>x!==w);w.el.style.opacity=0;w.el.inert=true;setTimeout(()=>w.el.remove(),o.anim?200:0);if(focus===w){const r=here();pickWin(r[Math.min(i,r.length-1)]??null)}else place()};
+const goWs=(n,bring)=>{if(n===ws&&!bring)return;if(bring&&focus)focus.ws=n;ws=n;pickWin(bring?focus:here().at(-1)??null);rest()};
+// drag a title bar onto another window: they swap places
+const grab=w=>{const b=w.el.querySelector(".bar");b.onpointerdown=e=>{if(e.target.closest("button")||small())return;b.setPointerCapture(e.pointerId);const x=e.clientX-w.el.offsetLeft,y=e.clientY-w.el.offsetTop,sx=e.clientX,sy=e.clientY;let on=false,to=null;
+  b.onpointermove=m=>{if(!on&&Math.hypot(m.clientX-sx,m.clientY-sy)<6)return;on=true;w.el.classList.add("drag");w.el.style.left=m.clientX-x+"px";w.el.style.top=m.clientY-y+"px";to=here().find(v=>{if(v===w)return;const r=v.el.getBoundingClientRect();return m.clientX>r.left&&m.clientX<r.right&&m.clientY>r.top&&m.clientY<r.bottom})??null;wins.forEach(v=>v.el.classList.toggle("over",v===to))};
+  b.onpointerup=b.onpointercancel=()=>{b.onpointermove=null;w.el.classList.remove("drag");wins.forEach(v=>v.el.classList.remove("over"));if(to){const i=wins.indexOf(w),j=wins.indexOf(to);[wins[i],wins[j]]=[wins[j],wins[i]]}place()}}};
+
+// ── settings: what works here, and the index of the real one ──
+const sw=(k,t,s,get,set)=>({k,t,s,sw:1,get,set}),LIVE=[
+ sw("dark","Dark mode","Every theme has a light and a dark side",()=>dark,v=>turn(()=>{dark=v;change()})),
+ sw("night","Night light","A warmer screen for the evening",()=>o.night,v=>{o.night=v;change()}),
+ sw("silent","Silent mode","No pop-ups in the notch",()=>o.silent,v=>{o.silent=v;change()}),
+ sw("widgets","Show desktop widgets","The clock and the to-do list. Drag them around",()=>o.widgets,v=>{o.widgets=v;change()}),
+ sw("anim","Window animations","",()=>o.anim,v=>{o.anim=v;change()}),sw("blur","Blur behind see-through windows","",()=>o.blur,v=>{o.blur=v;change()}),sw("border","Glow around the focused window","",()=>o.border,v=>{o.border=v;change()}),
+ {k:"gaps",t:"Gaps between windows",r:[0,40]},{k:"edge",t:"Gaps at the screen edge",r:[0,60]},{k:"round",t:"Corner rounding",r:[0,36]},
+ {k:"layout",t:"How windows are arranged",s:"Open three windows to see the difference",c:[["split","Split"],["one","One big"]],get:()=>o.layout,set:v=>{o.layout=v;change()}},
+ {k:"mode",t:"Mode",s:"Lite is for older computers",c:[["normal","Normal"],["developer","Developer"],["lite","Lite"]],get:()=>o.mode,set:setMode}];
+const byT=Object.fromEntries(LIVE.map(l=>[l.t,l]));byT["Lite, Developer or Normal mode"]=byT.Mode;
+const rowH=(l,hit)=>`<div class="row ${l.r?"w":""} ${hit?"hit":""}" data-k="${l.k}"><div>${l.t}${l.s?`<small>${l.s}</small>`:""}</div>${l.sw?`<button type="button" class="sw" role="switch" aria-label="${l.t}" aria-checked="${l.get()}"></button>`:l.r?`<output>${o[l.k]} px</output><input type="range" aria-label="${l.t}" min="${l.r[0]}" max="${l.r[1]}" value="${o[l.k]}" style="--v:${100*(o[l.k]-l.r[0])/(l.r[1]-l.r[0])}%">`:`<span class="seg">${l.c.map(([v,n])=>`<button type="button" data-v="${v}" aria-pressed="${l.get()===v}">${n}</button>`).join("")}</span>`}</div>`;
+const SEC=[["home","Home","home","The things you change most. For anything else, just start typing.",["mode","dark","night","silent","widgets"]],["look","Look","palette","Pick a theme, or use a photo of yours.",["dark"]],["win","Windows","select_window","How windows are arranged and how they look.",["layout","gaps","edge","round","anim","blur","border"]]];
+const W=s=>String(s).toLowerCase().split(/[^a-z0-9+À-￿]+/).filter(Boolean),near=(a,b)=>{if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))};
+const IDX=[...LIVE.filter(l=>!SET.some(s=>s[0]===l.t)).map(l=>[l.t,"Settings",l.s??""]),...SET].map(([t,w,k])=>({t,w,T:W(t),K:W(k),G:W(w)}));
+const hitW=(l,w)=>{let b=0;for(const x of l){if(x===w)return 1;if(x.startsWith(w))b=Math.max(b,.8);else if(w.length>2&&x.includes(w))b=Math.max(b,.5)}return b},sc=(e,w)=>Math.max(hitW(e.T,w)*10,hitW(e.K,w)*6,hitW(e.G,w)*4);
+const seek=q=>{let w=W(q);const u=w.filter(x=>!FILLER.includes(x));if(u.length)w=u;if(!w.length)return[];const ql=q.trim().toLowerCase(),seen={};return IDX.map(e=>{let s=0;for(const x of w){let v=sc(e,x);for(const y of Object.hasOwn(SAME,x)?SAME[x]:[])v=Math.max(v,sc(e,y)*.7);if(!v&&x.length>3&&!Object.hasOwn(SAME,x)&&[...e.T,...e.K,...e.G].some(y=>near(y,x)))v=3;if(!v)return[0];s+=v}const t=e.t.toLowerCase();return[s+(t===ql?12:t.startsWith(ql)?4:0)+(byT[e.t]?5:0)-e.T.length*.15,e]}).filter(r=>r[0]>0).sort((a,b)=>b[0]-a[0]).map(r=>r[1]).filter(e=>!seen[e.t+e.w]&&(seen[e.t+e.w]=1)).slice(0,14)};
+const wallsH=()=>`<div class="walls"><button type="button" class="add" data-photo>${ic("photo_library")}Your own photo</button>${Object.keys(NAMES).map(k=>`<button type="button" data-t="${k}" aria-pressed="${!photoImg&&theme===k}" style="background-image:url(assets/wall-${k}.webp)"><span>${NAMES[k]}</span></button>`).join("")}</div>`;
+const wallsOn=el=>el.addEventListener("click",e=>{if(e.target.closest("[data-photo]"))$("#file").click();const b=e.target.closest("[data-t]");if(b)wear(b.dataset.t)});
+const redraw=()=>{wins.forEach(w=>w.draw?.());drawCC()};
+
+const BUILD={
+ settings(w,b,arg){let sec="home",q="",busy=false;b.innerHTML=`<div class="set"><nav>${SEC.map(s=>`<button type="button" data-s="${s[0]}">${ic(s[2])}${s[1]}</button>`).join("")}</nav><main><label class="find">${ic("search")}<input placeholder="Search all ${IDX.length} settings" autocomplete="off" spellcheck="false" aria-label="Search settings"></label><div></div></main></div>`;
+  const inp=b.querySelector("input"),out=b.querySelector("main>div"),main=b.querySelector("main");
+  w.draw=()=>{if(busy)return;all("nav button",b).forEach(x=>x.className=!q&&x.dataset.s===sec?"c":"");if(q.trim()){const r=seek(q);out.innerHTML=`<p style="margin:12px 6px">${r.length?"":"Nothing found. Try one simple word, like battery or text."}</p>`+r.map(e=>byT[e.t]?rowH(byT[e.t]):`<button type="button" class="it" data-far><div><b>${esc(e.t)}</b><small>${esc(e.w)}</small></div>${ic("chevron_right")}</button>`).join("")}else{const s=SEC.find(x=>x[0]===sec);out.innerHTML=`<h2>${s[1]}</h2><p>${s[3]}</p>`+(sec==="look"?wallsH()+"<br>":"")+s[4].map(k=>rowH(LIVE.find(l=>l.k===k))).join("")}};
+  w.go=t=>{q=t;inp.value=t;w.draw()};inp.oninput=()=>{q=inp.value;w.draw();main.scrollTop=0};inp.onkeydown=e=>{if(e.key==="Escape"&&q){e.stopPropagation();w.go("")}};
+  b.addEventListener("click",e=>{const n=e.target.closest("[data-s]");if(n){sec=n.dataset.s;w.go("");main.scrollTop=0;return}if(e.target.closest("[data-far]")){say("That one works in the real NullRoot","download");return}const r=e.target.closest(".row");if(!r)return;const l=LIVE.find(x=>x.k===r.dataset.k);if(l.sw&&e.target.closest(".sw"))l.set(!l.get());else if(l.c){const v=e.target.closest("[data-v]");if(v)l.set(v.dataset.v)}});
+  b.addEventListener("input",e=>{if(e.target.type!=="range")return;const r=e.target.closest(".row"),l=LIVE.find(x=>x.k===r.dataset.k),v=+e.target.value;o[l.k]=v;e.target.style.setProperty("--v",100*(v-l.r[0])/(l.r[1]-l.r[0])+"%");r.querySelector("output").textContent=v+" px";busy=true;change();busy=false});
+  wallsOn(b);arg?w.go(arg):w.draw()},
+ walls(w,b){wallsOn(b);w.draw=()=>b.innerHTML=wallsH();w.draw()},
+ notes(w,b){b.innerHTML=`<textarea aria-label="Notes" placeholder="Write something. It stays in this browser."></textarea>`;const t=b.firstChild;t.value=keep.get("notes","");t.oninput=()=>keep.set("notes",t.value)},
+ get(w,b){b.innerHTML=`<div class="get"><h2>Like it? The real one does a lot more</h2><p>On Arch Linux, or a distro based on it:</p><br><pre>git clone https://github.com/prabhu-mishra/NullRoot-Shell
+NullRoot-Shell/install.sh</pre><br><button type="button" class="btn">Copy</button><a class="btn t" href="https://github.com/prabhu-mishra/NullRoot-Shell">GitHub</a></div>`;const c=b.querySelector("button");c.onclick=async()=>{try{await navigator.clipboard.writeText(b.querySelector("pre").textContent);say("Copied. Paste it in a terminal","check")}catch{say("Select the text and press Ctrl + C")}}},
+ terminal(w,b){b.innerHTML=`<div class="term"><pre></pre><form><b>$</b><input aria-label="Command" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>`;const pre=b.querySelector("pre"),inp=b.querySelector("input"),ps=b.querySelector("form b"),h=[];let at=0;
+  const put=(t,c)=>{const d=document.createElement("div");d.textContent=t;if(c)d.className=c;pre.append(d);b.scrollTop=b.scrollHeight};
+  const C={help:()=>"apps:     open settings | themes | notes | terminal | install\nlook:     theme <name>, photo, dark, light, gaps <0-40>, round <0-36>\nmodes:    normal, developer, lite\nwindows:  ws <1-4>, close, lock, full\nand:      neofetch, clear, exit, sudo su",
+   open:a=>{const k={themes:"walls",theme:"walls",wallpaper:"walls",install:"get"}[a]??a;if(!Object.hasOwn(APPS,k))return"open settings | themes | notes | terminal | install";setTimeout(()=>open(k));return"Opening "+APPS[k].n},
+   theme:a=>{const k=Object.keys(NAMES),m=k.find(x=>x===a)??(a&&k.find(x=>x.startsWith(a)));if(!m)return k.join("  ");wear(m);return NAMES[m]},photo:()=>{$("#file").click();return"Pick any picture. It stays in your browser."},
+   dark:()=>{byT["Dark mode"].set(true);return"Dark it is."},light:()=>{byT["Dark mode"].set(false);return"Good morning."},gaps:a=>num("gaps",a,40),round:a=>num("round",a,36),normal:()=>(setMode("normal"),"Everything on."),lite:()=>(setMode("lite"),"Animations, blur and glow are off."),developer:()=>(setMode("developer"),"Power goes to your work."),
+   ws:a=>{const n=+a;if(!(n>=1&&n<=4))return"ws 1 to 4";setTimeout(()=>goWs(n));return"Workspace "+n},close:()=>{setTimeout(()=>shut(w))},exit:()=>{setTimeout(()=>shut(w))},lock:()=>{setTimeout(lock)},full:()=>{full()},install:()=>C.open("get"),clear:()=>{pre.textContent=""},ls:()=>"bar  launcher  lockscreen  widgets  settings  momo",
+   neofetch:()=>`   # #      NullRoot, in a browser\n # # # #    theme     ${photoImg?"your photo":NAMES[theme]}\n   # #      mode      ${o.mode}\n # # # #    windows   ${wins.length}\n   # #  _   installed nothing`,su:()=>{ps.textContent="#";ps.style.color="var(--ter)";return"You are root now. This # is our logo: a shell that's yours."},sudo:a=>/^rm/.test(a)?"Nice try. It's a web page.":C.su(),vim:()=>"You're out already. That's the good part.",hello:()=>"Hello! Try: theme fortress"};
+  const num=(k,a,m)=>{const n=parseInt(a);if(!(n>=0&&n<=m))return`${k} 0 to ${m} (now ${o[k]})`;o[k]=n;change();return k+" "+n};C.hi=C.hello;C.fastfetch=C.neofetch;C.settings=()=>C.open("settings");C.themes=()=>C.open("walls");C.notes=()=>C.open("notes");
+  put("NullRoot in your browser. Type help, or try: theme cyber","n");
+  b.querySelector("form").onsubmit=e=>{e.preventDefault();const t=inp.value.trim().slice(0,100);inp.value="";if(!t)return;h.push(t);at=h.length;put(ps.textContent+" "+t);const[c,...a]=t.toLowerCase().split(/\s+/),r=Object.hasOwn(C,c)?C[c](a.join(" ")):Object.hasOwn(NAMES,c)?C.theme(c):`${c}: not found. Type help`;if(r)put(r,"n")};
+  inp.onkeydown=e=>{if(e.altKey)return;if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();at=Math.max(0,Math.min(h.length,at+(e.key==="ArrowUp"?-1:1)));inp.value=h[at]??""}else if(e.key==="Tab"&&inp.value&&!e.shiftKey){const p=inp.value.split(" "),l=p.pop(),m=(p.length?[...Object.keys(NAMES),"settings","themes","notes","terminal","install"]:Object.keys(C)).find(x=>x.startsWith(l));if(l&&m&&m!==l){e.preventDefault();inp.value=[...p,m].join(" ")}}};
+  b.onclick=()=>{if(getSelection().isCollapsed)inp.focus({preventScroll:true})}}
+};
+
+// ── launcher ──
+const ov=id=>{all(".ov").forEach(x=>x.classList.toggle("show",x.id===id));rest();if(id==="launch"){lq.value="";drawL();lq.focus()}};
+const lq=$("#lq");let sel=0,items=[];
+const sum=t=>{if(!/^[\d\s+\-*/().%]+$/.test(t)||!/\d\s*[+\-*/%]/.test(t))return;let i=0;const s=t.replace(/\s/g,""),f=()=>{if(s[i]==="-"){i++;return-f()}if(s[i]==="("){i++;const v=a();if(s[i++]!==")")throw 0;return v}const m=/^\d*\.?\d+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return+m[0]},p=()=>{let v=f();while("*/%".includes(s[i]||"_")){const c=s[i++],r=f();v=c==="*"?v*r:c==="/"?v/r:v%r}return v},a=()=>{let v=p();while("+-".includes(s[i]||"_")){const c=s[i++],r=p();v=c==="+"?v+r:v-r}return v};try{const v=a();return i===s.length&&isFinite(v)?String(+v.toFixed(10)):undefined}catch{}};
+const drawL=()=>{const q=lq.value.trim().toLowerCase(),m=sum(q);items=[];if(m!==undefined)items.push({i:"calculate",n:m,d:"Enter copies it",f:()=>{navigator.clipboard?.writeText(m).catch(()=>{});say(m+" copied","calculate")}});
+  const A=[...Object.entries(APPS).map(([k,a])=>({i:a.i,n:a.n,d:a.d,f:()=>open(k)})),{i:"lock",n:"Lock",d:"Any password opens it",f:()=>lock()},{i:"tune",n:"Control centre",d:"Night light, volume, brightness",f:()=>ov("cc")},{i:"fullscreen",n:"Full screen",d:"Feels more like the real thing",f:()=>full()}];
+  items.push(...A.filter(a=>!q||a.n.toLowerCase().includes(q)||a.d.toLowerCase().includes(q)));if(q)items.push(...Object.keys(NAMES).filter(k=>NAMES[k].toLowerCase().includes(q)||"theme".startsWith(q)).map(k=>({i:"palette",n:NAMES[k],d:"Theme",f:()=>wear(k)})),...(q.length>1?seek(q).slice(0,4).map(e=>({i:"settings",n:e.t,d:"Settings, "+e.w,f:()=>open("settings",e.t)})):[]));
+  sel=0;$("#ll").innerHTML=items.map((x,i)=>`<button type="button" tabindex="-1" class="it ${i?"":"sel"}" data-i="${i}">${ic(x.i)}<div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></button>`).join("")||`<p style="padding:16px">Nothing by that name.</p>`};
+lq.oninput=drawL;lq.onkeydown=e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,Math.min(items.length-1,sel+(e.key==="ArrowDown"?1:-1)));all("#ll .it").forEach((x,i)=>{x.classList.toggle("sel",i===sel);if(i===sel)x.scrollIntoView({block:"nearest"})})}else if(e.key==="Enter"){const x=items[sel];if(x){ov();x.f()}}};
+$("#ll").onclick=e=>{const b=e.target.closest("[data-i]");if(b){const x=items[b.dataset.i];ov();x.f()}};
+all(".ov").forEach(x=>x.addEventListener("pointerdown",e=>e.target===x&&ov()));
+
+// ── control centre ──
+const TG=[["dark","dark_mode","Dark mode"],["night","nightlight","Night light"],["silent","do_not_disturb_on","Silent"],["widgets","widgets","Widgets"],["anim","animation","Animations"],["blur","blur_on","Blur"]];
+const drawCC=()=>{$("#tg").innerHTML=TG.map(([k,i,n])=>`<button type="button" data-k="${k}" aria-pressed="${LIVE.find(l=>l.k===k).get()}">${ic(i)}${n}</button>`).join("")};
+$("#tg").onclick=e=>{const b=e.target.closest("[data-k]");if(b){const l=LIVE.find(x=>x.k===b.dataset.k);l.set(!l.get())}};
+const fill=r=>r.style.setProperty("--v",100*(r.value-r.min)/(r.max-r.min)+"%");fill($("#vol"));fill($("#bri"));$("#vol").oninput=e=>{fill(e.target);level("volume_up",+e.target.value)};$("#bri").oninput=e=>{fill(e.target);$("#dim").style.opacity=(100-e.target.value)/100;level("brightness_6",+e.target.value)};
+
+// ── lock: every letter is a shape, any password works ──
+const SH=["M12 2 22 12 12 22 2 12z","M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z","M4 3h16v18H4z","M12 2l2.600 6.200 6.600.500-5 4.400 1.600 6.500L12 16l-5.800 3.600 1.600-6.500-5-4.400 6.600-.500z","M12 3 22 20H2z","M8 2h8l6 6v8l-6 6H8l-6-6V8z"];
+const pin=$("#pill input"),lock=()=>{ov();pin.value="";drawP();$("#lock").classList.add("show");tiles.inert=true;pin.focus()},unlock=()=>{$("#lock").classList.remove("show");tiles.inert=false;pin.blur();say("Welcome back","lock");pickWin(focus)},drawP=()=>{all("#pill svg").forEach(x=>x.remove());const n=Math.min(9,pin.value.length);$("#pill em").style.display=n?"none":"";for(let i=0;i<n;i++)pin.insertAdjacentHTML("beforebegin",`<svg viewBox="0 0 24 24" ${i<n-1?'style="animation:none"':""}><path d="${SH[(i*5+2)%6]}"/></svg>`)};
+pin.oninput=drawP;pin.onkeydown=e=>{e.stopPropagation();if(e.key==="Enter")pin.value?unlock():$("#pill em").textContent="At least one letter"};
+const full=()=>{if(document.fullscreenElement)document.exitFullscreen();else root.requestFullscreen?.().then(()=>navigator.keyboard?.lock?.()).catch(()=>say("Your browser didn't allow full screen"));rest()};
+
+// ── buttons and keys ──
+const DO={launch:()=>ov("launch"),settings:()=>open("settings"),walls:()=>open("walls"),terminal:()=>open("terminal"),lock,cc:()=>ov("cc"),full,leave:()=>location.href="./"};
+desk.addEventListener("click",e=>{const d=e.target.closest("[data-do]");if(d)return DO[d.dataset.do]();const w=e.target.closest("[data-ws]");if(w)return goWs(+w.dataset.ws);if(!e.target.closest("#notch")&&notch.dataset.on==="open")rest()});
+addEventListener("keydown",e=>{if($("#lock").classList.contains("show")){pin.focus();return}if(e.key==="Escape"){ov();return}if(!(e.altKey||e.metaKey)||e.ctrlKey)return;const c=e.code,d=/^Digit([1-4])$/.exec(c);
+  const f=d?()=>goWs(+d[1],e.shiftKey):c==="KeyW"&&e.shiftKey?DO.walls:{KeyA:()=>$("#launch").classList.contains("show")?ov():ov("launch"),KeyW:DO.terminal,KeyI:DO.settings,KeyQ:()=>shut(focus),KeyC:()=>$("#cc").classList.contains("show")?ov():ov("cc"),KeyL:lock,KeyN:()=>open("notes"),ArrowRight:()=>step(1),ArrowDown:()=>step(1),ArrowLeft:()=>step(-1),ArrowUp:()=>step(-1)}[c];if(f){e.preventDefault();if(!/^Key[AC]$|Digit/.test(c))ov();f()}});
+const step=d=>{const l=here();if(l.length)pickWin(l[(l.indexOf(focus)+d+l.length)%l.length])};
+addEventListener("resize",place);
+
+// ── widgets ──
+let p="";for(let i=0;i<=180;i++){const a=i*Math.PI/90,r=92+5.5*Math.cos(12*a);p+=(i?"L":"M")+(100+r*Math.sin(a)).toFixed(1)+" "+(100-r*Math.cos(a)).toFixed(1)}$("#cookie").setAttribute("d",p+"z");
+const tick=()=>{const d=new Date,z=n=>String(n).padStart(2,"0"),day=d.toLocaleDateString("en",{weekday:"long",day:"numeric",month:"long"});$("#hh").textContent=$("#lh").textContent=z(d.getHours());$("#mm").textContent=$("#lm").textContent=z(d.getMinutes());$("#dd").textContent=d.toLocaleDateString("en",{weekday:"short",day:"numeric",month:"short"});$("#ld").textContent=$("#long").textContent=day;all("[data-time]").forEach(x=>x.textContent=d.toLocaleTimeString("en",{hour:"numeric",minute:"2-digit"}))};tick();setInterval(tick,3000);
+let todo=keep.get("todo",[["Open the launcher",0],["Find “resize” in Settings",0],["Try your own photo",0]]);if(!Array.isArray(todo))todo=[];
+const drawT=()=>{$("#tl").innerHTML=todo.map(([t,d],i)=>`<label><input type="checkbox" data-i="${i}" ${d?"checked":""}><span>${esc(t)}</span></label>`).join("")};drawT();
+$("#tl").onchange=e=>{todo[e.target.dataset.i][1]=e.target.checked?1:0;keep.set("todo",todo)};$("#todo form").onsubmit=e=>{e.preventDefault();const i=e.target.firstChild,t=i.value.trim();if(!t)return;todo=[...todo.filter(x=>!x[1]),[t,0]].slice(-5);i.value="";keep.set("todo",todo);drawT()};
+all(".wid").forEach(w=>{w.onpointerdown=e=>{if(e.target.closest("input,label")||small())return;const r=w.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;w.setPointerCapture(e.pointerId);w.onpointermove=m=>{w.style.cssText=`left:${Math.max(0,Math.min(innerWidth-r.width,m.clientX-x))}px;top:${Math.max(0,Math.min(innerHeight-r.height,m.clientY-y))}px;right:auto;bottom:auto`};w.onpointerup=w.onpointercancel=()=>w.onpointermove=null}});
+
+// ── start ──
+dress();drawCC();open("terminal");if(!small())open("settings");place();
+setTimeout(()=>{$("#boot").remove();say(small()?"Tap Apps to start":"Alt is your Super key here","keyboard")},1250);
+}
+</script>
+</body>
+</html>
