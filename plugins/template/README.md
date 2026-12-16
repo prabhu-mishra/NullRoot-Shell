@@ -22,6 +22,9 @@ Every part declares `property var plugin` and NullRoot fills it in:
 - `plugin.get(key, fallback)` / `plugin.set(key, value)`: saved settings, shared by all parts
 - `plugin.daemon`: the running Daemon.qml, to share state between parts
 - `plugin.notify(title, body)`, `plugin.exec(["cmd", "arg"])`
+- `plugin.notch(icon, title, sub, warn)`: a short message in the notch or island for 5 seconds (a notification when
+  the notch is off or Do not disturb is on). Needs NullRoot 1.32 or newer;
+  older ones don't have it, so check `if (plugin.notch)` first
 - `plugin.openSettings()`: opens this plugin's panel in NullRoot Settings
 - `plugin.id`, `plugin.name`, `plugin.icon`, `plugin.dir` (this folder)
 

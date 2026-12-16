@@ -145,6 +145,10 @@ PanelWindow {
         target: ClaudeWatch
         function onAlert(icon, title, sub) { win.show("info", { icon: icon, title: title, sub: sub, warn: icon === "front_hand", level: -1 }, 5000) }
     }
+    Connections {
+        target: Ui
+        function onNotchSay(icon, title, sub, warn) { win.show("info", { icon: icon, title: title, sub: sub, warn: warn, level: -1 }, 5000) }
+    }
     function toggled(icon, name, on) { show("info", { icon: icon, title: name, sub: on ? "On" : "Off", warn: false, level: on ? 1 : 0 }, 1500) }
     Connections { target: NightLight; function onActiveChanged() { win.toggled("nightlight", "Night light", NightLight.active) } }
     Connections { target: Idle; function onCaffeineChanged() { win.toggled("coffee", "Caffeine", Idle.caffeine) } }

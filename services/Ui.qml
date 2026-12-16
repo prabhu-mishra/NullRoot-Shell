@@ -56,6 +56,7 @@ Singleton {
     property bool lockPreview: false       // modules/lock/LockPreview.qml
     property bool lockEdit: false          // in the preview: move, size and change the widgets
     property bool wallCheck: false          // Settings → Wallpaper runs scripts/wallcheck.py when it sees this
+    signal notchSay(string icon, string title, string sub, bool warn)   // a short message in the notch or island
     signal notchTab(string tab)             // open the notch on a tab (home | claude)
     signal notchToggle()                   // open / close the notch or island on the focused screen
 

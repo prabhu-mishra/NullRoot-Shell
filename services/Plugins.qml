@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../config"
 
 // NullRoot plugin manager. A plugin is a folder in ~/.config/nullroot/plugins/
 // with a plugin.json naming the parts it adds:
@@ -69,11 +70,19 @@ Singleton {
             set: (key, value) => root.set(id, key, value),
             notify: (summary, body) => Quickshell.execDetached(["notify-send", "-a", root.find(id)?.name ?? id,
                                                                "-i", "application-x-addon", summary, body ?? ""]),
+            notch: (icon, title, sub, warn) => root.notch(id, icon, title, sub, warn),
             exec: cmd => Quickshell.execDetached(cmd),
             openSettings: () => root.openSettings(id)
         }
         _apis[id] = a
         return a
+    }
+    // A few words in the notch or island; a notification when there isn't one to show it
+    // in, and with Do not disturb on (it then waits quietly in the panel).
+    function notch(id, icon, title, sub, warn) {
+        if (Config.o.dynIsland && !Theme.barVertical && !LockState.locked && !Notifs.dnd)
+            Ui.notchSay(icon || (find(id)?.icon ?? "extension"), title, sub ?? "", warn ?? false)
+        else api(id).notify(title, sub)
     }
     // Open NullRoot Settings → Plugins with this plugin's settings unfolded
     property string focusId: ""
