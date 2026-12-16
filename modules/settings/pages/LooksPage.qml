@@ -9,7 +9,7 @@ import "../parts"
 Page {
     id: page
     title: "Icons & cursor"
-    sub: "Pick how app icons and the mouse pointer look, everywhere: GTK and Qt apps, Dolphin, and Hyprland. Themes you install show up here by themselves."
+    sub: "How app icons and the mouse pointer look."
 
     Component.onCompleted: Looks.scan()
     property bool iconsChanged: false           // picked a new icon theme while this page is open
@@ -92,6 +92,7 @@ Page {
         }
         SettingRow {
             icon: "restart_alt"
+            find: "Apps that are open | restart icons"
             title: page.iconsChanged ? "Restart NullRoot to see them in the shell" : "Apps that are open"
             sub: page.iconsChanged
                  ? "The launcher, notifications and tray read icons when NullRoot starts. Apps you open now already use the new ones; open ones change when you open them again."

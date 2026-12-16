@@ -21,7 +21,7 @@ local dir = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$")
 NR_HOME = dir:gsub("/system/hyprland$", "")
 -- installed as ~/.config/quickshell/nullroot: the short "qs -c nullroot" works
 NR_QS = (NR_HOME == os.getenv("HOME") .. "/.config/quickshell/nullroot") and "qs -c nullroot" or ("qs -p " .. NR_HOME)
--- starting the shell: at the size from Settings → Display → NullRoot size (a Qt
+-- starting the shell: at the size from Settings → Screen → Only NullRoot (a Qt
 -- scale factor for the shell alone; it keeps it from the apps it opens)
 local function nr_size()
   local state = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")

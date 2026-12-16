@@ -11,7 +11,7 @@ import "../parts"
 Page {
     id: page
     title: "Language & region"
-    sub: "How times and dates look, your place for the weather, your time zone, clocks for other cities and the language your apps use."
+    sub: "Time, date, weather place and language."
 
     readonly property string tool: Quickshell.shellDir + "/scripts/region.sh"
     property var st: ({})
@@ -35,6 +35,7 @@ Page {
         title: "Times and dates"
         SettingRow {
             icon: "event"
+            find: "How times and dates look | clock format"
             title: Fmt.time(new Date()) + "  ·  " + Fmt.full(new Date())
             sub: "How the bar, lock screen and widgets show it"
         }
@@ -57,6 +58,7 @@ Page {
         title: "Weather"
         SettingRow {
             icon: "location_on"
+            find: "Place for the weather | city location"
             title: Weather.hasPlace ? Config.o.weatherPlace : "Your place"
             sub: Weather.locating ? "Finding your place…"
                  : Weather.hasPlace ? (Weather.now ? Math.round(Weather.now.temp) + Weather.unit + " · " + Weather.words(Weather.now.code) : "Loading…")
@@ -111,6 +113,7 @@ Page {
         title: "Time zone and world clock"
         SettingRow {
             icon: "public"
+            find: "Time zone | city clock"
             title: page.st.timezone ? WorldClock.city(page.st.timezone) + "  ·  " + page.st.timezone : "Time zone"
             sub: (page.st.ntp ? "The time is set from the internet. " : "") + "Search a city to change it, or to add its clock to the clock popup in the bar."
         }

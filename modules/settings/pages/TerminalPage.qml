@@ -7,7 +7,7 @@ import "../parts"
 
 Page {
     title: "Terminal"
-    sub: "zsh and bash with a starship prompt, all in your wallpaper colours. Changes show up in new terminal windows."
+    sub: "How the terminal looks. New terminal windows show the changes."
 
     Component.onCompleted: Terminal.refresh()
 
@@ -15,6 +15,7 @@ Page {
     SettingGroup {
         SettingRow {
             icon: Terminal.ready ? "check_circle" : "download"
+            find: "Terminal tools | install zsh starship"
             title: Terminal.ready ? "Everything is installed" : "Some tools are missing"
             sub: Terminal.ready
                  ? "Login shell: " + (Terminal.loginShell.split("/").pop() || "?")

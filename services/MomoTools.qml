@@ -86,7 +86,7 @@ Singleton {
           run: (a, done) => { Extras.web(String(a.query ?? "")).run(); done("Browser mein dhoondh rahi hoon: " + a.query) } },
         { name: "weather", desc: "Current weather and today's forecast.", params: {},
           run: (a, done) => {
-              if (!Weather.hasPlace) return done("Pehle Settings → Display mein apna shehar set kar de, phir bataungi. 🌦️")
+              if (!Weather.hasPlace) return done("Pehle Settings → Language & region mein apna shehar set kar de, phir bataungi. 🌦️")
               if (!Weather.ready) { Weather.refresh(); return done("Mausam check kar rahi hoon, ek sec mein phir pooch.") }
               const n = Weather.now, d = Weather.days[0]
               done(Math.round(n.temp) + Weather.unit + ", " + Weather.words(n.code).toLowerCase() + " in " + Config.o.weatherPlace.split(",")[0]
@@ -172,7 +172,7 @@ Singleton {
         { name: "change_setting", desc: "Change a desktop setting (look, bar, clock, window gaps/borders/blur/shadows/opacity, animations, notifications, idle, night light, picture-in-picture, Momo). Use setting ids like gaps-in, bar-position, blur, window-rounding, clock-seconds; value like on/off, a number, or an option.",
           params: { setting: "setting id or name", value: "new value; empty = tell the current value" },
           run: (a, done) => done(MomoSettings.set(a.setting, a.value).text) },
-        { name: "open_settings", desc: "Open NullRoot Settings, optionally on a page.", params: { page: "appearance | wallpaper | bar | controlcenter | widgets | notifications | display | battery | defaultapps | terminal | companion | plugins | windows | input | about" },
+        { name: "open_settings", desc: "Open NullRoot Settings, optionally on a page.", params: { page: MomoBrain.settingsPages.join(" | ") },
           run: (a, done) => { const p = MomoBrain.settingsPages.find(x => x.startsWith(String(a.page ?? "").toLowerCase()) && a.page) ?? "appearance"; Ui.openSettings(p); done("Settings khol di (" + p + ").") } },
         { name: "lock", desc: "Lock the screen.", params: {}, run: (a, done) => { done("Lock kar rahi hoon. Jaldi aana! 👋"); lockLater.start() } },
         { name: "power", desc: "Sleep, restart or power off the computer.", params: { action: "suspend | reboot | poweroff" }, confirm: a => true,

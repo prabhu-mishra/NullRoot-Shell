@@ -189,6 +189,12 @@ ShellRoot {
         // qs -p ~/NullRoot-Shell ipc call settings toggle
         function toggle(): void { Ui.settingsOpen = !Ui.settingsOpen }
         function open(page: string): void { Ui.openSettings(page) }
+        // open Settings with something typed in its search
+        function search(text: string): void { Ui.openSettings(""); SettingsIndex.ask(text) }
+        // what that search finds, one per line
+        function find(text: string): string { return SettingsIndex.search(text).map(e => e.title + "  |  " + e.where).join("\n") }
+        // open Settings at one setting
+        function at(page: string, title: string): void { SettingsIndex.go(page, title) }
     }
     IpcHandler {
         target: "momo"

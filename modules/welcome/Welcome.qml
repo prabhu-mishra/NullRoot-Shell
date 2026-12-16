@@ -104,7 +104,7 @@ PanelWindow {
                     width: pages.width; height: pages.height
                     spacing: 14
                     StyledText { text: "Pick a look"; font.pixelSize: 26; font.weight: Font.Bold }
-                    StyledText { text: "Change it any time in Settings → Appearance (Super + I)."; color: Theme.colOnSurfaceVariant; font.pixelSize: 13 }
+                    StyledText { text: "Change it any time in Settings → Theme & colours (Super + I)."; color: Theme.colOnSurfaceVariant; font.pixelSize: 13 }
                     Row {
                         spacing: 8
                         Chip { icon: "dark_mode"; text: "Dark"; filled: Config.o.darkMode; onClicked: Config.set("darkMode", true) }

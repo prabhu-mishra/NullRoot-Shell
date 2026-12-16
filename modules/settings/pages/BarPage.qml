@@ -7,8 +7,8 @@ import "../../../services"
 import "../parts"
 
 Page {
-    title: "Bar"
-    sub: "Where the bar sits, how it looks and what it shows."
+    title: "Bar & notch"
+    sub: "The strip or notch at the edge of the screen."
 
     SettingGroup {
         title: "Position"
@@ -63,6 +63,7 @@ Page {
 
     SettingGroup {
         title: "Style"
+        find: "Style | bar notch island islands strip"
         Flow {
             width: parent.width
             spacing: 14
@@ -145,7 +146,8 @@ Page {
     }
 
     SettingGroup {
-        title: "Modules"
+        title: "What the bar shows"
+        find: "What the bar shows | modules"
         SwitchRow { key: "barStart";        icon: "apps";             title: "Start button";       sub: "Opens the launcher" }
         SwitchRow { key: "barMedia";        icon: "music_note";       title: "Now playing" }
         SwitchRow { key: "barActiveWindow"; icon: "web_asset";        title: "Window title";       sub: "Shown when nothing is playing" }

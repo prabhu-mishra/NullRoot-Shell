@@ -10,7 +10,7 @@ import "../parts"
 Page {
     id: page
     title: "Accounts"
-    sub: "Log in once: Google Drives, Claude and GitHub stay logged in after every restart."
+    sub: "Log in once and stay logged in."
 
     Component.onCompleted: {
         Accounts.watching = true
@@ -194,6 +194,7 @@ Page {
         visible: Accounts.claude.installed
         SettingRow {
             icon: ClaudeWatch.upToDate ? "notifications_active" : "notification_add"
+            find: "Claude in the notch | hooks connect ai"
             title: ClaudeWatch.upToDate ? "Claude talks to NullRoot" : ClaudeWatch.hooked ? "Update the lines" : "Set it up once"
             sub: ClaudeWatch.upToDate
                  ? "When Claude asks for permission, the notch opens with Allow, Always, Deny, Deny & stop or In terminal. Open the notch → Claude tab for Bit and your sessions. (With a bar instead of the notch or island, Claude asks in the terminal and you get a notification.)"
@@ -290,6 +291,8 @@ Page {
     // ── git identity ──
     SettingGroup {
         title: "Git: who you commit as"
+        hint: "For developers"
+        advanced: true
         SettingRow {
             icon: "person"
             title: "Everywhere"

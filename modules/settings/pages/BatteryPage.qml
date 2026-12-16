@@ -9,7 +9,7 @@ import "../parts"
 Page {
     id: page
     title: "Power & battery"
-    sub: "How healthy your battery is, and a charge limit that keeps it healthy for longer."
+    sub: "Make your battery last, and choose when the screen turns off."
 
     readonly property string setupScript: decodeURIComponent(
         Qt.resolvedUrl("../../../scripts/battery-setup.sh").toString().replace(/^file:\/\//, ""))
@@ -105,6 +105,7 @@ Page {
     SettingGroup {
         visible: Battery.present
         title: "Right now"
+        find: "Right now | battery status cycles voltage power draw"
         Repeater {
             model: [
                 { icon: "battery_full", t: "Charge", v: Math.round(Battery.capacity) + "% · " + Battery.energyNow.toFixed(1) + " Wh" },

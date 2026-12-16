@@ -9,7 +9,7 @@ import "../parts"
 Page {
     id: page
     title: "Marketplace"
-    sub: "Themes, wallpapers, plugins and widgets to add to your shell. NullRoot ships small; take only what you like. Everything you install can be removed again."
+    sub: "Themes, wallpapers, widgets and plugins made for NullRoot. Anything you add can be removed again."
 
     Component.onCompleted: if (!Market.loaded) Market.refresh()
     property string kind: "all"

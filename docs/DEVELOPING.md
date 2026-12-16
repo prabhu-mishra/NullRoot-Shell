@@ -21,6 +21,9 @@ qs -c nullroot ipc call wallpaper set ~/pic.jpg
 qs -c nullroot ipc call notifications dnd
 qs -c nullroot ipc call bar style strip          # or: islands
 qs -c nullroot ipc call settings open windows    # open Settings on a page
+qs -c nullroot ipc call settings at windows "Blur strength"    # … at one setting
+qs -c nullroot ipc call settings search blur     # … with something in the search
+qs -c nullroot ipc call settings find blur       # only print what the search finds
 qs -c nullroot ipc call controlcenter page wifi  # or: bluetooth
 qs -c nullroot ipc call widgets edit             # arrange desktop widgets
 qs -c nullroot ipc call widgets gallery time     # the add-widgets gallery on a category
@@ -114,6 +117,9 @@ modules/               everything you see, one folder each
   windows/             floating window bar
   companion/           Momo: the character, panel, dialogue, assets/
   settings/            the Settings window, pages/ and parts/
+                       (sections, pages and search: services/SettingsIndex.qml. Rows you add are
+                       searchable by themselves; give one a `find: "name | more words"` when its
+                       title isn't plain text. scripts/settings_index.py --check lists what's missing)
 
 scripts/               helpers the shell runs (theme.py, nr-open, ports.py, claude_hook.py, …)
 terminal/              prompt, bashrc / zshrc, kitty look, fastfetch greeting, setup.sh

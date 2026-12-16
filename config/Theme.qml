@@ -126,7 +126,7 @@ Singleton {
         }
     }
 
-    // ── Shape (M3 corner scale, × Settings → Appearance → Corner rounding) ──
+    // ── Shape (M3 corner scale, × Settings → Theme & colours → Corner rounding) ──
     readonly property real rounding: Config.o.rounding
     readonly property int radiusSmall: Math.round(8 * rounding)
     readonly property int radiusMedium: Math.round(12 * rounding)

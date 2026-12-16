@@ -82,7 +82,7 @@ Every feature in detail: [docs/FEATURES.md](docs/FEATURES.md).
 
 - **Settings** (`SUPER + I`): everything is here, grouped as *Look & feel*, *Desktop*, *Devices*, *Apps* and *System*.
 - **Marketplace** (Settings → Marketplace): install extra themes, wallpapers, plugins and widgets in one click, and remove them the same way. They come from [NullRoot-Marketplace](https://github.com/prabhu-mishra/NullRoot-Marketplace), where you can share your own too. Plugins and widgets run code, so install only ones you trust; NullRoot asks once more before installing one.
-- **Themes from anywhere:** paste a theme's git link in Settings → Appearance.
+- **Themes from anywhere:** paste a theme's git link in Settings → Theme & colours.
 
 ## Keyboard shortcuts
 
@@ -123,7 +123,7 @@ NullRoot works offline. These connect only when you use them:
 - **Weather:** your city's coordinates go to [Open-Meteo](https://open-meteo.com). To find your city by itself, your internet address goes to ipwho.is (or geojs.io). Turn that off in Settings → Language & region and type a city instead.
 - **Marketplace, updates:** GitHub.
 - **Lyrics widget:** lrclib.net.
-- **Momo's AI chat:** only if you add an AI provider in Settings → Companion. It's off by default.
+- **Momo's AI chat:** only if you add an AI provider in Settings → Momo. It's off by default.
 
 Nothing else is sent anywhere, and there is no tracking.
 

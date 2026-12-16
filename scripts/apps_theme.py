@@ -389,7 +389,7 @@ CHROMIUMS = {  # binary: flags file in ~/.config
     "google-chrome-stable": "chrome-flags.conf", "vivaldi-stable": "vivaldi-stable.conf",
     "microsoft-edge-stable": "microsoft-edge-stable-flags.conf", "helium-browser": "helium-browser-flags.conf",
 }
-FLAG_MARK = "# NullRoot-Shell colours (Settings → Appearance → App colours)"
+FLAG_MARK = "# NullRoot-Shell colours (Settings → Theme & colours → App colours)"
 
 
 def _flag_lines(path):

@@ -62,6 +62,7 @@ Page {
 
     SettingGroup {
         title: "This computer"
+        find: "This computer | memory ram processor cpu graphics gpu uptime version"
         Repeater {
             model: [
                 { icon: "computer",       t: "System",       v: page.info.os },

@@ -32,7 +32,7 @@ Singleton {
 
     // NullRoot Settings window
     property bool settingsOpen: false
-    property string settingsPage: "appearance"
+    property string settingsPage: "home"
     function openSettings(page) {
         if (page) settingsPage = page
         if (settingsOpen) bringSettings()

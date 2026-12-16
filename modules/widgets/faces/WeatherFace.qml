@@ -22,7 +22,7 @@ Card {
             MaterialIcon { text: "location_off"; size: 32; color: Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             Column {
                 StyledText { text: "No weather yet"; font.pixelSize: 15; font.weight: Font.DemiBold }
-                StyledText { text: "Pick your place in Settings → Display"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
+                StyledText { text: "Pick your place in Settings → Language & region"; font.pixelSize: 12; color: Theme.colOnSurfaceVariant }
             }
         }
     }

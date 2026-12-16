@@ -69,7 +69,7 @@ Singleton {
     }
     function handle(r) {
         if (r.error) {
-            MomoBrain.reply(r.error === "nokey" ? "AI ki key nahi mili. Settings → Companion mein daal de. 🔑"
+            MomoBrain.reply(r.error === "nokey" ? "AI ki key nahi mili. Settings → Momo mein daal de. 🔑"
                                                  : "AI se baat nahi ho paayi 😵 (" + r.error.slice(0, 120) + ")", "pout")
             return
         }

@@ -8,7 +8,7 @@ import "../parts"
 
 Page {
     title: "Widgets"
-    sub: "Widgets sit on your wallpaper, under your windows. Add them here, then drag them where you want in edit mode."
+    sub: "Clocks, to-dos and more on your wallpaper, behind your windows."
 
     SettingGroup {
         SwitchRow { key: "widgetsEnabled"; icon: "widgets"; title: "Show desktop widgets" }

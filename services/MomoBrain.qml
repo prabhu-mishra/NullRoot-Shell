@@ -67,8 +67,7 @@ Singleton {
         const sp = p.indexOf(" ")
         return { tool: "change_setting", args: { setting: sp < 0 ? p : p.slice(0, sp), value: sp < 0 ? "" : p.slice(sp + 1) } }
     }
-    readonly property var settingsPages: ["appearance", "wallpaper", "bar", "controlcenter", "widgets", "notifications", "display", "battery",
-                                          "defaultapps", "terminal", "companion", "plugins", "windows", "input", "about"]
+    readonly property var settingsPages: SettingsIndex.pages.map(p => p.id)
     // what the "/" popup shows for the text so far:
     // [{ icon, label, arg, desc, fill (text to put in the box), ready (Enter runs it) }]
     function suggest(text) {
@@ -152,7 +151,7 @@ Singleton {
         if (MomoAi.ready) { thinking = true; MomoAi.ask(text); return }
         reply("Hmm, ye samajh nahi aaya. 🥲 Main ye kar sakti hoon: reminders (\"5 baje mummy ko call yaad dilana\"), timers (\"25 min focus\"), "
               + "volume/brightness, night light, theme, screenshot, apps kholna, weather, system status, music, calculator. "
-              + "Settings → Companion mein AI jodoge toh normal baat bhi kar lungi!", "curious")
+              + "Settings → Momo mein AI jodoge toh normal baat bhi kar lungi!", "curious")
     }
     function use(tool, args) {
         if (MomoTools.needsConfirm(tool, args)) {

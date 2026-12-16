@@ -9,7 +9,7 @@ Builds a Material 3 palette from the wallpaper with matugen, then applies it:
   * zsh / bash / fzf -> ~/.config/nullroot/shell-colors.sh
   * every terminal   -> OSC colour codes (~/.local/state/nullroot/sequences.txt + open ptys)
   * other apps       -> scripts/apps_theme.py (GTK, Qt/KDE, Firefox, Discord, VS Code, Spotify),
-                        the groups named in $NR_APPS (Settings → Appearance → App colours)
+                        the groups named in $NR_APPS (Settings → Theme & colours → App colours)
 
 usage: theme.py <wallpaper | #rrggbb | palette:<id>[:<accent>]> <colors.json> [dark|light] [scheme-type]
 """

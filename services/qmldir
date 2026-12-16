@@ -53,3 +53,4 @@ singleton ClaudeWatch 1.0 ClaudeWatch.qml
 singleton Ports 1.0 Ports.qml
 singleton Looks 1.0 Looks.qml
 singleton Market 1.0 Market.qml
+singleton SettingsIndex 1.0 SettingsIndex.qml

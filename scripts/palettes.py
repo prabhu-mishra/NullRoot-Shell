@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""NullRoot-Shell: ready-made colour themes (Settings → Appearance → Colours).
+"""NullRoot-Shell: ready-made colour themes (Settings → Theme & colours → Colours).
 
 Each theme is its published palette (the hex values from the theme's own
 spec), turned here into the same Material 3 roles matugen gives for a

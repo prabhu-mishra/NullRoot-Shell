@@ -7,17 +7,18 @@ import "../../../services"
 import "../parts"
 
 Page {
-    title: "Display"
-    sub: "Make everything on the screen bigger or smaller: the bar, windows, text and apps."
+    title: "Screen"
+    sub: "Make things bigger or smaller, set up screens, and warm the colours at night."
 
     SettingGroup {
-        title: "Scale and layout"
+        title: "Size"
         ChoiceRow {
             id: scaleRow
             readonly property var mon: HyprOpts.monitors[0] ?? null
             readonly property var choices: HyprOpts.scaleChoices(mon)
             icon: "aspect_ratio"
-            title: "Desktop layout size"
+            title: "Everything on the screen"
+            find: "Everything on the screen | size scale desktop layout"
             sub: choices.length < 2 && mon
                  ? "This screen (" + mon.width + " × " + mon.height + ") can't be scaled to a size in between: Hyprland needs a scale that divides it into whole pixels, and the next one is 2x, which is too big. It stays at 1x."
                  : Config.o.displayScale > 0
@@ -35,7 +36,8 @@ Page {
         ChoiceRow {
             readonly property real now: Number(Quickshell.env("QT_SCALE_FACTOR") || 1)
             icon: "zoom_in_map"
-            title: "NullRoot size"
+            title: "Only NullRoot"
+            find: "Only NullRoot | size bar panels"
             sub: "The bar, notch, panels and Settings, bigger or smaller (your apps stay the same). The shell restarts to change it."
             current: Math.round(now * 100) / 100
             changed: Math.abs(now - 1) > 0.01
@@ -55,7 +57,8 @@ Page {
             property real factor: 1
             property bool saved: true
             icon: "format_size"
-            title: "Text size in apps"
+            title: "Only the text in apps"
+            find: "Only the text in apps | text size font"
             sub: !saved ? "The size didn't stick: install the dconf package (sudo pacman -S dconf) and choose again."
                  : "Bigger or smaller text in your apps, without changing anything else. Apps that are open may need a restart."
             current: Math.round(factor * 100) / 100

@@ -5,8 +5,8 @@ import "../../../services"
 import "../parts"
 
 Page {
-    title: "Companion"
-    sub: "Momo peeks from a corner, comes out when you call her (Super+M or a click), and speaks up only when it helps."
+    title: "Momo"
+    sub: "Your desktop companion. Call Momo with Super + M or a click."
 
     SettingGroup {
         title: "Momo"
@@ -34,6 +34,8 @@ Page {
 
     SettingGroup {
         title: "AI (optional)"
+        hint: "For free chat. Momo does everything above without it"
+        advanced: true
         SettingRow {
             icon: "info"
             title: "Without AI, Momo still does everything above"
@@ -46,6 +48,7 @@ Page {
         SettingRow {
             visible: Config.o.momoAi !== "off"
             icon: "key"
+            find: "API key | ai openai anthropic"
             title: MomoAi.hasKey ? "Key saved ✓" : "API key"
             sub: "Kept in ~/.config/nullroot/momo-keys.json (only you can read it). Press Enter to save; empty + Enter removes it."
             TextBox {

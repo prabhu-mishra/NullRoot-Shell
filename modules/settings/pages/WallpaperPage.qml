@@ -10,8 +10,10 @@ import Quickshell.Widgets
 Page {
     id: page
     title: "Wallpaper"
-    sub: "Pictures from ~/Pictures/Wallpapers. The colours of the whole desktop follow the one you pick."
+    sub: "The picture behind everything. Your own go in Pictures/Wallpapers."
 
+    // find: Random wallpaper | shuffle
+    // find: Check wallpapers | broken repair
     Row {
         spacing: 8
         Chip { icon: "shuffle"; text: "Random"; filled: true; onClicked: Wallpapers.random() }

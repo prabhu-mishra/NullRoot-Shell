@@ -8,10 +8,13 @@ Rectangle {
     id: root
     property string icon: ""
     property string title: ""
+    property string find: ""             // "name | more words" for the search, when the title changes by itself
     property string sub: ""
     property bool wide: false            // control goes under the text, full width
     property bool changed: false
     property bool clickable: false
+    // Settings opened this row from the search: light it up for a moment
+    function flash() { glow.restart() }
     default property alias control: slot.data
     signal clicked()
     signal reset()
@@ -21,6 +24,20 @@ Rectangle {
     radius: Theme.r(20)
     color: clickable && mouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"
 
+    Rectangle {
+        anchors.fill: parent
+        radius: parent.radius
+        color: Theme.withAlpha(Theme.primary, 0.14)
+        border { width: 2; color: Theme.primary }
+        opacity: 0
+        SequentialAnimation on opacity {
+            id: glow
+            running: false
+            NumberAnimation { to: 1; duration: Theme.dur(200) }
+            PauseAnimation { duration: 1400 }
+            NumberAnimation { to: 0; duration: Theme.dur(700) }
+        }
+    }
     MouseArea {
         id: mouse
         anchors.fill: parent

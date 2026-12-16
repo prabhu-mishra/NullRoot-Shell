@@ -10,7 +10,7 @@ add to the shell you already have, so the shell itself stays small.
                                 (to the Trash, so it can come back)
 
 Where things go:
-  themes            ~/.config/nullroot/themes/<id>       (Settings → Appearance)
+  themes            ~/.config/nullroot/themes/<id>       (Settings → Theme & colours)
   plugins, widgets  ~/.config/nullroot/plugins/<id>      (Settings → Plugins)
   wallpapers        ~/Pictures/Wallpapers/<file>
 

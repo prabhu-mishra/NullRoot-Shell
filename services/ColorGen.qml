@@ -14,7 +14,7 @@ Singleton {
     property bool queued: false
 
     function init() {}
-    // Settings → Appearance → App colours
+    // Settings → Theme & colours → App colours
     function appGroups() {
         return [Config.o.appGtk ? "gtk" : "", Config.o.appQt ? "qt" : "", Config.o.appFirefox ? "firefox" : "", Config.o.appBrowser ? "browser" : "", Config.o.appExtra ? "extra" : ""].filter(g => g)
     }
@@ -33,7 +33,7 @@ Singleton {
         function onCurrentChanged() { if (!Wallpapers.live) root.generate() }    // videos: once their frame is made
         function onFramesTickChanged() { if (Wallpapers.live) root.generate() }
     }
-    // Settings → Appearance: light/dark and colour style
+    // Settings → Theme & colours: light/dark and colour style
     Connections {
         target: Config.o
         function onDarkModeChanged() { root.generate() }

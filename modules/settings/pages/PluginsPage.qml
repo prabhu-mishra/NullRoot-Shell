@@ -9,7 +9,7 @@ import "../parts"
 Page {
     id: page
     title: "Plugins"
-    sub: "Your own add-ons for the bar, desktop, control centre and launcher. Nothing is preinstalled; only plugins you add and switch on are loaded."
+    sub: "Add-ons you installed. Switch one on to use it."
 
     Component.onCompleted: { Plugins.scan(); if (Plugins.focusId) { expanded = Plugins.focusId; Plugins.focusId = "" } }
     Connections {
@@ -295,6 +295,8 @@ Page {
     // ── how-to ──
     SettingGroup {
         title: "Make your own"
+        hint: "For developers"
+        advanced: true
         SettingRow {
             icon: "menu_book"
             title: "How plugins work"

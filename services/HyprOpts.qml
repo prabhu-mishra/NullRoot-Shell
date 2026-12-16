@@ -79,7 +79,7 @@ Singleton {
     function apply(name, v) {
         Quickshell.execDetached(["hyprctl", "eval", lua(name, v)])
     }
-    // ── Display scale (Settings → Display) ──
+    // ── Display scale (Settings → Screen) ──
     // Monitors as Hyprland reports them: [{ name, width, height, refreshRate, x, y, scale }]
     property var monitors: []
 
@@ -96,7 +96,7 @@ Singleton {
         }
         return best
     }
-    // the sizes this screen can really take, for Settings → Display. Some panels
+    // the sizes this screen can really take, for Settings → Screen. Some panels
     // (1366 × 768) have no whole-pixel scale between 1x and 2x at all, so asking
     // for 1.2x there used to quietly give 1x. Only ones that leave a desktop at
     // least 1000 px wide, and each once.

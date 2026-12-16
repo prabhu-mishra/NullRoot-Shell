@@ -8,10 +8,11 @@ import "../../../services"
 import "../parts"
 
 Page {
-    title: "Appearance"
-    sub: "Pick a theme, or let the colours come from your wallpaper. Pick light or dark, a colour style, the font and how round and lively everything is."
+    title: "Theme & colours"
+    sub: "Pick a ready-made theme, or your own colours, text and shapes."
 
     // ── Theme presets ──
+    // find: Themes | preset look ready-made
     Column {
         width: parent.width
         spacing: 8

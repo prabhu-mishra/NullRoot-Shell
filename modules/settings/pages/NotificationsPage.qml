@@ -8,12 +8,13 @@ import "../parts"
 
 Page {
     title: "Notifications"
-    sub: "NullRoot is your notification daemon: popups, history and silent mode."
+    sub: "The messages that pop up."
 
     SettingGroup {
         SwitchRow {
             icon: "do_not_disturb_on"
             title: "Silent mode"
+            find: "Silent mode | do not disturb"
             sub: "No popups; notifications still go to the history. Urgent ones always show."
             checked: Notifs.dnd
             onToggled: on => Notifs.setDnd(on)

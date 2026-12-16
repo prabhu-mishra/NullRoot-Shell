@@ -8,14 +8,15 @@ import "../parts"
 
 Page {
     title: "Keyboard & mouse"
-    sub: "Applied live to Hyprland, kept across restarts."
+    sub: "Typing, pointer and touchpad. Changes work right away."
 
     SettingGroup {
         title: "Keyboard"
         SettingRow {
             icon: "keyboard"
-            title: "Layouts"
-            sub: "Comma-separated, e.g. us,in or us,de. Press Enter to apply."
+            title: "Keyboard languages"
+            find: "Keyboard languages | layouts hindi qwerty"
+            sub: "Short codes with a comma: us,in is English and Hindi. Press Enter to apply."
             changed: HyprOpts.isOverridden("input:kb_layout")
             TextBox {
                 width: 180
@@ -25,8 +26,9 @@ Page {
         }
         SettingRow {
             icon: "tune"
-            title: "Layout options"
-            sub: "XKB options, e.g. grp:alt_shift_toggle to switch layouts, caps:escape"
+            title: "Switch languages with"
+            find: "Switch languages with | layout options xkb caps escape"
+            sub: "For Alt + Shift, type grp:alt_shift_toggle. More XKB options work too, like caps:escape."
             changed: HyprOpts.isOverridden("input:kb_options")
             TextBox {
                 width: 220
@@ -47,7 +49,8 @@ Page {
         }
         ChoiceRow {
             icon: "ads_click"
-            title: "Focus follows the mouse"
+            title: "Pointing at a window selects it"
+            find: "Pointing at a window selects it | focus follows mouse"
             current: Math.round(Number(HyprOpts.value("input:follow_mouse", 1)))
             changed: HyprOpts.isOverridden("input:follow_mouse")
             options: [
@@ -77,6 +80,7 @@ Page {
         Component.onCompleted: Dictation.check()
         SettingRow {
             icon: "mic"
+            find: "Type with your voice | dictation speech microphone"
             title: Dictation.info.ready ? "Hold Super + Alt + D and talk" : "Type with your voice"
             sub: Dictation.info.ready
                 ? "Let go and the words are typed where you are. Works in Hindi and English, all on this computer."

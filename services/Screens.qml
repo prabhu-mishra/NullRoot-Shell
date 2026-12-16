@@ -8,7 +8,7 @@ import "../config"
 // Monitors: resolution and refresh rate, rotation, position, mirroring.
 // Saved per screen in Config.o.screens { "eDP-1": { mode, x, y, transform, mirror } }
 // and put back at start and after every Hyprland reload. Scale stays with
-// Settings → Display → size (HyprOpts).
+// Settings → Screen → size (HyprOpts).
 Singleton {
     id: root
     property var list: []          // from hyprctl monitors all -j

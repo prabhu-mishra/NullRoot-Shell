@@ -10,8 +10,14 @@ import "../parts"
 Page {
     id: page
     title: "Default apps"
-    sub: "Which app opens your links, folders, videos, music, pictures and documents, and which terminal and AI agent your keys start."
+    sub: "Which app opens your links, files, music and videos."
 
+    // find: Default browser | links web firefox chrome
+    // find: Default file manager | folders dolphin
+    // find: Default terminal | kitty
+    // find: Default video and music player | movies songs
+    // find: Default picture viewer | images photos
+    // find: Default editor and AI agent | code documents
     Component.onCompleted: DefaultApps.scan()
 
     readonly property var keys: ({ terminal: "Super + W", files: "Super + E", browser: "Super + B", editor: "Super + N", ai: "Super + G" })
@@ -191,9 +197,11 @@ Page {
 
     SettingGroup {
         title: "Keys and the command line"
+        hint: "For the terminal and your own scripts"
+        advanced: true
         SettingRow {
             icon: "keyboard"
-            title: "Shortcuts"
+            title: "Keys that open them"
             sub: "Super + W terminal · Super + E files · Super + B browser · Super + N code editor · Super + G AI agent"
         }
         SettingRow {

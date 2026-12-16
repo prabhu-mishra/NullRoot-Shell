@@ -11,7 +11,7 @@ import "../parts"
 Page {
     id: page
     title: "Lock screen"
-    sub: "What the lock screen shows, widgets you can put anywhere on it, and the login screen."
+    sub: "What you see when the screen is locked, and when you log in."
 
     readonly property var list: Widgets.lockPlace(Config.o.lockWidgets ?? [])
 
@@ -60,6 +60,7 @@ Page {
         visible: LoginScreen.sddm
         SettingRow {
             icon: LoginScreen.installed ? "check_circle" : "login"
+            find: "NullRoot login screen | sddm"
             title: LoginScreen.installed ? "NullRoot login screen is on" : "Use the NullRoot login screen"
             sub: LoginScreen.installed
                  ? "It follows your wallpaper, colours, font and clock. Changes below show at the next login."
@@ -104,7 +105,7 @@ Page {
     SettingGroup {
         title: "Shows"
         SwitchRow { key: "lockMedia";   icon: "music_note";    title: "Music controls"; sub: "Play, pause and skip without unlocking" }
-        SwitchRow { key: "lockWeather"; icon: "partly_cloudy_day"; title: "Weather";     sub: "Under the clock. Needs a place in Settings → Display" }
+        SwitchRow { key: "lockWeather"; icon: "partly_cloudy_day"; title: "Weather";     sub: "Under the clock. Needs a place in Settings → Language & region" }
         SwitchRow { key: "lockNotifs";  icon: "notifications"; title: "Waiting notifications"; sub: "How many, and from which apps. Never what they say." }
         SwitchRow { key: "lockWidgetsOn"; icon: "widgets"; title: "Widgets"; sub: "Only to look at, nothing to press. Notes, photos and to-dos show to anyone at your screen." }
     }

@@ -26,7 +26,7 @@ Card {
     }
 
     Loader { sourceComponent: !root.known ? noneC : root.style === "times" ? timesC : arcC }
-    Component { id: noneC; StyledText { text: "Pick your place in Settings → Display\nto see sunrise and sunset"; color: Theme.colOnSurfaceVariant; font.pixelSize: 13 } }
+    Component { id: noneC; StyledText { text: "Pick your place in Settings → Language & region\nto see sunrise and sunset"; color: Theme.colOnSurfaceVariant; font.pixelSize: 13 } }
 
     Component {
         id: arcC

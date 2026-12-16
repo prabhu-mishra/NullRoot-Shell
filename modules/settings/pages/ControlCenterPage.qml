@@ -8,7 +8,7 @@ import "../parts"
 
 Page {
     title: "Control centre"
-    sub: "Pick what the control centre shows, and which quick toggles in what order (or press the pencil in the control centre and drag them). Open it with SUPER + C or by clicking the clock."
+    sub: "The panel with Wi-Fi, sound and quick toggles. Open it with Super + C or a click on the clock."
 
     SettingGroup {
         SwitchRow { key: "ccMedia";         icon: "music_note";    title: "Music and tall sliders"; sub: "Off: plain volume and brightness sliders" }
@@ -16,6 +16,8 @@ Page {
     }
     SettingGroup {
         title: "Quick toggles"
+        hint: "Which buttons you see, and in what order"
+        find: "Quick toggles | wifi bluetooth buttons tiles order"
         // shown ones in their order, then the hidden ones
         Repeater {
             model: QuickToggles.order.map(id => QuickToggles.info(id)).concat(QuickToggles.hidden)

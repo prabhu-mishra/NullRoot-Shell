@@ -10,8 +10,8 @@ import "../parts"
 // update, an AUR helper, developer tools, fingerprint.
 Page {
     id: page
-    title: "System"
-    sub: "Normal, Developer or Lite mode, updates for NullRoot and your system, snapshots to go back when an update breaks something, developer tools and fingerprint."
+    title: "Updates & mode"
+    sub: "Speed mode, updates, and a way back when an update goes wrong."
 
     readonly property string dir: Quickshell.shellDir + "/scripts/"
     readonly property string nrOpen: dir + "nr-open"
@@ -68,6 +68,7 @@ Page {
         title: "Mode"
         ChoiceRow {
             icon: Modes.lite ? "speed" : Modes.dev ? "code" : "auto_awesome"
+            find: "Lite, Developer or Normal mode | speed fast slow performance"
             title: Modes.name + (Modes.light ? " mode is on" : " mode")
             sub: Modes.lite ? "For older and low-memory computers: what costs power just for looks is off, so everything stays smooth. Normal puts everything back the way you had it."
                : Modes.dev ? "Lighter on the GPU and CPU, so your IDE, emulator and browser run smoother and the laptop stays cooler. Normal puts everything back the way you had it."
@@ -80,9 +81,9 @@ Page {
             model: Modes.summary
             Row {
                 required property var modelData
-                x: 56; spacing: 10
+                x: 56; width: parent.width - 72; spacing: 10
                 MaterialIcon { text: modelData.icon; size: 16; color: Modes.light ? Theme.tertiary : Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
-                StyledText { text: modelData.text; font.pixelSize: 12; color: Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
+                StyledText { width: parent.width - 26; wrapMode: Text.Wrap; text: modelData.text; font.pixelSize: 12; color: Theme.colOnSurfaceVariant; anchors.verticalCenter: parent.verticalCenter }
             }
         }
     }
@@ -92,6 +93,7 @@ Page {
         title: "NullRoot updates"
         SettingRow {
             icon: "system_update_alt"
+            find: "NullRoot updates | update version reload restart shell"
             title: nrCheck.running ? "Checking…"
                  : page.nr.error ? "Can't update by itself"
                  : page.nr.behind > 0 ? "NullRoot " + page.nr.latest + " is ready (" + page.nr.behind + " change" + (page.nr.behind > 1 ? "s" : "") + ")"
@@ -126,6 +128,7 @@ Page {
         title: "System updates"
         SettingRow {
             icon: "deployed_code_update"
+            find: "System updates | arch pacman aur upgrade"
             title: Updates.checking ? "Checking…" : Updates.count > 0 ? Updates.count + " updates" + (Updates.aurCount ? " (" + Updates.aurCount + " from the AUR)" : "") : "Your system is up to date"
             sub: page.snap.ready ? "A snapshot is taken before it starts." : "Tip: set up snapshots below, so a bad update can be undone from the boot menu."
             Row {
@@ -136,6 +139,7 @@ Page {
         }
         SettingRow {
             icon: "package_2"
+            find: "AUR helper | yay paru"
             title: Updates.helper ? "AUR helper: " + Object.keys(Updates.helperFound).join(" and ") : "No AUR helper yet"
             sub: Updates.helper ? "Apps and updates from the AUR go through " + Updates.helper + "."
                                 : "Install paru or yay to get apps from the AUR and keep them updated. Opens a terminal for your password."
@@ -169,6 +173,7 @@ Page {
         title: "Snapshots"
         SettingRow {
             icon: "history"
+            find: "Snapshots | backup undo rollback"
             title: page.snap.ready ? "Snapshots are on" : page.snap.btrfs === false ? "Not available" : "Go back in time after a bad update"
             sub: page.snap.ready
                 ? "Every install and update saves the system first." + (page.snap.sync ? " To go back: reboot and pick a snapshot in the Limine menu." : " Add limine-snapper-sync to boot them from Limine.")
@@ -216,9 +221,12 @@ Page {
     // ── Hardware ──
     SettingGroup {
         title: "Hardware check"
+        hint: "Is everything in this computer working?"
+        advanced: true
         SettingRow {
             icon: "memory"
             readonly property int bad: page.hw.filter(c => c.ok === false).length
+            find: "Hardware check | drivers health temperature"
             title: hwCheck.running ? "Checking…" : bad ? bad + " thing" + (bad > 1 ? "s" : "") + " to look at" : "Everything looks right"
             sub: "Drivers, memory, drive, battery, temperature, Wi-Fi, sound and firmware."
             Chip { icon: "refresh"; text: "Check again"; onClicked: hwCheck.running = true }
@@ -254,6 +262,9 @@ Page {
     // ── Developer tools ──
     SettingGroup {
         title: "Developer tools"
+        hint: "Node, Python, Docker and more, one click each"
+        advanced: true
+        find: "Developer tools | node python rust go java php docker postgres mariadb redis"
         SettingRow {
             icon: "code"
             title: "Languages, Docker and databases"
@@ -289,6 +300,7 @@ Page {
         title: "Fingerprint"
         SettingRow {
             icon: "fingerprint"
+            find: "Fingerprint | finger unlock"
             title: page.finger.reader === false ? "No fingerprint reader found"
                  : page.finger.sudo ? "Fingerprint is on" : "Use your finger instead of typing your password"
             sub: page.finger.reader === false ? "This computer doesn't seem to have a reader NullRoot knows."
